@@ -1,0 +1,242 @@
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace act {
+using std::string;
+using std::vector;
+
+// SplitMix64. All random decisions take their stream by value as part of the run.
+struct Random {
+  std::uint64_t state = 0;
+  std::uint64_t Next() {
+    auto x = (state += 0x9e3779b97f4a7c15ULL);
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+  }
+  int Below(int n) { return static_cast<int>(Next() % static_cast<unsigned>(n)); }
+  template <class T>
+  void Shuffle(vector<T>& v) {
+    for (int i = static_cast<int>(v.size()); i > 1; --i) {
+      int j = Below(i);
+      std::swap(v[i - 1], v[j]);
+    }
+  }
+};
+
+enum class Region { Grove, Docks };
+enum class Room { Battle, Unknown, Elite, Rest, Treasure, Shop, Boss };
+enum class Rank { Weak, Normal, Elite, Boss };
+const char* Name(Region);
+const char* Name(Room);
+
+enum class Card {
+  Strike,
+  Defend,
+  Bash,
+  Anger,
+  Pommel,
+  Shrug,
+  Twin,
+  IronWave,
+  Thunderclap,
+  Uppercut,
+  Inflame,
+  BloodWall,
+  Bloodletting,
+  Bludgeon,
+  Barrier,
+  Breakthrough,
+  Trance,
+  Whirlwind,
+  DemonForm,
+  Wound,
+  Greed
+};
+struct Copy {
+  Card kind;
+  bool plus = false;
+};
+enum class Aim { None, Enemy, All };
+struct CardDef {
+  const char* name;
+  int cost;
+  Aim aim;
+  const char* base;
+  const char* upgraded;
+};
+const CardDef& Def(Card);
+string Name(Copy);
+string Description(Copy);
+bool Upgradeable(Copy);
+vector<Card> RewardPool();
+
+enum class Relic {
+  Blood,
+  Vajra,
+  Anchor,
+  Bag,
+  Scales,
+  Marble,
+  Strawberry,
+  Lantern,
+  Orichalcum,
+  Clay,
+  HappyFlower,
+  BloodVial
+};
+const char* Name(Relic);
+const char* Description(Relic);
+enum class Potion { Fire, Block, Strength, Energy, Explosive, Swift };
+const char* Name(Potion);
+const char* Description(Potion);
+inline constexpr int kPotionSlots = 3;
+struct Player {
+  int hp = 80, max_hp = 80, gold = 99, flower_turns = 0;
+  vector<Copy> deck;
+  vector<Relic> relics{Relic::Blood};
+  vector<Potion> potions;
+  bool Has(Relic r) const { return std::find(relics.begin(), relics.end(), r) != relics.end(); }
+};
+
+struct Power {
+  string id;
+  int amount;
+};
+struct Move {
+  string id, name;
+  int damage, hits, block, heal;
+  vector<Power> powers;
+};
+struct Monster {
+  string id, name;
+  int hp_min, hp_max;
+  vector<Power> innate;
+  vector<Move> moves;
+  vector<int> cycle;
+};
+struct Encounter {
+  string id, name;
+  Region region;
+  Rank rank;
+  // Each slot independently samples one species from its allowed alternatives.
+  vector<vector<string>> formation;
+};
+const vector<Monster>& Bestiary();
+const vector<Encounter>& Encounters();
+const Monster& Species(const string& id);
+
+struct Enemy {
+  const Monster* model = nullptr;
+  int hp = 0, max_hp = 0, block = 0, cursor = 0, strength = 0, ritual = 0;
+  int weak = 0, vulnerable = 0, frail = 0, intangible = 0, slippery = 0;
+  int thorns = 0, artifact = 0, asleep = 0, steam = 0, plow = 0, vigor = 0;
+  int fuse = 0, lost_this_turn = 0, stunned = 0;
+  bool broken = false, bursting = false, hit_this_turn = false, death_resolved = false;
+  bool Alive() const { return hp > 0; }
+};
+enum class Outcome { Active, Won, Lost };
+struct Fight {
+  Random rng;
+  int turn = 1, hp = 0, max_hp = 0, energy = 3, block = 0;
+  int strength = 0, dexterity = 0, weak = 0, vulnerable = 0, frail = 0;
+  int thorns = 0, demon = 0, ringing = 0, constrict = 0, clay = 0, played = 0;
+  int tangled = 0, smoggy = 0, skills_played = 0, flower_turns = 0;
+  bool draw_locked = false;
+  vector<Copy> hand, draw, discard;
+  vector<Enemy> foes;
+  vector<Relic> relics;
+  vector<Potion> potions;
+  Outcome outcome = Outcome::Active;
+  string last;
+};
+struct Action {
+  enum Kind { Play, End, Drink } kind = End;
+  int index = 0, target = -1;
+};
+Fight BeginFight(const Player&, const Encounter&, std::uint64_t seed);
+int Cost(const Fight&, Copy);
+bool Legal(const Fight&, Action);
+bool Apply(Fight&, Action);
+int Threat(const Fight&, const Enemy&);
+string IntentText(const Fight&, const Enemy&);
+string EnemyStatus(const Enemy&);
+Action Suggest(const Fight&);
+
+inline constexpr int kRows = 15, kColumns = 7;
+struct Node {
+  bool exists = false;
+  Room room = Room::Battle;
+  vector<int> next;
+};
+using Map = std::array<std::array<Node, kColumns>, kRows>;
+Map GenerateMap(Random&);
+
+enum class Screen { Neow, Map, Fight, Reward, Event, Rest, Shop, Treasure, SelectCard, Won, Lost };
+enum class Effect {
+  Gold,
+  Hp,
+  MaxHp,
+  HealFull,
+  Card,
+  Relic,
+  Upgrade,
+  Remove,
+  Transform,
+  RandomUpgrade,
+  Potion,
+  SellPotion,
+  Battle
+};
+struct Change {
+  Effect type;
+  int n = 0;
+};
+struct Choice {
+  string title, detail;
+  vector<Change> changes;
+};
+struct Event {
+  Region region;
+  string name, story;
+  vector<Choice> choices;
+  bool shared = false;
+};
+const vector<Event>& Events();
+
+struct Run {
+  std::uint64_t seed = 0;
+  Region region = Region::Grove;
+  Random rng;
+  Map map{};
+  Player player;
+  Screen screen = Screen::Neow;
+  int row = -1, col = -1, battles = 0, elites = 0, normal_rooms = 0, removals = 0;
+  const Encounter* boss = nullptr;
+  const Encounter* encounter = nullptr;
+  const Event* event = nullptr;
+  vector<int> path;
+  vector<string> used_events, used_encounters;
+  Room actual = Room::Battle;
+  Fight fight;
+  vector<Card> offer;
+  std::array<bool, 6> sold{};
+  Relic prize = Relic::Vajra;
+  Effect selection = Effect::Upgrade;
+  Screen after_selection = Screen::Map;
+  string last;
+};
+Run Start(std::uint64_t, Region);
+vector<int> Reachable(const Run&);
+bool Travel(Run&, int column);
+bool CombatAction(Run&, Action);
+vector<Choice> Choices(const Run&);
+bool Enabled(const Run&, int index);
+bool Choose(Run&, int index);
+int Floor(const Run&);
+}  // namespace act

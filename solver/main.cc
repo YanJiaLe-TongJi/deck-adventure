@@ -8,12 +8,7 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
-#define NOMINMAX
-#include <windows.h>
-#else
-#include <unistd.h>
-#endif
+#include "core/record_file.h"
 
 namespace fs = std::filesystem;
 namespace {
@@ -43,33 +38,6 @@ bool Number(const fs::path& arg, Integer& dest) {
   const char* end = ascii.data() + ascii.size();
   auto parsed = std::from_chars(ascii.data(), end, dest);
   return parsed.ec == std::errc() && parsed.ptr == end;
-}
-
-// Keep an existing accepted recording intact if a new write fails.
-bool Save(const fs::path& path, const std::string& data) {
-#ifdef _WIN32
-  const auto pid = GetCurrentProcessId();
-#else
-  const auto pid = getpid();
-#endif
-  fs::path staging = path;
-  staging += "." + std::to_string(pid) + ".tmp";
-  std::ofstream out(staging, std::ios::binary | std::ios::trunc);
-  if (!out) return false;
-  out << data;
-  out.close();
-  std::error_code error;
-  if (out) {
-#ifdef _WIN32
-    if (MoveFileExW(staging.c_str(), path.c_str(),
-                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
-#else
-    fs::rename(staging, path, error);
-    if (!error) return true;
-#endif
-  }
-  fs::remove(staging, error);
-  return false;
 }
 
 void Summary(const VerifiedReplay& replay, const char* operation,
@@ -111,7 +79,7 @@ int Run(const std::vector<fs::path>& args) {
     std::istringstream check(buffer.str());
     auto verified = deck::solver::VerifyReplay(check);
     if (!verified.ok) return Fail(verified.error);
-    if (!Save(output, buffer.str())) return Fail("cannot save recording to requested path");
+    if (!deck::SaveRecording(output, buffer.str())) return Fail("cannot save recording to requested path");
     Summary(verified, "solve", win.expanded);
     return 0;
   }

@@ -1,0 +1,52 @@
+#include "view/chapter_save.h"
+
+#include <windows.h>
+
+#include <fstream>
+#include <sstream>
+
+#include "core/record_file.h"
+
+namespace arena {
+ChapterSave::ChapterSave() {
+  wchar_t local[32768];
+  auto n = GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768);
+  if (n && n < 32768) path_ = std::filesystem::path(local) / L"DeckAdventure" / L"chapter-v1.save";
+}
+bool ChapterSave::Load(act::Run& r) {
+  if (path_.empty()) return false;
+  std::ifstream file(path_, std::ios::binary);
+  if (!file) return false;
+  std::ostringstream contents;
+  contents << file.rdbuf();
+  auto raw = contents.str();
+  std::istringstream input(raw);
+  std::string error;
+  if (!act::Restore(input, r, error)) return false;
+  auto end = raw.rfind("\nSAVE ");
+  if (end == std::string::npos) return false;
+  std::istringstream tail(raw.substr(end + 6));
+  tail >> count_;
+  log_ = raw.substr(0, end + 1);
+  return true;
+}
+bool ChapterSave::Begin(const act::Run& r) {
+  log_ = "ACT1 1 " + std::to_string(r.seed) + " " + std::to_string(int(r.region)) + " " +
+         std::to_string(act::Fingerprint(r)) + "\n";
+  count_ = 0;
+  return Store();
+}
+bool ChapterSave::Record(act::Input a, const act::Run& r) {
+  log_ += std::to_string(int(a.type)) + " " + std::to_string(a.index) + " " +
+          std::to_string(a.target) + " " + std::to_string(act::Fingerprint(r)) + "\n";
+  ++count_;
+  return Store();
+}
+bool ChapterSave::Store() {
+  if (path_.empty()) return false;
+  std::error_code ec;
+  std::filesystem::create_directories(path_.parent_path(), ec);
+  if (ec) return false;
+  return deck::SaveRecording(path_, log_ + "SAVE " + std::to_string(count_) + "\n");
+}
+}  // namespace arena

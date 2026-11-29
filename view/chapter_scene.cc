@@ -1,0 +1,935 @@
+#include "view/chapter_scene.h"
+
+#include <windows.h>
+
+#include <charconv>
+#include <chrono>
+#include <functional>
+#include <optional>
+#include <sstream>
+#include <string_view>
+#include <utility>
+
+#include "chapter/advisor.h"
+#include "view/battle_scene.h"
+#include "view/chapter_art.h"
+#include "view/chapter_save.h"
+#include "view/ui.h"
+
+namespace arena {
+namespace {
+using namespace ui;
+using namespace act;
+using K = cocos2d::EventKeyboard::KeyCode;
+using std::to_string;
+constexpr unsigned bg = 0x161f23, paper = 0x252e31, edge = 0x495351, muted = 0xb0b6a7,
+                   white = 0xf5e9cc;
+constexpr unsigned gold = 0xedbb75, green = 0xa3c9a0, red = 0xe99c80, blue = 0x9ac7ca,
+                   dark = 0x182226;
+const char* ScreenCode(Screen s) {
+  const char* names[]{"NEOW", "MAP",      "FIGHT",  "REWARD", "EVENT", "REST",
+                      "SHOP", "TREASURE", "SELECT", "WON",    "LOST"};
+  return names[int(s)];
+}
+vector<string> Wrapped(const string& text, int limit, int size) {
+  vector<string> out;
+  string line;
+  int width = 0;
+  for (size_t i = 0; i < text.size();) {
+    unsigned char ch = text[i];
+    int len = ch < 128 ? 1 : ch < 224 ? 2 : ch < 240 ? 3 : 4;
+    int advance = ch < 128 ? (size + 1) / 2 + 1 : size + 1;
+    if (!line.empty() && (width + advance > limit || ch == '\n')) {
+      out.push_back(line);
+      line.clear();
+      width = 0;
+    }
+    if (ch != '\n') {
+      line.append(text, i, len);
+      width += advance;
+    }
+    i += len;
+  }
+  if (!line.empty()) out.push_back(line);
+  return out;
+}
+unsigned Tint(Room room) {
+  static const unsigned palette[]{0xd5a389, 0xadcabb, 0xe59a79, 0xdcb277,
+                                  0xead498, 0xa8c7c8, 0xf4ca83};
+  return palette[int(room)];
+}
+struct Hit {
+  Rect box;
+  std::function<void()> fn;
+};
+class ChapterScene final : public cocos2d::Scene {
+ public:
+  CREATE_FUNC(ChapterScene);
+  bool init() override {
+    if (!Scene::init()) return false;
+    page_ = cocos2d::Node::create();
+    addChild(page_);
+    have_run_ = save_.Load(run_);
+    if (have_run_) {
+      region_ = run_.region;
+      seed_ = to_string(run_.seed);
+    }
+    auto* touch = cocos2d::EventListenerTouchOneByOne::create();
+    touch->onTouchBegan = [](cocos2d::Touch*, cocos2d::Event*) { return true; };
+    touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      auto pos = t->getLocation();
+      for (auto i = hits_.rbegin(); i != hits_.rend(); ++i)
+        if (i->box.containsPoint(pos)) {
+          auto fn = i->fn;
+          fn();
+          return;
+        }
+    };
+    getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
+    auto* keys = cocos2d::EventListenerKeyboard::create();
+    keys->onKeyReleased = [this](K k, cocos2d::Event*) { Key(k); };
+    getEventDispatcher()->addEventListenerWithSceneGraphPriority(keys, this);
+    Render();
+    scheduleUpdate();
+    return true;
+  }
+  void update(float dt) override {
+    if (!replaying_ || !autoplay_ || inventory_ || replay_pos_ >= line_.size()) return;
+    elapsed_ += dt;
+    if (elapsed_ >= 0.55f) {
+      elapsed_ = 0;
+      ReplayStep();
+    }
+  }
+  void onEnterTransitionDidFinish() override {
+    Scene::onEnterTransitionDidFinish();
+    Render();
+  }
+
+ private:
+  void T(const string& s, int x, int y, int size, unsigned color = white,
+         Align align = Align::kLeft) {
+    Text(page_, s, x, y, size, color, align);
+  }
+  void Lines(const string& s, int x, int y, int width, int size, unsigned color, int limit = 4) {
+    auto lines = Wrapped(s, width, size);
+    for (int i = 0; i < int(lines.size()) && i < limit; ++i)
+      T(lines[i], x, y - i * (size + 4), size, color);
+  }
+  void Btn(int x, int y, int w, int h, const string& label, std::function<void()> fn,
+           bool accent = false, bool enabled = true) {
+    Rect b(float(x), float(y), static_cast<float>(w), static_cast<float>(h));
+    Button(page_, canvas_, b, label,
+           !enabled ? 0x262d30
+           : accent ? 0x594736
+                    : paper,
+           !enabled ? 0x3a4242
+           : accent ? 0xa88155
+                    : edge,
+           !enabled ? 0x78837d
+           : accent ? gold
+                    : white);
+    if (enabled) hits_.push_back({b, std::move(fn)});
+  }
+  void ClickBox(int x, int y, int w, int h, std::function<void()> fn) {
+    hits_.push_back({Rect(float(x), float(y), float(w), float(h)), std::move(fn)});
+  }
+  bool CanContinue() const {
+    return have_run_ && run_.screen != Screen::Won && run_.screen != Screen::Lost;
+  }
+  void ReplayStep() {
+    if (!replaying_ || replay_pos_ >= line_.size()) return;
+    auto input = line_[replay_pos_++];
+    inventory_ = false;
+    if ((input.type == Input::Cast || input.type == Input::Drink) && input.target >= 0)
+      target_ = input.target;
+    if (replay_pos_ == line_.size()) autoplay_ = false;
+    Do(input, true);
+  }
+  void TogglePlayback() {
+    autoplay_ = !autoplay_;
+    elapsed_ = 0;
+    Render();
+  }
+  void Fresh(bool watch = false) {
+    std::uint64_t value = 0;
+    auto res = std::from_chars(seed_.data(), seed_.data() + seed_.size(), value);
+    if (seed_.empty() || res.ec != std::errc() || res.ptr != seed_.data() + seed_.size()) {
+      editing_ = true;
+      notice_ = "请输入有效的非负整数种子";
+      Render();
+      return;
+    }
+    if (watch && !replaying_) {
+      std::ostringstream encoded;
+      string result;
+      Run verified;
+      if (!WriteWinningRun(encoded, value, region_, 8, result)) {
+        notice_ = "此种子在本次搜索预算内未找到胜线";
+        Render();
+        return;
+      }
+      std::istringstream log(encoded.str());
+      if (!Replay(log, verified, result, &line_)) {
+        notice_ = "录制校验未通过";
+        Render();
+        return;
+      }
+      if (have_run_) parked_ = std::move(run_);
+      replaying_ = true;
+    }
+    replay_pos_ = 0;
+    autoplay_ = replaying_;
+    elapsed_ = 0;
+    run_ = Start(value, region_);
+    have_run_ = true;
+    menu_ = editing_ = inventory_ = false;
+    tab_ = page_num_ = 0;
+    target_ = 0;
+    notice_ = replaying_ || save_.Begin(run_) ? "" : "本局无法写入存档";
+    Render();
+  }
+  void MainMenu() {
+    if (replaying_) {
+      replaying_ = autoplay_ = false;
+      line_.clear();
+      have_run_ = parked_.has_value();
+      if (parked_) run_ = std::move(*parked_);
+      parked_.reset();
+    }
+    menu_ = true;
+    editing_ = inventory_ = false;
+    notice_.clear();
+    Render();
+  }
+  void EnsureTarget() {
+    if (run_.screen != Screen::Fight) return;
+    const auto& foes = run_.fight.foes;
+    if (target_ >= 0 && target_ < int(foes.size()) && foes[target_].Alive() &&
+        !foes[target_].bursting)
+      return;
+    target_ = 0;
+    for (int i = 0; i < int(foes.size()); ++i)
+      if (foes[i].Alive() && !foes[i].bursting) {
+        target_ = i;
+        break;
+      }
+  }
+  void Resume() {
+    EnsureTarget();
+    menu_ = editing_ = false;
+    region_ = run_.region;
+    seed_ = to_string(run_.seed);
+    notice_.clear();
+    Render();
+  }
+  void Training() { cocos2d::Director::getInstance()->pushScene(NewBattleScene()); }
+  void Reroll() {
+    Random rng{static_cast<std::uint64_t>(
+        std::chrono::high_resolution_clock::now().time_since_epoch().count())};
+    seed_ = to_string(1 + rng.Below(9999999));
+    editing_ = false;
+    notice_.clear();
+    Render();
+  }
+  void Intel() {
+    inventory_ = true;
+    tab_ = 3;
+    page_num_ = 0;
+    Render();
+  }
+  void Inventory() {
+    inventory_ = !inventory_;
+    tab_ = page_num_ = 0;
+    Render();
+  }
+  void Do(Input a, bool playback_step = false) {
+    if (replaying_ && !playback_step) return;
+    auto prev = run_.screen;
+    if (!Execute(run_, a)) {
+      notice_ =
+          prev == Screen::Fight ? "无法打出这张牌，请查看费用、目标或回合限制" : "当前无法选择此项";
+    } else {
+      notice_ = replaying_ || save_.Record(a, run_) ? "" : "本局无法写入存档";
+      if (prev != run_.screen) {
+        page_num_ = 0;
+        hand_page_ = 0;
+      }
+      if (run_.screen == Screen::Fight) {
+        if (prev != Screen::Fight) target_ = 0;
+        EnsureTarget();
+        const auto& f = run_.fight;
+        if (hand_page_ * 5 >= int(f.hand.size())) hand_page_ = 0;
+      }
+    }
+    Render();
+  }
+  void Hint() { Do(Recommend(run_)); }
+  void CycleTarget() {
+    const auto& foes = run_.fight.foes;
+    for (int i = 1; i <= int(foes.size()); ++i) {
+      int x = (target_ + i) % int(foes.size());
+      if (foes[x].Alive() && !foes[x].bursting) {
+        target_ = x;
+        break;
+      }
+    }
+    Render();
+  }
+  void Digit(int d) {
+    if (menu_ && editing_) {
+      if (seed_.size() < 20) seed_ += char('0' + d);
+      Render();
+      return;
+    }
+    if (inventory_ && tab_ == 2 && run_.screen == Screen::Fight && d >= 1 &&
+        d <= int(run_.player.potions.size())) {
+      inventory_ = false;
+      Do({Input::Drink, d - 1, target_});
+      return;
+    }
+    if (menu_ || inventory_) return;
+    int n = d == 0 ? 9 : d - 1;
+    if (run_.screen == Screen::Fight && n < int(run_.fight.hand.size()))
+      Do({Input::Cast, n, target_});
+    else if (run_.screen == Screen::Map) {
+      auto v = Reachable(run_);
+      if (n < int(v.size())) Do({Input::Route, v[n]});
+    } else if (n < (run_.screen == Screen::Shop ? 7 : 6)) {
+      int pos = page_num_ * 6 + n;
+      if (pos < int(Choices(run_).size())) Do({Input::Option, pos});
+    }
+  }
+  void Key(K k) {
+    if (k >= K::KEY_0 && k <= K::KEY_9) {
+      Digit(int(k) - int(K::KEY_0));
+      return;
+    }
+    if (menu_) {
+      if (editing_) {
+        if (k == K::KEY_BACKSPACE && !seed_.empty()) seed_.pop_back();
+        if (k == K::KEY_ESCAPE || ((k == K::KEY_ENTER || k == K::KEY_KP_ENTER) && seed_.empty()))
+          seed_ = old_seed_;
+        if (k == K::KEY_ESCAPE || k == K::KEY_ENTER || k == K::KEY_KP_ENTER) editing_ = false;
+        Render();
+        return;
+      }
+      if (k == K::KEY_LEFT_ARROW || k == K::KEY_RIGHT_ARROW) {
+        region_ = region_ == Region::Grove ? Region::Docks : Region::Grove;
+        Render();
+      }
+      if (k == K::KEY_R) Reroll();
+      if (k == K::KEY_T) Training();
+      if (k == K::KEY_S) Fresh(true);
+      if (k == K::KEY_C && CanContinue()) Resume();
+      if (k == K::KEY_ENTER || k == K::KEY_SPACE || k == K::KEY_KP_ENTER) Fresh();
+      return;
+    }
+    if (inventory_) {
+      if (k == K::KEY_D || k == K::KEY_Q || k == K::KEY_I || k == K::KEY_ESCAPE) Inventory();
+      return;
+    }
+    if (k == K::KEY_ESCAPE) {
+      MainMenu();
+      return;
+    }
+    if (k == K::KEY_D) {
+      Inventory();
+      return;
+    }
+    if (replaying_) {
+      if (k == K::KEY_SPACE) {
+        autoplay_ = false;
+        ReplayStep();
+      }
+      if (k == K::KEY_P) TogglePlayback();
+      return;
+    }
+    if (run_.screen == Screen::Won || run_.screen == Screen::Lost) {
+      if (k == K::KEY_R) Fresh();
+      return;
+    }
+    if (k == K::KEY_I && (run_.screen == Screen::Fight || run_.screen == Screen::Map)) {
+      Intel();
+      return;
+    }
+    if (k == K::KEY_H) {
+      Hint();
+      return;
+    }
+    if (run_.screen == Screen::Fight) {
+      if (k == K::KEY_Q) {
+        inventory_ = true;
+        tab_ = 2;
+        page_num_ = 0;
+        Render();
+        return;
+      }
+      if (k == K::KEY_TAB) CycleTarget();
+      if (k == K::KEY_SPACE || k == K::KEY_ENTER) Do({Input::EndTurn});
+    }
+  }
+  void Top() {
+    Box(canvas_, 0, 325, 640, 35, 0x20292c);
+    Box(canvas_, 0, 325, 640, 1, edge);
+    T(string("第一章  /  ") + Name(run_.region), 12, 344, 16, gold);
+    T("第 " + to_string(Floor(run_)) + " 层", 132, 342, 11, muted);
+    T("生命 " + to_string(run_.player.hp) + " / " + to_string(run_.player.max_hp), 206, 342, 12,
+      red);
+    T("金币 " + to_string(run_.player.gold), 328, 342, 12, gold);
+    Btn(429, 331, 102, 23, "行囊  D", [this] { Inventory(); });
+    Btn(539, 331, 88, 23, "主菜单  Esc", [this] { MainMenu(); });
+  }
+  void Footer(const string& message, bool hint = true) {
+    Box(canvas_, 0, 0, 640, 26, dark);
+    Box(canvas_, 0, 25, 640, 1, edge);
+    if (replaying_) {
+      T("胜线回放  " + to_string(replay_pos_) + " / " + to_string(line_.size()), 12, 13, 11, gold);
+      bool more = replay_pos_ < line_.size();
+      Btn(
+          281, 3, 92, 19, autoplay_ ? "暂停  P" : "自动  P", [this] { TogglePlayback(); }, false,
+          more);
+      Btn(
+          378, 3, 116, 19, "下一步  空格",
+          [this] {
+            autoplay_ = false;
+            ReplayStep();
+          },
+          false, more);
+      Btn(500, 3, 127, 19, "退出回放", [this] { MainMenu(); });
+      return;
+    }
+    auto lines = Wrapped(notice_.empty() ? message : notice_, hint ? 510 : 608, 10);
+    if (!lines.empty()) T(lines.front(), 12, 13, 10, notice_.empty() ? muted : red);
+    if (hint) Btn(523, 3, 105, 19, "采用建议  H", [this] { Hint(); });
+  }
+  void Menu() {
+    const bool forest = region_ == Region::Grove;
+    ChapterLandscape(canvas_, 0, 0, 350, 360, region_);
+    Box(canvas_, 350, 0, 290, 360, dark);
+    Box(canvas_, 350, 0, 2, 360, 0x6e725b);
+    T("铁甲战士", 22, 319, 16, gold);
+    T("第一章", 20, 277, 46, white);
+    T(forest ? "密林" : "暗港", 23, 223, 22, green);
+    IroncladArt(canvas_, 212, 47, 6);
+    T("单人冒险", 22, 22, 12, muted);
+    T("准备出发", 374, 317, 22, white);
+    T("选择地区", 375, 275, 11, muted);
+    Btn(
+        374, 230, 113, 33, "密林",
+        [this] {
+          region_ = Region::Grove;
+          Render();
+        },
+        forest);
+    Btn(
+        496, 230, 118, 33, "暗港",
+        [this] {
+          region_ = Region::Docks;
+          Render();
+        },
+        !forest);
+    T("地图种子", 375, 205, 11, muted);
+    Btn(
+        374, 165, 162, 28, editing_ ? (seed_ + " |") : seed_,
+        [this] {
+          editing_ = true;
+          if (!seed_.empty()) old_seed_ = seed_;
+          seed_.clear();
+          Render();
+        },
+        editing_);
+    Btn(544, 165, 70, 28, "随机", [this] { Reroll(); });
+    T(editing_ ? "输入数字，按 Enter 确认" : "同一地区和种子可以重玩同一张地图", 375, 150, 10,
+      muted);
+    Btn(374, 95, 240, 36, "开始新冒险  ↗", [this] { Fresh(); }, true);
+    Btn(
+        374, 61, 240, 26,
+        CanContinue() ? "继续上次冒险 · 第 " + to_string(Floor(run_)) + " 层" : "继续上次冒险",
+        [this] { Resume(); }, false, CanContinue());
+    Btn(374, 22, 125, 24, "章节胜线回放  S", [this] { Fresh(true); });
+    Btn(505, 22, 109, 24, "单场训练  T", [this] { Training(); });
+    if (!notice_.empty()) T(notice_, 375, 11, 9, red);
+  }
+  static int MapX(int c) { return 225 + c * 61; }
+  static int MapY(int r) { return 43 + r * 16; }
+  void MapView() {
+    T("选择路线", 12, 301, 20);
+    T("种子 " + to_string(run_.seed), 13, 278, 10, muted);
+    Panel(canvas_, 12, 169, 179, 94, paper);
+    ChapterLandscape(canvas_, 14, 200, 175, 61, run_.region);
+    MonsterArt(canvas_, Species(run_.boss->formation.front().front()), 103, 202, 3);
+    ClickBox(12, 169, 179, 94, [this] { Intel(); });
+    T("首领  I", 21, 184, 10, muted);
+    T(run_.boss->name, 61, 184, 12, gold);
+    for (int i = 0; i < 6; ++i) {
+      auto room = Room(i);
+      int col = i % 2, row = i / 2;
+      RoomIcon(canvas_, room, 22 + col * 85, 149 - 18 * row, 1, Tint(room));
+      T(Name(room), 34 + col * 85, 149 - 18 * row, 10, muted);
+    }
+    T("亮金节点可以前往", 13, 83, 11, gold);
+    Lines(run_.last, 13, 62, 171, 10, muted, 2);
+    Panel(canvas_, 200, 30, 429, 283, 0x212c2e, edge);
+    auto line = [&](int x, int y, int xx, int yy, unsigned col, float w) {
+      auto color = Ink(col);
+      canvas_->drawSegment({float(x), float(y)}, {float(xx), float(yy)}, w,
+                           cocos2d::Color4F(color.r / 255.f, color.g / 255.f, color.b / 255.f, 1));
+    };
+    for (int r = 0; r < kRows; ++r)
+      for (int c = 0; c < kColumns; ++c)
+        if (run_.map[r][c].exists) {
+          const auto& node = run_.map[r][c];
+          for (int to : node.next) {
+            bool visited =
+                r + 1 < int(run_.path.size()) && run_.path[r] == c && run_.path[r + 1] == to;
+            bool ready = r == run_.row && c == run_.col;
+            line(MapX(c), MapY(r), MapX(to), MapY(r + 1),
+                 visited ? 0xab976a
+                 : ready ? 0xbb965d
+                         : 0x515f5d,
+                 visited || ready ? 1.2f : 0.65f);
+          }
+          if (r == kRows - 1)
+            line(MapX(c), MapY(r), MapX(3), MapY(kRows),
+                 r == run_.row && c == run_.col ? gold : edge, 0.8f);
+        }
+    auto next = Reachable(run_);
+    for (int r = 0; r <= kRows; ++r)
+      for (int c = 0; c < kColumns; ++c) {
+        if (r == kRows ? c != 3 : !run_.map[r][c].exists) continue;
+        auto room = r == kRows ? Room::Boss : run_.map[r][c].room;
+        bool current = r == run_.row && c == run_.col,
+             visited = r < int(run_.path.size()) && run_.path[r] == c;
+        auto it = std::find(next.begin(), next.end(), c);
+        bool ready = r == run_.row + 1 && it != next.end();
+        int x = MapX(c), y = MapY(r);
+        Panel(canvas_, x - 7, y - 6, 15, 13,
+              current ? 0x47645c
+              : ready ? 0x594734
+                      : dark,
+              current   ? green
+              : ready   ? gold
+              : visited ? 0x968566
+                        : 0x475552);
+        RoomIcon(canvas_, room, x, y, 1, ready ? white : Tint(room));
+        if (ready) {
+          T(to_string(it - next.begin() + 1), x + 10, y, 9, gold);
+          ClickBox(x - 15, y - 8, 36, 16, [this, c] { Do({Input::Route, c}); });
+        }
+      }
+    T("首领", MapX(3) + 14, MapY(kRows), 9, gold);
+    Footer("点击下一层的亮金节点，或按节点旁的数字");
+  }
+  void RoomView() {
+    bool select = run_.screen == Screen::SelectCard;
+    string title, story;
+    Room icon = run_.actual;
+    switch (run_.screen) {
+      case Screen::Neow:
+        title = "涅奥的赠礼";
+        story = "选择一项祝福，带它走进第一章。";
+        icon = Room::Unknown;
+        break;
+      case Screen::Reward:
+        title = "战斗胜利";
+        story = run_.last;
+        icon = Room::Battle;
+        break;
+      case Screen::Event:
+        title = run_.event->name;
+        story = run_.event->story;
+        icon = Room::Unknown;
+        break;
+      case Screen::Rest:
+        title = "营火";
+        story = "火光可以缓解伤势，也足以烧红你的武器。";
+        break;
+      case Screen::Shop:
+        title = "商人的货摊";
+        story = "可以购买多件商品。每次到访可付费删牌一次。";
+        break;
+      case Screen::Treasure:
+        title = "发现宝箱";
+        story = "箱子里藏着一件遗物。拿起它，效果会随你穿过余下的楼层。";
+        break;
+      case Screen::SelectCard:
+        title = run_.selection == Effect::Upgrade  ? "升级一张牌"
+                : run_.selection == Effect::Remove ? "移除一张牌"
+                                                   : "变化一张牌";
+        story = "选择右侧的牌。卡名后的 + 表示已经升级。";
+        break;
+      default:
+        break;
+    }
+    T(title, 13, 300, 21, gold);
+    if (run_.screen == Screen::Reward)
+      T("从三张牌中选一张，或跳过", 247, 300, 13, white);
+    else
+      T(select ? "你的牌组" : "可选行动", 247, 300, 13, white);
+    Panel(canvas_, 12, 116, 218, 158, paper);
+    ChapterLandscape(canvas_, 14, 118, 214, 154, run_.region);
+    if (run_.screen == Screen::Reward)
+      IroncladArt(canvas_, 120, 133, 5);
+    else {
+      Panel(canvas_, 98, 168, 48, 46, 0x283334, 0x7f8065);
+      RoomIcon(canvas_, icon, 122, 191, 4, gold);
+    }
+    Lines(story, 14, 98, 211, 11, muted, 4);
+    auto choices = Choices(run_);
+    const int per_page = run_.screen == Screen::Shop ? 7 : 6;
+    int pages = (int(choices.size()) + per_page - 1) / per_page;
+    page_num_ = std::clamp(page_num_, 0, std::max(0, pages - 1));
+    int n = std::min(per_page, int(choices.size()) - per_page * page_num_);
+    int spacing = n <= 4 ? 52 : 36, high = n <= 4 ? 46 : 33;
+    for (int j = 0; j < n; ++j) {
+      int i = j + per_page * page_num_, y = 276 - high - spacing * j;
+      bool ok = Enabled(run_, i);
+      Panel(canvas_, 245, y, 382, high, ok ? paper : 0x232a2b, ok ? edge : 0x343d3c);
+      T(to_string(j + 1), 255, y + high / 2, 11, ok ? gold : muted);
+      T(choices[i].title, 275, y + high - 10, 12, ok ? white : muted);
+      string desc = (run_.screen == Screen::Shop && i < int(run_.sold.size()) && run_.sold[i])
+                        ? "已售出"
+                        : choices[i].detail;
+      T(desc, 275, y + 10, 10, ok ? green : 0x89918a);
+      if (ok) ClickBox(245, y, 382, high, [this, i] { Do({Input::Option, i}); });
+    }
+    if (pages > 1) {
+      Btn(
+          245, 30, 70, 20, "上一页",
+          [this] {
+            --page_num_;
+            Render();
+          },
+          false, page_num_ > 0);
+      T(to_string(page_num_ + 1) + " / " + to_string(pages), 328, 40, 10, muted);
+      Btn(
+          382, 30, 70, 20, "下一页",
+          [this] {
+            ++page_num_;
+            Render();
+          },
+          false, page_num_ + 1 < pages);
+    }
+    Footer("点击一项或按对应数字");
+  }
+  void FightView() {
+    const auto& f = run_.fight;
+    T(run_.encounter->name, 13, 306, 17, gold);
+    T("回合 " + to_string(f.turn), 252, 305, 12, white);
+    int total = 0;
+    for (const auto& e : f.foes) total += Threat(f, e);
+    T("敌方预计攻击 " + to_string(total), 380, 305, 12, red);
+    Btn(548, 295, 79, 20, "敌情  I", [this] { Intel(); });
+    Panel(canvas_, 12, 148, 616, 144, paper);
+    ChapterLandscape(canvas_, 14, 150, 612, 140, run_.region);
+    IroncladArt(canvas_, 76, 163, 4);
+    Panel(canvas_, 18, 261, 125, 23, dark, edge);
+    T("铁甲战士  盾 " + to_string(f.block), 25, 273, 11, blue);
+    const int count = int(f.foes.size()), width = std::min(175, 474 / count);
+    const int start = 620 - count * width;
+    for (int i = 0; i < count; ++i) {
+      const auto& e = f.foes[i];
+      int x = start + width * i, center = x + width / 2;
+      if (!e.Alive()) {
+        T("已击败", center, 208, 11, muted, Align::kCenter);
+        continue;
+      }
+      const bool boss = run_.encounter->rank == Rank::Boss;
+      MonsterArt(canvas_, *e.model, center, 179,
+                 count == 1 && boss               ? 5
+                 : count <= 2 || (boss && i == 0) ? 4
+                                                  : 3);
+      Panel(canvas_, x + 2, 260, width - 4, 25, i == target_ ? 0x463e34 : dark,
+            i == target_ ? gold : edge);
+      T(IntentText(f, e), center, 273, count > 2 ? 10 : 11, Threat(f, e) > 0 ? red : blue,
+        Align::kCenter);
+      Panel(canvas_, x + 2, 150, width - 4, 28, dark, i == target_ ? gold : edge);
+      T(e.model->name + " " + to_string(e.hp) + "/" + to_string(e.max_hp), center, 167,
+        count > 2 ? 9 : 11, white, Align::kCenter);
+      Meter(canvas_, x + 9, 154, width - 18, e.hp, e.max_hp, i == target_ ? 0xc98769 : 0x967861);
+      ClickBox(x + 2, 149, width - 4, 137, [this, i] {
+        target_ = i;
+        notice_.clear();
+        Render();
+      });
+    }
+    string stats = "能量 " + to_string(f.energy) + "   ·   抽 " + to_string(f.draw.size()) +
+                   "  /  弃 " + to_string(f.discard.size());
+    if (f.strength) stats += "   力量 " + to_string(f.strength);
+    if (f.weak) stats += "   虚弱 " + to_string(f.weak);
+    if (f.vulnerable) stats += "   易伤 " + to_string(f.vulnerable);
+    if (f.frail) stats += "   脆弱 " + to_string(f.frail);
+    if (f.ringing) stats += "   限 1 张";
+    if (f.tangled) stats += "   缠绕";
+    if (f.smoggy) stats += "   限 1 技能";
+    T(stats, 13, 135, 11, blue);
+    if (target_ >= 0 && target_ < count) {
+      auto status = EnemyStatus(f.foes[target_]);
+      T(status.empty() ? "" : status, 626, 135, 9, gold, Align::kRight);
+    }
+    const int start_card = hand_page_ * 5, n = std::min(5, int(f.hand.size()) - start_card);
+    for (int j = 0; j < n; ++j) {
+      int i = start_card + j, x = 13 + j * 102;
+      auto card = f.hand[i];
+      const auto& d = Def(card.kind);
+      bool ok = Legal(f, {Action::Play, i, target_});
+      unsigned tint = d.aim == Aim::None ? blue : d.aim == Aim::All ? gold : red;
+      Panel(canvas_, x, 36, 98, 85, ok ? 0x303a3a : 0x272f31, ok ? tint : edge);
+      Box(canvas_, x + 1, 116, 96, 4, ok ? tint : edge);
+      int cost = Cost(f, card);
+      T(cost == 99 ? "—" : cost < 0 ? "X" : to_string(cost), x + 7, 104, 11, gold);
+      T(Name(card), x + 23, 105, 11, ok ? white : muted);
+      Lines(Description(card), x + 6, 83, 87, 10, ok ? white : muted, 3);
+      T(to_string((i + 1) % 10), x + 7, 46, 9, muted);
+      T(d.aim == Aim::All     ? "全体"
+        : d.aim == Aim::Enemy ? "单体"
+                              : "自身",
+        x + 92, 46, 9, tint, Align::kRight);
+      ClickBox(x, 36, 98, 85, [this, i] { Do({Input::Cast, i, target_}); });
+    }
+    Btn(527, 83, 100, 36, "结束回合", [this] { Do({Input::EndTurn}); }, true);
+    if (f.hand.size() > 5)
+      Btn(527, 51, 100, 24, hand_page_ ? "前五张" : "其余手牌", [this] {
+        hand_page_ = 1 - hand_page_;
+        Render();
+      });
+    else if (count > 1)
+      Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });
+    Btn(
+        527, 29, 100, 19, "药水 " + to_string(f.potions.size()) + "  Q",
+        [this] {
+          inventory_ = true;
+          tab_ = 2;
+          page_num_ = 0;
+          Render();
+        },
+        false, !f.potions.empty());
+    Footer(f.last + "   ·   数字出牌 / 空格结束回合");
+  }
+  void Finish() {
+    const bool won = run_.screen == Screen::Won;
+    ChapterLandscape(canvas_, 12, 46, 323, 260, run_.region);
+    IroncladArt(canvas_, 176, 66, 7);
+    T(won ? "第一章通关" : "冒险结束", 349, 277, 29, won ? gold : red);
+    Lines(run_.last, 351, 228, 270, 15, white);
+    T("抵达第 " + to_string(Floor(run_)) + " 层   ·   胜利 " + to_string(run_.battles) + " 场", 351,
+      178, 12, muted);
+    T("种子 " + to_string(run_.seed) + "   ·   " + Name(run_.region), 351, 152, 12, muted);
+    Btn(
+        349, 100, 262, 32, replaying_ ? "重新观看" : "同种子再战",
+        [this] {
+          region_ = run_.region;
+          seed_ = to_string(run_.seed);
+          Fresh();
+        },
+        true);
+    Btn(349, 58, 262, 28, "选择新冒险", [this] { MainMenu(); });
+    Footer(won ? "本次单章冒险已完成" : "可以用同一种子调整路线与牌组", false);
+  }
+  void Collection() {
+    T("行囊", 14, 300, 21, gold);
+    Btn(
+        103, 286, 91, 25, "牌组",
+        [this] {
+          tab_ = 0;
+          page_num_ = 0;
+          Render();
+        },
+        tab_ == 0);
+    Btn(
+        200, 286, 91, 25, "遗物",
+        [this] {
+          tab_ = 1;
+          page_num_ = 0;
+          Render();
+        },
+        tab_ == 1);
+    Btn(
+        297, 286, 91, 25, "药水",
+        [this] {
+          tab_ = 2;
+          page_num_ = 0;
+          Render();
+        },
+        tab_ == 2);
+    Btn(516, 286, 110, 25, "返回冒险  D", [this] { Inventory(); });
+    if (tab_ == 3) {
+      const bool fighting = run_.screen == Screen::Fight;
+      const auto& model = fighting ? *run_.fight.foes[target_].model
+                                   : Species(run_.boss->formation.front().front());
+      Panel(canvas_, 14, 85, 214, 176, paper);
+      ChapterLandscape(canvas_, 16, 87, 210, 172, run_.region);
+      MonsterArt(canvas_, model, 120, 107, 6);
+      T(model.name, 247, 243, 20, gold);
+      string hint =
+          "敌人头顶显示下一次行动。攻击意图中的乘号表示连续攻击次数。格挡会在新回合开始时清空。";
+      auto id = model.id;
+      if (id == "VANTOM")
+        hint = "滑溜会把前 8 次生命损失压到 1。多段攻击可以连续消耗层数。留意蓄力后的重击。";
+      if (id == "CEREMONIAL_BEAST")
+        hint =
+            "冲撞会不断叠加力量。生命降到 150 时它会晕眩并失去力量。咆哮后的回合只能打出一张牌。";
+      if (id == "KIN_PRIEST" || id == "KIN_FOLLOWER")
+        hint =
+            "祭司与随从分别行动。击败祭司即可结束战斗。可以集中打祭司，也可以先解决随从以减少反击"
+            "。";
+      if (id == "WATERFALL_GIANT")
+        hint = "巨兽在行动时积蓄蒸汽。击倒后会先泄压预警，下一回合结束时爆炸。爆炸前可以打出格挡。";
+      if (id == "LAGAVULIN_MATRIARCH")
+        hint = "族母有 12 格挡并沉睡。失去生命或睡满三回合才会醒来。可以用这段时间打能力牌。";
+      if (id == "SOUL_FYSH")
+        hint = "呼唤会把受伤塞进弃牌堆。无实体期间每段伤害最多扣 1 血，尖啸会施加易伤。";
+      if (id == "PHROG_PARASITE") hint = "宿主死亡会孵出四只扭动虫。群体攻击可以同时打到它们。";
+      if (id == "SKULKING_COLONY")
+        hint = "硬壳把每个回合的生命损失限制在 20。达到上限后可以把能量留给防守。";
+      if (id == "PHANTASMAL_GARDENER")
+        hint = "每只幽灵鳗当回合首次挨打后获得 6 格挡。注意每只的行动顺序。";
+      if (id == "TERROR_EEL")
+        hint = "生命降到一半时会晕眩，随后施加持续易伤。观察意图安排攻击和格挡。";
+      Lines(hint, 247, 203, 367, 13, white, 5);
+      T("下一步可能见到的行动", 247, 112, 11, muted);
+      string moves;
+      for (const auto& m : model.moves) {
+        if (!moves.empty()) moves += " / ";
+        moves += m.name;
+      }
+      Lines(moves, 247, 89, 360, 11, green, 3);
+      Footer("按 I 返回。战斗中先选择目标，再查看对应敌情", false);
+      return;
+    }
+    if (tab_ == 2) {
+      for (int i = 0; i < kPotionSlots; ++i) {
+        int y = 227 - i * 62;
+        Panel(canvas_, 15, y, 608, 51, paper);
+        T("0" + to_string(i + 1), 24, y + 26, 12, gold);
+        if (i >= int(run_.player.potions.size())) {
+          T("空药水栏", 62, y + 26, 13, muted);
+          continue;
+        }
+        auto p = run_.player.potions[i];
+        T(Name(p), 62, y + 34, 14, white);
+        T(Description(p), 62, y + 15, 11, green);
+        if (run_.screen == Screen::Fight)
+          Btn(
+              487, y + 13, 125, 26, "使用 " + to_string(i + 1),
+              [this, i] {
+                inventory_ = false;
+                Do({Input::Drink, i, target_});
+              },
+              true, Legal(run_.fight, {Action::Drink, i, target_}));
+      }
+      Footer(run_.screen == Screen::Fight ? "火焰药水会命中当前选中的敌人。按数字饮用，Q 返回"
+                                          : "药水可在战斗中使用",
+             false);
+      return;
+    }
+    int total = tab_ ? int(run_.player.relics.size()) : int(run_.player.deck.size());
+    int pages = std::max(1, (total + 11) / 12);
+    page_num_ = std::clamp(page_num_, 0, pages - 1);
+    for (int j = 0; j < 12; ++j) {
+      int i = page_num_ * 12 + j;
+      if (i >= total) break;
+      int x = 12 + (j % 2) * 310, y = 245 - (j / 2) * 35;
+      Panel(canvas_, x, y, 305, 32, paper);
+      string name, detail;
+      if (tab_) {
+        auto r = run_.player.relics[i];
+        name = Name(r);
+        detail = Description(r);
+      } else {
+        auto c = run_.player.deck[i];
+        name = Name(c);
+        detail = Description(c);
+      }
+      T(name, x + 8, y + 22, 11, white);
+      T(detail, x + 8, y + 9, 9, muted);
+    }
+    Btn(
+        12, 31, 80, 23, "上一页",
+        [this] {
+          --page_num_;
+          Render();
+        },
+        false, page_num_ > 0);
+    T(to_string(page_num_ + 1) + " / " + to_string(pages), 104, 42, 10, muted);
+    Btn(
+        158, 31, 80, 23, "下一页",
+        [this] {
+          ++page_num_;
+          Render();
+        },
+        false, page_num_ + 1 < pages);
+    Footer("点击返回冒险，继续当前房间", false);
+  }
+  static BOOL CALLBACK FindGame(HWND hwnd, LPARAM p) {
+    wchar_t name[80]{};
+    GetClassNameW(hwnd, name, 80);
+    if (IsWindowVisible(hwnd) && std::wstring(name) == L"GLFW30") {
+      *reinterpret_cast<HWND*>(p) = hwnd;
+      return FALSE;
+    }
+    return TRUE;
+  }
+  void Render() {
+    if (!page_) return;
+    hits_.clear();
+    page_->removeAllChildren();
+    canvas_ = DrawNode::create();
+    page_->addChild(canvas_);
+    Box(canvas_, 0, 0, 640, 360, bg);
+    if (menu_)
+      Menu();
+    else {
+      Top();
+      if (inventory_)
+        Collection();
+      else if (run_.screen == Screen::Map)
+        MapView();
+      else if (run_.screen == Screen::Fight)
+        FightView();
+      else if (run_.screen == Screen::Won || run_.screen == Screen::Lost)
+        Finish();
+      else
+        RoomView();
+    }
+    if (!isRunning()) return;
+    if (!hwnd_) EnumThreadWindows(GetCurrentThreadId(), FindGame, reinterpret_cast<LPARAM>(&hwnd_));
+    if (hwnd_ &&
+        std::wstring_view(GetCommandLineW()).find(L"--gui-test") == std::wstring_view::npos) {
+      std::wstring title = L"Deck Adventure  |  铁甲战士 · 第一章";
+      if (!menu_)
+        title += std::wstring(run_.region == Region::Grove ? L" · 密林" : L" · 暗港") + L" · 第 " +
+                 std::to_wstring(Floor(run_)) + L" 层";
+      SetWindowTextW(hwnd_, title.c_str());
+    } else if (hwnd_) {
+      string state = menu_ ? "MENU" : inventory_ ? "DECK" : ScreenCode(run_.screen);
+      string title = "Deck Adventure | ACT1 " + state + " | " +
+                     (region_ == Region::Grove ? "GROVE" : "DOCKS") + " seed=" + seed_ +
+                     " floor=" + to_string(have_run_ ? Floor(run_) : 0) +
+                     " hp=" + to_string(have_run_ ? run_.player.hp : 0) +
+                     " turn=" + to_string(run_.fight.turn) + " target=" + to_string(target_) +
+                     " tick=" + to_string(++tick_);
+      if (replaying_) title += " replay=" + to_string(replay_pos_) + "/" + to_string(line_.size());
+      SetWindowTextA(hwnd_, title.c_str());
+    }
+  }
+  cocos2d::Node* page_ = nullptr;
+  DrawNode* canvas_ = nullptr;
+  vector<Hit> hits_;
+  Run run_;
+  ChapterSave save_;
+  std::optional<Run> parked_;
+  vector<Input> line_;
+  size_t replay_pos_ = 0;
+  bool replaying_ = false, autoplay_ = false;
+  float elapsed_ = 0;
+  Region region_ = Region::Grove;
+  bool menu_ = true, editing_ = false, have_run_ = false, inventory_ = false;
+  int page_num_ = 0, tab_ = 0, target_ = 0, hand_page_ = 0, tick_ = 0;
+  string seed_ = "42", old_seed_ = "42", notice_;
+  HWND hwnd_ = nullptr;
+};
+}  // namespace
+cocos2d::Scene* NewChapterScene() { return ChapterScene::create(); }
+}  // namespace arena

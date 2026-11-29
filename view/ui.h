@@ -1,0 +1,62 @@
+#pragma once
+#include <cmath>
+#include <string>
+
+#include "view/pixel_art.h"
+
+namespace arena::ui {
+using cocos2d::DrawNode;
+using cocos2d::Node;
+using cocos2d::Rect;
+using cocos2d::Vec2;
+using std::string;
+
+inline void Panel(DrawNode* c, int x, int y, int w, int h, unsigned int fill,
+                  unsigned int edge = 0x39464c) {
+  Box(c, x, y, w, h, edge);
+  Box(c, x + 1, y + 1, w - 2, h - 2, fill);
+}
+
+enum class Align { kLeft, kCenter, kRight };
+
+// Rasterize CJK glyphs at the native pixel count of the 2x window.
+inline void Text(Node* layer, const string& text, int x, int y, int size, unsigned int color,
+                 Align align = Align::kLeft) {
+  if (text.empty()) return;
+  cocos2d::FontDefinition font;
+  font._fontName = "Microsoft YaHei";
+  font._fontSize = size * 2;
+  auto* texture = new cocos2d::Texture2D();
+  if (!texture->initWithString(text.c_str(), font)) {
+    texture->release();
+    return;
+  }
+  texture->setAntiAliasTexParameters();
+  auto* label = cocos2d::Sprite::createWithTexture(texture);
+  texture->release();
+  if (!label) return;
+  float left = static_cast<float>(x);
+  const auto box = label->getContentSize();
+  label->setScale(0.5f);
+  if (align == Align::kCenter) left -= box.width / 4;
+  if (align == Align::kRight) left -= box.width / 2;
+  label->setAnchorPoint(Vec2::ZERO);
+  label->setPosition(std::round(left), std::round(y - box.height / 4));
+  label->setColor(Ink(color));
+  layer->addChild(label, 1);
+}
+
+inline void Meter(DrawNode* c, int x, int y, int w, int hp, int max_hp, unsigned int color) {
+  Box(c, x, y, w, 5, 0x10181e);
+  if (max_hp > 0) Box(c, x, y + 1, (w * hp) / max_hp, 3, color);
+}
+
+inline void Button(Node* layer, DrawNode* c, const Rect& r, const string& name, unsigned int fill,
+                   unsigned int edge, unsigned int text_color) {
+  Panel(c, static_cast<int>(r.origin.x), static_cast<int>(r.origin.y),
+        static_cast<int>(r.size.width), static_cast<int>(r.size.height), fill, edge);
+  Text(layer, name, static_cast<int>(r.getMidX()), static_cast<int>(r.getMidY()), 11, text_color,
+       Align::kCenter);
+}
+
+}  // namespace arena::ui

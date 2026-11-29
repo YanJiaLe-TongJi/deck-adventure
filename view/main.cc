@@ -6,6 +6,8 @@
 #include <windows.h>
 
 #include "view/battle_scene.h"
+#include "view/chapter_scene.h"
+#include <string_view>
 
 namespace {
 class BattleApplication final : public cocos2d::Application {
@@ -23,7 +25,8 @@ class BattleApplication final : public cocos2d::Application {
     view->setDesignResolutionSize(640, 360, ResolutionPolicy::SHOW_ALL);
     director->setDisplayStats(false);
     director->setAnimationInterval(1.0 / 60);
-    director->runWithScene(arena::NewBattleScene());
+    const bool training=std::wstring_view(GetCommandLineW()).find(L"--training")!=std::wstring_view::npos;
+    director->runWithScene(training?arena::NewBattleScene():arena::NewChapterScene());
     return true;
   }
 

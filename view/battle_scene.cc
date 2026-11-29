@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-#include "view/pixel_art.h"
+#include "view/ui.h"
 #include "core/battle.h"
 #include "solver/solver.h"
 
@@ -36,55 +36,7 @@ constexpr unsigned int kGreen = 0x9fd2ae;
 constexpr unsigned int kRed = 0xe69374;
 constexpr uint64_t kSeed = 42;
 
-void Panel(DrawNode* c, int x, int y, int w, int h,
-           unsigned int fill, unsigned int edge = kEdge) {
-  Box(c, x, y, w, h, edge);
-  Box(c, x + 1, y + 1, w - 2, h - 2, fill);
-}
-
-enum class Align { kLeft, kCenter, kRight };
-
-// Rasterize the installed Chinese system font at logical resolution. Using
-// nearest sampling preserves the grid of both text and sprites at 2x.
-void Text(Node* layer, const string& text, int x, int y, int size,
-          unsigned int color, Align align = Align::kLeft) {
-  if (text.empty()) return;
-  cocos2d::FontDefinition font;
-  font._fontName = "Microsoft YaHei";
-  font._fontSize = size;
-  auto* texture = new cocos2d::Texture2D();
-  if (!texture->initWithString(text.c_str(), font)) {
-    texture->release();
-    return;
-  }
-  texture->setAliasTexParameters();
-  auto* label = cocos2d::Sprite::createWithTexture(texture);
-  texture->release();
-  if (!label) return;
-  float left = static_cast<float>(x);
-  const auto box = label->getContentSize();
-  if (align == Align::kCenter) left -= box.width / 2;
-  if (align == Align::kRight) left -= box.width;
-  label->setAnchorPoint(Vec2::ZERO);
-  label->setPosition(std::round(left), std::round(y - box.height / 2));
-  label->setColor(Ink(color));
-  layer->addChild(label, 1);
-}
-
-void Meter(DrawNode* c, int x, int y, int w, int hp, int max_hp,
-           unsigned int color) {
-  Box(c, x, y, w, 5, 0x10181e);
-  if (max_hp > 0) Box(c, x, y + 1, (w * hp) / max_hp, 3, color);
-}
-
-void Button(Node* layer, DrawNode* c, const Rect& r, const string& name,
-            unsigned int fill, unsigned int edge, unsigned int text_color) {
-  Panel(c, static_cast<int>(r.origin.x), static_cast<int>(r.origin.y),
-        static_cast<int>(r.size.width), static_cast<int>(r.size.height),
-        fill, edge);
-  Text(layer, name, static_cast<int>(r.getMidX()), static_cast<int>(r.getMidY()),
-       11, text_color, Align::kCenter);
-}
+using namespace ui;
 
 const Rect kPrimary(483, 71, 144, 29);
 const Rect kSolver(483, 43, 144, 22);
@@ -159,6 +111,11 @@ class ArenaScene final : public cocos2d::Scene {
     Restart();
     scheduleUpdate();
     return true;
+  }
+
+  void onEnterTransitionDidFinish() override {
+    Scene::onEnterTransitionDidFinish();
+    UpdateTitle();
   }
 
   void update(float) override {
@@ -300,6 +257,7 @@ class ArenaScene final : public cocos2d::Scene {
 
   void Key(cocos2d::EventKeyboard::KeyCode key) {
     using K = cocos2d::EventKeyboard::KeyCode;
+    if (key == K::KEY_ESCAPE) { cocos2d::Director::getInstance()->popScene(); return; }
     if (key == K::KEY_UP_ARROW) { Scroll(6); return; }
     if (key == K::KEY_DOWN_ARROW) { Scroll(-6); return; }
     if (search_.valid()) return;
@@ -449,6 +407,7 @@ class ArenaScene final : public cocos2d::Scene {
   }
 
   void UpdateTitle() {
+    if (!isRunning()) return;
     if (!window_) {
       EnumThreadWindows(GetCurrentThreadId(), FindWindowForThread,
                         reinterpret_cast<LPARAM>(&window_));

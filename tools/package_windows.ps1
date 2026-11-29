@@ -13,16 +13,18 @@ $version = (Get-Content -LiteralPath $versionFile -Raw).Trim()
 $crt = Get-ChildItem -Path (Join-Path $vs "VC\Redist\MSVC\$version\x86\Microsoft.VC*.CRT") -Directory | Select-Object -First 1
 if (!$crt) { throw 'The x86 Visual C++ redistributable files are required.' }
 New-Item -ItemType Directory -Path $Destination -Force | Out-Null
-foreach ($program in 'deck_game.exe','deck_solver.exe') {
+foreach ($program in 'deck_game.exe','deck_solver.exe','deck_act1.exe') {
   Copy-Item -LiteralPath (Join-Path $build $program) -Destination $Destination -Force
 }
 Get-ChildItem -Path "$build\*.dll","$($crt.FullName)\*.dll" -File | Copy-Item -Destination $Destination -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'verify_solver.cmd') -Destination $Destination -Force
+foreach ($script in 'verify_solver.cmd','verify_chapter.cmd') {
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $Destination -Force
+}
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\README.md') -Destination $Destination -Force
 $docs = Join-Path $Destination 'docs'
 $sources = Join-Path $Destination 'third_party'
 New-Item -ItemType Directory -Path $docs,$sources -Force | Out-Null
-foreach ($file in 'battle.png','development.md') {
+foreach ($file in 'battle.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\docs\$file") -Destination $docs -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\third_party\README.md') -Destination $sources -Force
@@ -30,6 +32,6 @@ $notices = Join-Path $Destination 'licenses'
 New-Item -ItemType Directory -Path $notices -Force | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $sdk 'licenses') -File | Copy-Item -Destination $notices -Force
 Write-Host "Windows package: $Destination"
-$zip = Join-Path (Split-Path $Destination) 'deck-battle-windows.zip'
+$zip = Join-Path (Split-Path $Destination) 'deck-act1-windows.zip'
 Compress-Archive -LiteralPath $Destination -DestinationPath $zip -Force
 Write-Host "Portable ZIP: $zip"
