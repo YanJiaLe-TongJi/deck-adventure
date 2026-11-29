@@ -29,7 +29,7 @@ struct Random {
   }
 };
 
-enum class Region { Grove, Docks };
+enum class Region { Grove, Docks, Hive, Glory };
 enum class Room { Battle, Unknown, Elite, Rest, Treasure, Shop, Boss };
 enum class Rank { Weak, Normal, Elite, Boss };
 const char* Name(Region);
@@ -56,11 +56,30 @@ enum class Card {
   Whirlwind,
   DemonForm,
   Wound,
-  Greed
+  Greed,
+  Impervious,
+  Offering,
+  FiendFire,
+  Finesse,
+  Flash,
+  Strategy,
+  Scrawl,
+  Escape,
+  Disintegrate,
+  UltimateStrike,
+  UltimateDefend,
+  Exterminate,
+  Squash,
+  Decay,
+  Normality,
+  BadLuck,
+  Metamorphosis,
+  Enlightenment
 };
 struct Copy {
   Card kind;
-  bool plus = false;
+  bool plus = false, bound = false;
+  int extra_cost = 0, combat_cost = -1, turn_cost = -1;
 };
 enum class Aim { None, Enemy, All };
 struct CardDef {
@@ -75,6 +94,12 @@ string Name(Copy);
 string Description(Copy);
 bool Upgradeable(Copy);
 vector<Card> RewardPool();
+enum class Rarity { Basic, Common, Uncommon, Rare, Event, Status, Curse };
+Rarity Grade(Card);
+const char* Name(Rarity);
+enum class Source { Normal, Elite, Boss, Merchant };
+Rarity RollRarity(Source, int roll, int& offset);
+int Rows(Region);
 
 enum class Relic {
   Blood,
@@ -88,7 +113,18 @@ enum class Relic {
   Orichalcum,
   Clay,
   HappyFlower,
-  BloodVial
+  BloodVial,
+  Membership,
+  Pear,
+  Mango,
+  Waffle,
+  FakeAnchor,
+  FakeMango,
+  FakeSteel,
+  BigMushroom,
+  FragrantMushroom,
+  RoyalPoison,
+  LostWisp
 };
 const char* Name(Relic);
 const char* Description(Relic);
@@ -136,6 +172,7 @@ struct Enemy {
   int hp = 0, max_hp = 0, block = 0, cursor = 0, strength = 0, ritual = 0;
   int weak = 0, vulnerable = 0, frail = 0, intangible = 0, slippery = 0;
   int thorns = 0, artifact = 0, asleep = 0, steam = 0, plow = 0, vigor = 0;
+  int form = 0;
   int fuse = 0, lost_this_turn = 0, stunned = 0;
   bool broken = false, bursting = false, hit_this_turn = false, death_resolved = false;
   bool Alive() const { return hp > 0; }
@@ -147,6 +184,8 @@ struct Fight {
   int strength = 0, dexterity = 0, weak = 0, vulnerable = 0, frail = 0;
   int thorns = 0, demon = 0, ringing = 0, constrict = 0, clay = 0, played = 0;
   int tangled = 0, smoggy = 0, skills_played = 0, flower_turns = 0;
+  int sand = 0, chains = 0, cards_drawn = 0;
+  bool bound_played = false;
   bool draw_locked = false;
   vector<Copy> hand, draw, discard;
   vector<Enemy> foes;
@@ -175,7 +214,7 @@ struct Node {
   vector<int> next;
 };
 using Map = std::array<std::array<Node, kColumns>, kRows>;
-Map GenerateMap(Random&);
+Map GenerateMap(Random&, int rows = kRows);
 
 enum class Screen { Neow, Map, Fight, Reward, Event, Rest, Shop, Treasure, SelectCard, Won, Lost };
 enum class Effect {
@@ -190,7 +229,17 @@ enum class Effect {
   Transform,
   RandomUpgrade,
   Potion,
+  SpecificRelic,
   SellPotion,
+  Fuse,
+  Downgrade,
+  Duplicate,
+  RandomCard,
+  PowerCard,
+  ZeroCard,
+  RandomGold,
+  Deeper,
+  Train,
   Battle
 };
 struct Change {
@@ -211,7 +260,15 @@ const vector<Event>& Events();
 
 struct Run {
   std::uint64_t seed = 0;
-  Region region = Region::Grove;
+  Region region = Region::Grove, origin = Region::Grove;
+  int stage = 1, ancient = 0, rare_offset = -5, potion_odds = 40;
+  std::array<int, 3> unknown{10, 2, 3};
+  std::array<bool, 3> upgrades{};
+  int chest_gold = 0, selections_left = 0;
+  int sale = 0, event_page = 0, training = 0;
+  vector<int> prices;
+  vector<Relic> shelf_relics;
+  vector<Potion> shelf_potions;
   Random rng;
   Map map{};
   Player player;
@@ -225,7 +282,7 @@ struct Run {
   Room actual = Room::Battle;
   Fight fight;
   vector<Card> offer;
-  std::array<bool, 6> sold{};
+  std::array<bool, 14> sold{};
   Relic prize = Relic::Vajra;
   Effect selection = Effect::Upgrade;
   Screen after_selection = Screen::Map;

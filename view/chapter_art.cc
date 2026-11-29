@@ -88,6 +88,28 @@ void ChapterLandscape(DrawNode* c, int x, int y, int w, int h, act::Region regio
       Box(c, x + x1 * w / 160, y + y1 * h / 90, (x2 * w / 160) - (x1 * w / 160),
           (y2 * h / 90) - (y1 * h / 90), col);
   };
+  if (region == act::Region::Hive || region == act::Region::Glory) {
+    bool hive = region == act::Region::Hive;
+    rect(0, 0, 160, 90, hive ? 0x32272c : 0x383852);
+    for (int i = 0; i < 12; ++i) {
+      int xx = i * 15, ht = 27 + (i * 19) % 27;
+      if (hive) {
+        rect(xx, 74, 9, 16, 0x624334);
+        rect(xx + 2, 68 - i % 3 * 4, 5, 14, 0x956239);
+        rect(xx, 12, 12, ht, 0x4d3633);
+        rect(xx + 3, ht, 7, 11, 0xa27446);
+        rect(xx + 4, ht + 2, 5, 6, 0x392a31);
+      } else {
+        rect(xx, 12, 12, ht, 0x55546c);
+        rect(xx + 3, ht, 6, 14, 0x777084);
+        rect(xx + 5, ht + 12, 2, 9, 0xbc9a75);
+        rect(xx + 4, ht - 7, 3, 6, 0xe7bc87);
+      }
+    }
+    rect(0, 0, 160, 13, hive ? 0x302628 : 0x383644);
+    rect(0, 12, 160, 2, hive ? 0x936b45 : 0x938079);
+    return;
+  }
   rect(0, 0, 160, 90, grove ? 0x283f40 : 0x293c51);
   rect(0, 46, 160, 12, grove ? 0x344c49 : 0x394957);
   rect(0, 22, 160, 24, grove ? 0x3c5048 : 0x4b575e);
@@ -132,7 +154,17 @@ void MonsterArt(DrawNode* c, const act::Monster& m, int x, int y, int s) {
   const auto& id = m.id;
   auto has = [&](const char* part) { return id.find(part) != std::string::npos; };
   const SpriteRows* shape = &beast;
-  if (has("SLIME") || has("SLUG") || has("INKLET") || has("FOG") || has("BOMB"))
+  if (has("CRUSHER") || has("ROCKET"))
+    shape = &shell;
+  else if (has("INSATIABLE"))
+    shape = &crawler;
+  else if (has("KNOWLEDGE_DEMON"))
+    shape = &wing;
+  else if (has("QUEEN"))
+    shape = &hood;
+  else if (has("AEONGLASS") || has("AMALGAM"))
+    shape = &stone;
+  else if (has("SLIME") || has("SLUG") || has("INKLET") || has("FOG") || has("BOMB"))
     shape = &slime;
   else if (has("BEETLE") || has("WURM") || has("WRIGGLER") || has("PARASITE") || has("RAT"))
     shape = &crawler;

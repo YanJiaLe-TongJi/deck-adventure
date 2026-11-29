@@ -23,8 +23,8 @@ int main(int argc, char** argv) {
       return 2;
     std::ostringstream recording;
     string result;
-    bool ok = WriteWinningRun(recording, seed, region == "grove" ? Region::Grove : Region::Docks, 8,
-                              result);
+    bool ok = WriteWinningRun(recording, seed, region == "grove" ? Region::Grove : Region::Docks,
+                              32, result);
     std::cout << result << "\n";
     if (!ok) return 1;
     if (!deck::SaveRecording(args[4], recording.str())) {
@@ -43,7 +43,11 @@ int main(int argc, char** argv) {
     }
     std::cout << "PASS  seed=" << final.seed << "  boss=" << final.boss->id
               << "  floor=" << Floor(final) << "  HP=" << final.player.hp << "/"
-              << final.player.max_hp << "\n";
+              << final.player.max_hp << "  bosses=";
+    for (const auto& id : final.used_encounters)
+      for (const auto& e : Encounters())
+        if (e.rank == Rank::Boss && e.id == id) std::cout << id << " ";
+    std::cout << "\n";
     return 0;
   }
   std::cout << "deck_act1 solve <seed> <grove|docks> <output.act1>\n"

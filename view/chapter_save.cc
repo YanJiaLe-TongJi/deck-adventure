@@ -11,7 +11,7 @@ namespace arena {
 ChapterSave::ChapterSave() {
   wchar_t local[32768];
   auto n = GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768);
-  if (n && n < 32768) path_ = std::filesystem::path(local) / L"DeckAdventure" / L"chapter-v1.save";
+  if (n && n < 32768) path_ = std::filesystem::path(local) / L"DeckAdventure" / L"campaign-v2.save";
 }
 bool ChapterSave::Load(act::Run& r) {
   if (path_.empty()) return false;
@@ -31,7 +31,7 @@ bool ChapterSave::Load(act::Run& r) {
   return true;
 }
 bool ChapterSave::Begin(const act::Run& r) {
-  log_ = "ACT1 1 " + std::to_string(r.seed) + " " + std::to_string(int(r.region)) + " " +
+  log_ = "CAMPAIGN 2 " + std::to_string(r.seed) + " " + std::to_string(int(r.region)) + " " +
          std::to_string(act::Fingerprint(r)) + "\n";
   count_ = 0;
   return Store();

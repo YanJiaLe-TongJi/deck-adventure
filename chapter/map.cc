@@ -1,17 +1,17 @@
 #include "chapter/model.h"
 
 namespace act {
-Map GenerateMap(Random& rng) {
+Map GenerateMap(Random& rng, int rows) {
   Map map{};
   // Seven walks may merge or split at a node. Reject an edge that crosses one
   // already laid in this band. Every occupied node lies on a complete walk.
   const int first = rng.Below(kColumns);
   for (int path = 0; path < 7; ++path) {
     int col = path == 0 ? first : path == 1 ? (first + 1 + rng.Below(6)) % 7 : rng.Below(kColumns);
-    for (int row = 0; row < kRows; ++row) {
+    for (int row = 0; row < rows; ++row) {
       auto& node = map[row][col];
       node.exists = true;
-      if (row + 1 == kRows) break;
+      if (row + 1 == rows) break;
       vector<int> legal;
       for (int to = std::max(0, col - 1); to <= std::min(kColumns - 1, col + 1); ++to) {
         bool crosses = false;
@@ -29,13 +29,13 @@ Map GenerateMap(Random& rng) {
     }
   }
   vector<std::pair<int, int>> free;
-  for (int row = 0; row < kRows; ++row)
+  for (int row = 0; row < rows; ++row)
     for (int col = 0; col < kColumns; ++col) {
       auto& n = map[row][col];
       if (!n.exists) continue;
-      if (row == 8)
+      if (row == rows - 7)
         n.room = Room::Treasure;
-      else if (row == kRows - 1)
+      else if (row == rows - 1)
         n.room = Room::Rest;
       else if (row != 0)
         free.push_back({row, col});
@@ -47,7 +47,7 @@ Map GenerateMap(Random& rng) {
       const auto [r, c] = pos;
       auto& node = map[r][c];
       if (r < min_row || node.room != Room::Battle) continue;
-      if (room == Room::Rest && r == kRows - 2) continue;
+      if (room == Room::Rest && r == rows - 2) continue;
       bool touching = false;
       for (int x = 0; x < kColumns; ++x) {
         const auto& prev = map[r - 1][x];
@@ -55,7 +55,7 @@ Map GenerateMap(Random& rng) {
             std::find(prev.next.begin(), prev.next.end(), c) != prev.next.end())
           touching = true;
       }
-      if (r + 1 < kRows)
+      if (r + 1 < rows)
         for (int x : node.next)
           if (map[r + 1][x].room == room) touching = true;
       if (touching && room != Room::Unknown) continue;

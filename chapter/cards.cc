@@ -1,7 +1,68 @@
 #include "chapter/model.h"
 
 namespace act {
-const char* Name(Region r) { return r == Region::Grove ? "密林" : "暗港"; }
+int Rows(Region r) { return r == Region::Hive ? 14 : r == Region::Glory ? 13 : 15; }
+const char* Name(Region r) {
+  static const char* names[]{"密林", "暗港", "巢穴", "荣耀"};
+  return names[int(r)];
+}
+Rarity Grade(Card c) {
+  using G = Rarity;
+  switch (c) {
+    case Card::Strike:
+    case Card::Defend:
+    case Card::Bash:
+      return G::Basic;
+    case Card::Decay:
+    case Card::Normality:
+    case Card::BadLuck:
+    case Card::Greed:
+      return G::Curse;
+    case Card::Escape:
+    case Card::Disintegrate:
+    case Card::Wound:
+      return G::Status;
+    case Card::Exterminate:
+    case Card::Squash:
+    case Card::Metamorphosis:
+    case Card::Enlightenment:
+      return G::Event;
+    case Card::DemonForm:
+    case Card::Offering:
+    case Card::FiendFire:
+    case Card::Impervious:
+    case Card::Strategy:
+    case Card::Scrawl:
+      return G::Rare;
+    case Card::Inflame:
+    case Card::Trance:
+    case Card::Uppercut:
+    case Card::Bludgeon:
+    case Card::Bloodletting:
+    case Card::Barrier:
+    case Card::Whirlwind:
+    case Card::UltimateStrike:
+    case Card::UltimateDefend:
+    case Card::Finesse:
+    case Card::Flash:
+      return G::Uncommon;
+    default:
+      return G::Common;
+  }
+}
+const char* Name(Rarity r) {
+  static const char* names[]{"基础", "普通", "罕见", "稀有", "事件", "状态", "诅咒"};
+  return names[int(r)];
+}
+Rarity RollRarity(Source source, int roll, int& offset) {
+  const int rare = (source == Source::Elite ? 10 : source == Source::Merchant ? 9 : 3) + offset;
+  const int uncommon = source == Source::Elite ? 40 : 37;
+  auto result = source == Source::Boss || roll < rare ? Rarity::Rare
+                : roll < rare + uncommon              ? Rarity::Uncommon
+                                                      : Rarity::Common;
+  if (source != Source::Merchant) offset = result == Rarity::Rare ? -5 : std::min(40, offset + 1);
+  return result;
+}
 const char* Name(Room r) {
   static const char* names[]{"普通战", "未知", "精英", "营火", "宝箱", "商人", "首领"};
   return names[static_cast<int>(r)];
@@ -30,6 +91,24 @@ const CardDef& Def(Card c) {
       {"恶魔形态", 3, A::None, "以后每回合力量 +3", "以后每回合力量 +4"},
       {"受伤", 99, A::None, "状态，占用一张手牌", "状态，占用一张手牌"},
       {"贪婪", 99, A::None, "诅咒，占用一张手牌", "诅咒，占用一张手牌"},
+      {"岿然不动", 2, A::None, "格挡 30，消耗", "格挡 40，消耗"},
+      {"祭品", 0, A::None, "失去 6 生命，获 2 能量抽 3，消耗", "失去 6 生命，获 2 能量抽 5，消耗"},
+      {"恶魔之焰", 2, A::Enemy, "消耗手牌，每张伤害 7，消耗", "消耗手牌，每张伤害 10，消耗"},
+      {"妙计", 0, A::None, "格挡 4，抽 1", "格挡 7，抽 1"},
+      {"亮剑", 0, A::Enemy, "伤害 5，抽 1", "伤害 8，抽 1"},
+      {"战略大师", 0, A::None, "抽 3 张，消耗", "抽 4 张，消耗"},
+      {"潦草急就", 1, A::None, "抽至手牌满，消耗", "0 费，抽至手牌满，消耗"},
+      {"拼命逃脱", 1, A::None, "沙坑计数 +1，本战下次费用 +1", "沙坑计数 +1"},
+      {"瓦解", 99, A::None, "回合末留在手中时受到 6 伤害", "回合末受到 6 伤害"},
+      {"究极打击", 1, A::Enemy, "伤害 14", "伤害 20"},
+      {"究极防御", 1, A::None, "格挡 11", "格挡 15"},
+      {"杀灭", 1, A::All, "全体伤害 3 × 4", "全体伤害 4 × 4"},
+      {"压扁", 1, A::Enemy, "伤害 10，易伤 2", "伤害 12，易伤 3"},
+      {"腐朽", 99, A::None, "回合末在手中时受到 2 伤害", "回合末受到 2 伤害"},
+      {"凡庸", 99, A::None, "在手中时每回合最多打三张牌", "在手中时限制出牌"},
+      {"霉运", 99, A::None, "永久；回合末在手中失去 13 生命", "回合末失去 13 生命"},
+      {"羽化", 2, A::None, "将 3 张本战免费攻击洗入抽牌堆，消耗", "改为生成 5 张，消耗"},
+      {"开悟", 0, A::None, "手中超过 1 费的牌本回合降到 1，消耗", "降费持续本场战斗，消耗"},
   };
   return cards[static_cast<int>(c)];
 }
@@ -39,11 +118,15 @@ bool Upgradeable(Copy c) { return !c.plus && Def(c.kind).cost != 99; }
 vector<Card> RewardPool() {
   vector<Card> v;
   for (int i = int(Card::Anger); i <= int(Card::DemonForm); ++i) v.push_back(Card(i));
+  v.insert(v.end(), {Card::Impervious, Card::Offering, Card::FiendFire});
   return v;
 }
 const char* Name(Relic r) {
-  static const char* names[]{"燃烧之血", "金刚杵", "锚",       "准备背包",   "铜制鳞片", "弹珠袋",
-                             "草莓",     "灯笼",   "奥利哈钢", "自成型黏土", "开心小花", "小血瓶"};
+  static const char* names[]{
+      "燃烧之血",       "金刚杵", "锚",       "准备背包",   "铜制鳞片", "弹珠袋",
+      "草莓",           "灯笼",   "奥利哈钢", "自成型黏土", "开心小花", "小血瓶",
+      "会员卡",         "梨",     "芒果",     "李家华夫饼", "锚？？？", "芒果？？？",
+      "奥利哈钢？？？", "大蘑菇", "芳香蘑菇", "王室猛毒",   "迷失鬼火"};
   return names[int(r)];
 }
 const char* Description(Relic r) {
@@ -58,7 +141,18 @@ const char* Description(Relic r) {
                             "结束回合时若无格挡，获得 6 格挡",
                             "每次战斗中损失生命，下回合获得 3 格挡",
                             "每累计 3 个战斗回合获得 1 能量",
-                            "开战回复 2 生命"};
+                            "开战回复 2 生命",
+                            "商店购物与删牌半价",
+                            "增加 10 生命上限",
+                            "增加 14 生命上限",
+                            "增加 7 生命上限并回满生命",
+                            "开战获得 4 格挡",
+                            "增加 3 生命上限",
+                            "回合结束时若无格挡，获得 3 格挡",
+                            "生命上限增加 20，每场开战少抽 2 张",
+                            "拾取时失去 15 生命，随机升级两张牌",
+                            "开战失去 4 生命",
+                            "每打出一张能力牌，对所有敌人造成 8 伤害"};
   return text[int(r)];
 }
 const char* Name(Potion p) {

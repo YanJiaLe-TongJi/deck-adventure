@@ -15,22 +15,103 @@ void Give(Run& r, Relic item) {
     return;
   }
   r.player.relics.push_back(item);
-  if (item == Relic::Strawberry) {
-    r.player.max_hp += 7;
-    r.player.hp += 7;
+  int hp = item == Relic::BigMushroom                           ? 20
+           : item == Relic::Mango                               ? 14
+           : item == Relic::Pear                                ? 10
+           : item == Relic::Strawberry || item == Relic::Waffle ? 7
+           : item == Relic::FakeMango                           ? 3
+                                                                : 0;
+  r.player.max_hp += hp;
+  r.player.hp = item == Relic::Waffle ? r.player.max_hp : r.player.hp + hp;
+}
+int RelicPrice(Relic item) {
+  if (item == Relic::Mango) return 275;
+  if (item == Relic::Clay || item == Relic::Pear) return 225;
+  if (item == Relic::Membership || item == Relic::Waffle) return 200;
+  return 175;
+}
+Relic RollRelic(Run& r, Relic excluded = Relic::Blood) {
+  int roll = r.rng.Below(100), price = roll < 50 ? 175 : roll < 83 ? 225 : 275;
+  vector<Relic> eligible, tier;
+  for (int i = int(Relic::Vajra); i <= int(Relic::Mango); ++i) {
+    Relic item = Relic(i);
+    if (item == Relic::Membership || item == excluded || r.player.Has(item)) continue;
+    eligible.push_back(item);
+    if (RelicPrice(item) == price) tier.push_back(item);
+  }
+  auto& pool = tier.empty() ? eligible : tier;
+  return pool.empty() ? Relic::Blood : pool[r.rng.Below(int(pool.size()))];
+}
+enum class Slot { Any, Attack, Skill, Power };
+Slot Type(Card c) {
+  if (c == Card::DemonForm || c == Card::Inflame) return Slot::Power;
+  return Def(c).aim == Aim::None ? Slot::Skill : Slot::Attack;
+}
+Card PickCard(Run& r, Rarity rarity, Slot slot) {
+  vector<Card> pool;
+  for (auto c : RewardPool())
+    if ((slot == Slot::Any || slot == Type(c)) &&
+        std::find(r.offer.begin(), r.offer.end(), c) == r.offer.end())
+      pool.push_back(c);
+  // A slot may have no cards of the rolled rarity, particularly a Common Power.
+  for (int delta : {0, 1, 2, -1, -2}) {
+    vector<Card> match;
+    for (auto c : pool)
+      if (int(Grade(c)) == int(rarity) + delta) match.push_back(c);
+    if (!match.empty()) return match[r.rng.Below(int(match.size()))];
+  }
+  throw std::logic_error("Empty card slot");
+}
+void Draft(Run& r, Source src) {
+  r.offer.clear();
+  for (int i = 0; i < 3; ++i) {
+    auto grade = RollRarity(src, r.rng.Below(100), r.rare_offset);
+    auto c = PickCard(r, grade, Slot::Any);
+    r.offer.push_back(c);
+    r.upgrades[i] = grade != Rarity::Rare && r.rng.Below(100) < 25 * (r.stage - 1);
   }
 }
-Relic RollRelic(Run& r) {
-  vector<Relic> left;
-  for (int i = int(Relic::Vajra); i <= int(Relic::BloodVial); ++i)
-    if (!r.player.Has(Relic(i))) left.push_back(Relic(i));
-  return left.empty() ? Relic::Blood : left[r.rng.Below(static_cast<int>(left.size()))];
+int Price(Run& r, int base, int spread, int markup = 100, bool sale = false) {
+  int factor = 100 - spread + r.rng.Below(2 * spread + 1);
+  return (base * factor * markup + (sale ? 10000 : 5000)) / (sale ? 20000 : 10000);
 }
-vector<Card> Draft(Run& r) {
-  auto pool = RewardPool();
-  r.rng.Shuffle(pool);
-  pool.resize(3);
-  return pool;
+void Stock(Run& r) {
+  r.offer.clear();
+  r.prices.clear();
+  r.shelf_relics.clear();
+  r.shelf_potions.clear();
+  r.sold.fill(false);
+  r.sale = r.rng.Below(5);
+  for (auto slot : {Slot::Attack, Slot::Attack, Slot::Skill, Slot::Skill, Slot::Power}) {
+    auto grade = RollRarity(Source::Merchant, r.rng.Below(100), r.rare_offset);
+    r.offer.push_back(PickCard(r, grade, slot));
+  }
+  r.offer.push_back(r.rng.Below(2) ? Card::Finesse : Card::Flash);
+  r.offer.push_back(r.rng.Below(2) ? Card::Strategy : Card::Scrawl);
+  for (int i = 0; i < 7; ++i) {
+    auto grade = Grade(r.offer[i]);
+    int base = grade == Rarity::Rare ? 150 : grade == Rarity::Uncommon ? 75 : 50;
+    r.prices.push_back(Price(r, base, 5, i >= 5 ? 115 : 100, i == r.sale));
+  }
+  Relic first = RollRelic(r);
+  Relic exclusive = r.player.Has(Relic::Membership) ? Relic::Waffle
+                    : r.player.Has(Relic::Waffle)   ? Relic::Membership
+                    : r.rng.Below(2)                ? Relic::Membership
+                                                    : Relic::Waffle;
+  for (auto item : {first, RollRelic(r, first), exclusive}) {
+    int index = 7 + int(r.shelf_relics.size());
+    r.shelf_relics.push_back(item);
+    r.sold[index] = r.player.Has(item);
+    r.prices.push_back(Price(r, RelicPrice(item), 15));
+  }
+  vector<Potion> bottles{Potion::Fire,     Potion::Block,     Potion::Energy,
+                         Potion::Strength, Potion::Explosive, Potion::Swift};
+  r.rng.Shuffle(bottles);
+  for (int i = 0; i < 3; ++i) {
+    r.shelf_potions.push_back(bottles[i]);
+    r.prices.push_back(Price(r, 50, 5));
+  }
+  r.prices.push_back(75 + 25 * r.removals);
 }
 const Encounter* PickEncounter(Run& r, Rank rank) {
   vector<const Encounter*> pool, fresh;
@@ -58,13 +139,13 @@ void StartBattle(Run& r, Rank rank) {
   r.fight = BeginFight(r.player, *r.encounter, r.rng.Next());
   r.player.hp = r.fight.hp;
   r.player.flower_turns = r.fight.flower_turns;
-  r.screen = S::Fight;
+  r.screen = r.fight.outcome == Outcome::Lost ? S::Lost : S::Fight;
 }
 void Enter(Run& r, Room room) {
   r.actual = room;
   switch (room) {
     case Room::Battle:
-      StartBattle(r, r.normal_rooms++ < 3 ? Rank::Weak : Rank::Normal);
+      StartBattle(r, r.normal_rooms++ < (r.stage == 1 ? 3 : 2) ? Rank::Weak : Rank::Normal);
       break;
     case Room::Elite:
       StartBattle(r, Rank::Elite);
@@ -73,22 +154,28 @@ void Enter(Run& r, Room room) {
       StartBattle(r, Rank::Boss);
       break;
     case Room::Unknown: {
-      int roll = r.rng.Below(100);
-      if (roll < 12) {
-        Enter(r, Room::Battle);
-        break;
+      int roll = r.rng.Below(100), selected = -1;
+      const std::array<int, 3> base{10, 2, 3};
+      for (int i = 0; i < 3; ++i) {
+        int weight = r.unknown[i];
+        if (roll < weight) {
+          selected = i;
+          break;
+        }
+        roll -= weight;
       }
-      if (roll < 16) {
-        Enter(r, Room::Treasure);
-        break;
-      }
-      if (roll < 20) {
-        Enter(r, Room::Shop);
+      for (int i = 0; i < 3; ++i) r.unknown[i] = i == selected ? base[i] : r.unknown[i] + base[i];
+      if (selected >= 0) {
+        Enter(r, std::array<Room, 3>{Room::Battle, Room::Treasure, Room::Shop}[selected]);
         break;
       }
       vector<const Event*> pool;
       for (const auto& e : Events())
-        if ((e.shared || e.region == r.region) && !Contains(r.used_events, e.name))
+        if ((e.shared || e.region == r.region) && !Contains(r.used_events, e.name) &&
+            (e.name != "巨大花卉" || r.player.hp >= 19) &&
+            (e.name != "修禅织网者" || r.player.gold >= 125) &&
+            (e.name != "圆桌茶会" || r.player.hp >= 12) &&
+            (e.name != "商人？？？" || (r.stage >= 2 && r.player.gold >= 100)))
           pool.push_back(&e);
       if (pool.empty()) {
         Enter(r, Room::Battle);
@@ -96,6 +183,7 @@ void Enter(Run& r, Room room) {
       }
       r.event = pool[r.rng.Below(static_cast<int>(pool.size()))];
       r.used_events.push_back(r.event->name);
+      r.event_page = 0;
       r.screen = S::Event;
       break;
     }
@@ -103,32 +191,46 @@ void Enter(Run& r, Room room) {
       r.screen = S::Rest;
       break;
     case Room::Shop:
-      r.offer = Draft(r);
-      r.prize = RollRelic(r);
-      r.sold.fill(false);
+      Stock(r);
       r.screen = S::Shop;
       break;
     case Room::Treasure:
+      r.chest_gold = 42 + r.rng.Below(11);
       r.prize = RollRelic(r);
       r.screen = S::Treasure;
       break;
   }
 }
-Choice CardOffer(Card kind, int price) {
-  const int cost = Def(kind).cost;
-  Choice choice{Def(kind).name,
-                (cost < 0 ? string("X") : std::to_string(cost)) + " 费 · " + Description({kind}),
+Choice CardOffer(Card kind, int price, bool plus = false) {
+  Copy c{kind, plus};
+  Choice choice{Name(c),
+                string(Name(Grade(kind))) + " · " +
+                    (Def(kind).cost < 0 ? "X" : std::to_string(Def(kind).cost)) + " 费 · " +
+                    Description(c),
                 {}};
   if (price) {
-    choice.detail = std::to_string(price) + " 金  ·  " + choice.detail;
+    choice.detail = std::to_string(price) + " 金 · " + choice.detail;
     choice.changes.push_back({E::Gold, -price});
   }
-  choice.changes.push_back({E::Card, int(kind)});
+  choice.changes.push_back({E::Card, int(kind) + (plus ? 100 : 0)});
   return choice;
 }
-int Price(Card c) {
-  if (c == Card::DemonForm || c == Card::Bludgeon) return 90;
-  return Def(c).cost == 2 ? 65 : 49;
+void NextAct(Run& r) {
+  ++r.stage;
+  r.region = r.stage == 2 ? Region::Hive : Region::Glory;
+  r.row = r.col = -1;
+  r.path.clear();
+  r.normal_rooms = 0;
+  r.encounter = nullptr;
+  r.event = nullptr;
+  r.map = GenerateMap(r.rng, Rows(r.region));
+  r.boss = PickEncounter(r, Rank::Boss);
+  r.ancient = r.rng.Below(3);
+  r.player.hp = r.player.max_hp;
+  r.unknown = {10, 2, 3};
+  r.actual = Room::Unknown;
+  r.screen = S::Neow;
+  r.prize = RollRelic(r);
 }
 void Select(Run& r, int i) {
   auto& deck = r.player.deck;
@@ -147,14 +249,14 @@ void Select(Run& r, int i) {
     deck[i] = {pool[r.rng.Below(static_cast<int>(pool.size()))]};
     r.last = old + " 变化为 " + Name(deck[i]);
   }
-  r.screen = r.after_selection;
+  r.screen = --r.selections_left > 0 ? S::SelectCard : r.after_selection;
 }
 }  // namespace
 
 Run Start(std::uint64_t seed, Region region) {
   Run r;
   r.seed = seed;
-  r.region = region;
+  r.origin = r.region = region;
   // Changing choices inside a room cannot alter the map or the boss.
   Random map_rng{seed ^ (region == Region::Grove ? 0x7dbce165ULL : 0xa4bc109bULL)};
   r.map = GenerateMap(map_rng);
@@ -167,10 +269,10 @@ Run Start(std::uint64_t seed, Region region) {
   r.last = "铁甲战士抵达涅奥的居所";
   return r;
 }
-int Floor(const Run& r) { return r.row + 2; }
+int Floor(const Run& r) { return (r.stage == 1 ? 0 : r.stage == 2 ? 17 : 33) + r.row + 2; }
 vector<int> Reachable(const Run& r) {
   if (r.screen != S::Map) return {};
-  if (r.row == kRows - 1) return {3};
+  if (r.row == Rows(r.region) - 1) return {3};
   if (r.row >= 0) return r.map[r.row][r.col].next;
   vector<int> options;
   for (int i = 0; i < kColumns; ++i)
@@ -183,7 +285,7 @@ bool Travel(Run& r, int column) {
   ++r.row;
   r.col = column;
   r.path.push_back(column);
-  Enter(r, r.row == kRows ? Room::Boss : r.map[r.row][column].room);
+  Enter(r, r.row == Rows(r.region) ? Room::Boss : r.map[r.row][column].room);
   return true;
 }
 bool CombatAction(Run& r, Action action) {
@@ -196,17 +298,51 @@ bool CombatAction(Run& r, Action action) {
     r.last = "倒在" + r.encounter->name + "面前";
     return true;
   }
+  if (r.training) {
+    if (r.fight.outcome == Outcome::Won || r.fight.turn > 3) {
+      r.screen = S::Map;
+      r.last = "训练结束";
+      if (r.fight.outcome == Outcome::Won) {
+        if (r.training == 300) {
+          auto item = RollRelic(r);
+          Give(r, item);
+          r.last += " · " + string(Name(item));
+        } else if (r.training == 75 && r.player.potions.size() < kPotionSlots) {
+          auto potion = Potion(r.rng.Below(6));
+          r.player.potions.push_back(potion);
+          r.last += " · " + string(Name(potion));
+        } else if (r.training == 150) {
+          for (int k = 0; k < 2; ++k) {
+            vector<int> pool;
+            for (int j = 0; j < int(r.player.deck.size()); ++j)
+              if (Upgradeable(r.player.deck[j])) pool.push_back(j);
+            if (!pool.empty()) r.player.deck[pool[r.rng.Below(int(pool.size()))]].plus = true;
+          }
+          r.last += " · 锻造完成";
+        }
+      }
+      r.training = 0;
+    }
+    return true;
+  }
   if (r.fight.outcome != Outcome::Won) return true;
   ++r.battles;
   const int healed = std::min(6, r.player.max_hp - r.player.hp);
   r.player.hp += healed;
+  if (r.encounter->rank == Rank::Boss && r.stage < 3) {
+    r.player.gold += 100;
+    r.last = "首领已击败，获得 100 金。选牌后前往下一章。";
+    Draft(r, Source::Boss);
+    r.screen = S::Reward;
+    return true;
+  }
   if (r.encounter->rank == Rank::Boss) {
     r.screen = S::Won;
     r.last = "击败了" + r.boss->name;
     return true;
   }
   const bool elite = r.encounter->rank == Rank::Elite;
-  const int gold = elite ? 30 + r.rng.Below(12) : 11 + r.rng.Below(10);
+  const int gold = elite ? 35 + r.rng.Below(11) : 10 + r.rng.Below(11);
   r.player.gold += gold;
   r.last =
       "获得 " + std::to_string(gold) + " 金  ·  燃烧之血回复 " + std::to_string(healed) + " 生命";
@@ -216,12 +352,14 @@ bool CombatAction(Run& r, Action action) {
     Give(r, relic);
     r.last += string("  ·  ") + (relic == Relic::Blood ? "额外 30 金" : Name(relic));
   }
-  if (r.player.potions.size() < kPotionSlots && r.rng.Below(100) < 40) {
+  const bool drop = r.rng.Below(1000) < 10 * r.potion_odds + (elite ? 125 : 0);
+  r.potion_odds += drop ? -10 : 10;
+  if (drop && r.player.potions.size() < kPotionSlots) {
     auto p = Potion(r.rng.Below(6));
     r.player.potions.push_back(p);
     r.last += string(" · ") + Name(p);
   }
-  r.offer = Draft(r);
+  Draft(r, elite ? Source::Elite : Source::Normal);
   r.screen = S::Reward;
   return true;
 }
@@ -229,6 +367,10 @@ vector<Choice> Choices(const Run& r) {
   const auto leave = Choice{"离开", "返回地图", {}};
   switch (r.screen) {
     case S::Neow:
+      if (r.stage > 1)
+        return {{"收下遗物", string(Name(r.prize)) + " · " + Description(r.prize), {{E::Relic}}},
+                {"研习战技", "选择一张牌升级", {{E::Upgrade}}},
+                {"补充物资", "获得 100 金", {{E::Gold, 100}}}};
       return {{"失物盒",
                string("获得遗物 · ") + Name(r.prize) + "  " + Description(r.prize),
                {{E::Relic}}},
@@ -236,24 +378,37 @@ vector<Choice> Choices(const Run& r) {
               {"装满金币的袋子", "获得 100 金", {{E::Gold, 100}}}};
     case S::Reward: {
       vector<Choice> c;
-      for (auto card : r.offer) c.push_back(CardOffer(card, 0));
+      for (int i = 0; i < int(r.offer.size()); ++i)
+        c.push_back(CardOffer(r.offer[i], 0, r.upgrades[i]));
       c.push_back({"跳过奖励", "保持现有牌组", {}});
       return c;
     }
     case S::Shop: {
       vector<Choice> c;
-      for (auto card : r.offer) c.push_back(CardOffer(card, Price(card)));
-      c.push_back(
-          {r.prize == Relic::Blood ? "金币袋" : Name(r.prize),
-           string("135 金  ·  ") + (r.prize == Relic::Blood ? "取回 30 金" : Description(r.prize)),
-           {{E::Gold, -135}, {E::Relic}}});
-      const int cost = 75 + 25 * r.removals;
-      c.push_back(
-          {"移除一张牌", std::to_string(cost) + " 金  ·  自选牌", {{E::Gold, -cost}, {E::Remove}}});
-      const Potion bottle = Potion(int(r.offer.front()) % 6);
-      c.push_back({Name(bottle),
-                   string("45 金 · ") + Description(bottle),
-                   {{E::Gold, -45}, {E::Potion, int(bottle)}}});
+      auto price = [&](int i) {
+        return r.player.Has(Relic::Membership) ? (r.prices[i] + 1) / 2 : r.prices[i];
+      };
+      for (int i = 0; i < 7; ++i) {
+        auto item = CardOffer(r.offer[i], price(i));
+        if (i == r.sale) item.title += " · 半价";
+        if (i >= 5) item.title += " · 无色";
+        c.push_back(item);
+      }
+      for (int i = 7; i < 13; ++i) {
+        bool relic = i < 10;
+        auto cost = price(i);
+        string name = relic ? Name(r.shelf_relics[i - 7]) : Name(r.shelf_potions[i - 10]);
+        string detail =
+            relic ? Description(r.shelf_relics[i - 7]) : Description(r.shelf_potions[i - 10]);
+        c.push_back({name,
+                     std::to_string(cost) + " 金 · " + detail,
+                     {{E::Gold, -cost},
+                      relic ? Change{E::Relic, int(r.shelf_relics[i - 7])}
+                            : Change{E::Potion, int(r.shelf_potions[i - 10])}}});
+      }
+      c.push_back({"移除一张牌",
+                   std::to_string(price(13)) + " 金 · 自选牌",
+                   {{E::Gold, -price(13)}, {E::Remove}}});
       c.push_back(leave);
       return c;
     }
@@ -264,11 +419,31 @@ vector<Choice> Choices(const Run& r) {
               {"锻造", "从牌组选择一张牌升级", {{E::Upgrade}}}};
     case S::Treasure:
       return {{r.prize == Relic::Blood ? "金币袋" : Name(r.prize),
-               r.prize == Relic::Blood ? "获得 30 金" : Description(r.prize),
-               {{E::Relic}}},
+               std::to_string(r.chest_gold) + " 金 · " +
+                   (r.prize == Relic::Blood ? "额外 30 金" : Description(r.prize)),
+               {{E::Gold, r.chest_gold}, {E::Relic}}},
               leave};
     case S::Event: {
       auto c = r.event->choices;
+      if (r.event_page && r.event->name == "巨大花卉") {
+        int gold = r.event_page == 1 ? 75 : 125;
+        c = {{"取走花蜜", "获得 " + std::to_string(gold) + " 金", {{E::Gold, gold}}}};
+        if (r.event_page == 1)
+          c.push_back({"继续深入", "失去 6 生命", {{E::Hp, -6}, {E::Deeper, 2}}});
+        else
+          c.push_back({"摘取花芯", "失去 7 生命，获得遗物", {{E::Hp, -7}, {E::Relic}}});
+      } else if (r.event_page && r.event->name == "审判") {
+        c = {{"判为有罪", "获得 50 金", {{E::Gold, 50}}},
+             {"宣告无罪", "随机升级一张牌", {{E::RandomUpgrade}}}};
+      } else if (r.event_page && r.event->name == "打造时间") {
+        bool attack = r.event_page == 1;
+        c = {{"减重加工",
+              attack ? "获得愤怒+" : "获得妙计+",
+              {{E::Card, 100 + int(attack ? Card::Anger : Card::Finesse)}}},
+             {"加固加工",
+              attack ? "获得究极打击+" : "获得究极防御+",
+              {{E::Card, 100 + int(attack ? Card::UltimateStrike : Card::UltimateDefend)}}}};
+      }
       c.push_back(leave);
       return c;
     }
@@ -289,9 +464,22 @@ vector<Choice> Choices(const Run& r) {
 bool Enabled(const Run& r, int i) {
   auto choices = Choices(r);
   if (i < 0 || i >= static_cast<int>(choices.size())) return false;
-  if (r.screen == S::SelectCard) return r.selection != E::Upgrade || Upgradeable(r.player.deck[i]);
+  if (r.screen == S::SelectCard)
+    return r.selection == E::Upgrade ? Upgradeable(r.player.deck[i])
+                                     : r.player.deck[i].kind != Card::BadLuck;
   if (r.screen == S::Shop && i < int(r.sold.size()) && r.sold[i]) return false;
   for (auto c : choices[i].changes) {
+    if (c.type == E::Remove || c.type == E::Transform) {
+      int wanted = std::max(1, c.n);
+      int eligible = int(std::count_if(r.player.deck.begin(), r.player.deck.end(),
+                                       [](Copy k) { return k.kind != Card::BadLuck; }));
+      if (eligible < wanted || (c.type == E::Remove && int(r.player.deck.size()) <= wanted))
+        return false;
+    }
+    if (c.type == E::SpecificRelic && r.player.Has(Relic(c.n))) return false;
+    if (c.type == E::Fuse && std::count_if(r.player.deck.begin(), r.player.deck.end(),
+                                           [&](Copy card) { return card.kind == Card(c.n); }) < 2)
+      return false;
     if (c.type == E::Gold && r.player.gold + c.n < 0) return false;
     if (c.type == E::Potion && r.player.potions.size() >= kPotionSlots) return false;
     if (c.type == E::SellPotion && r.player.potions.empty()) return false;
@@ -313,7 +501,7 @@ bool Choose(Run& r, int i) {
   const auto previous = r.screen;
   const bool shopping = previous == S::Shop && i < int(r.sold.size());
   if (shopping) r.sold[i] = true;
-  if (shopping && i == 4) ++r.removals;
+  if (shopping && i == 13) ++r.removals;
   r.screen = shopping ? S::Shop : S::Map;
   r.last = choice.title + "  ·  " + choice.detail;
   for (auto c : choice.changes) {
@@ -325,6 +513,73 @@ bool Choose(Run& r, int i) {
         r.player.max_hp += c.n;
         r.player.hp = std::min(r.player.max_hp, r.player.hp + std::max(0, c.n));
         break;
+      case E::Train: {
+        static const Encounter dummy{
+            "TRAINING_DUMMY", "计时训练", Region::Glory, Rank::Normal, {{"BIG_DUMMY"}}};
+        r.training = c.n;
+        r.encounter = &dummy;
+        r.fight = BeginFight(r.player, dummy, r.rng.Next());
+        r.player.hp = r.fight.hp;
+        r.player.flower_turns = r.fight.flower_turns;
+        r.fight.foes[0].hp = r.fight.foes[0].max_hp = c.n;
+        r.screen = r.fight.outcome == Outcome::Lost ? S::Lost : S::Fight;
+        break;
+      }
+      case E::Deeper:
+        r.event_page = c.n;
+        r.screen = S::Event;
+        break;
+      case E::Fuse: {
+        for (int j = 0; j < 2; ++j) {
+          auto it = std::find_if(r.player.deck.begin(), r.player.deck.end(),
+                                 [&](Copy k) { return int(k.kind) == c.n; });
+          r.player.deck.erase(it);
+        }
+        r.player.deck.push_back({c.n == 0 ? Card::UltimateStrike : Card::UltimateDefend});
+        break;
+      }
+      case E::RandomGold:
+        r.player.gold += 45 + r.rng.Below(31);
+        break;
+      case E::RandomCard:
+      case E::PowerCard:
+      case E::ZeroCard: {
+        auto pool = RewardPool();
+        if (c.type != E::RandomCard)
+          pool.erase(std::remove_if(pool.begin(), pool.end(),
+                                    [&](Card k) {
+                                      return c.type == E::PowerCard ? Type(k) != Slot::Power
+                                                                    : Def(k).cost != 0;
+                                    }),
+                     pool.end());
+        if (c.type != E::RandomCard) {
+          int neutral = 0;
+          auto grade = RollRarity(Source::Normal, r.rng.Below(100), neutral);
+          vector<Card> tier;
+          for (int step : {0, 1, 2, -1, -2}) {
+            for (auto k : pool)
+              if (int(Grade(k)) == int(grade) + step) tier.push_back(k);
+            if (!tier.empty()) break;
+          }
+          pool.swap(tier);
+        }
+        r.rng.Shuffle(pool);
+        int n = c.type == E::RandomCard ? c.n : 1;
+        for (int j = 0; j < n; ++j) r.player.deck.push_back({pool[j]});
+        break;
+      }
+      case E::Downgrade: {
+        vector<int> plus;
+        for (int j = 0; j < int(r.player.deck.size()); ++j)
+          if (r.player.deck[j].plus) plus.push_back(j);
+        if (!plus.empty()) r.player.deck[plus[r.rng.Below(int(plus.size()))]].plus = false;
+        break;
+      }
+      case E::Duplicate: {
+        auto copy = r.player.deck;
+        r.player.deck.insert(r.player.deck.end(), copy.begin(), copy.end());
+        break;
+      }
       case E::HealFull:
         r.player.hp = r.player.max_hp;
         break;
@@ -340,8 +595,13 @@ bool Choose(Run& r, int i) {
       case E::Card:
         r.player.deck.push_back({Card(c.n % 100), c.n >= 100});
         break;
+      case E::SpecificRelic:
+        Give(r, Relic(c.n));
+        break;
       case E::Relic: {
-        const Relic item = previous == S::Event ? RollRelic(r) : r.prize;
+        const Relic item = previous == S::Shop    ? Relic(c.n)
+                           : previous == S::Event ? RollRelic(r)
+                                                  : r.prize;
         Give(r, item);
         if (previous == S::Event)
           r.last += string(" · ") + (item == Relic::Blood ? "30 金" : Name(item));
@@ -361,6 +621,7 @@ bool Choose(Run& r, int i) {
       case E::Upgrade:
       case E::Remove:
       case E::Transform:
+        r.selections_left = std::max(1, c.n);
         r.after_selection = r.screen;
         r.screen = S::SelectCard;
         r.selection = c.type;
@@ -370,6 +631,7 @@ bool Choose(Run& r, int i) {
         break;
     }
   }
+  if (previous == S::Reward && r.actual == Room::Boss && r.stage < 3) NextAct(r);
   return true;
 }
 }  // namespace act

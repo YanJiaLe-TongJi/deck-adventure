@@ -71,7 +71,7 @@ class ChapterScene final : public cocos2d::Scene {
     addChild(page_);
     have_run_ = save_.Load(run_);
     if (have_run_) {
-      region_ = run_.region;
+      region_ = run_.origin;
       seed_ = to_string(run_.seed);
     }
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
@@ -164,7 +164,7 @@ class ChapterScene final : public cocos2d::Scene {
       std::ostringstream encoded;
       string result;
       Run verified;
-      if (!WriteWinningRun(encoded, value, region_, 8, result)) {
+      if (!WriteWinningRun(encoded, value, region_, 32, result)) {
         notice_ = "此种子在本次搜索预算内未找到胜线";
         Render();
         return;
@@ -218,7 +218,7 @@ class ChapterScene final : public cocos2d::Scene {
   void Resume() {
     EnsureTarget();
     menu_ = editing_ = false;
-    region_ = run_.region;
+    region_ = run_.origin;
     seed_ = to_string(run_.seed);
     notice_.clear();
     Render();
@@ -251,7 +251,7 @@ class ChapterScene final : public cocos2d::Scene {
           prev == Screen::Fight ? "无法打出这张牌，请查看费用、目标或回合限制" : "当前无法选择此项";
     } else {
       notice_ = replaying_ || save_.Record(a, run_) ? "" : "本局无法写入存档";
-      if (prev != run_.screen) {
+      if (prev != run_.screen || a.type == Input::Option) {
         page_num_ = 0;
         hand_page_ = 0;
       }
@@ -295,7 +295,7 @@ class ChapterScene final : public cocos2d::Scene {
     else if (run_.screen == Screen::Map) {
       auto v = Reachable(run_);
       if (n < int(v.size())) Do({Input::Route, v[n]});
-    } else if (n < (run_.screen == Screen::Shop ? 7 : 6)) {
+    } else if (n < 6) {
       int pos = page_num_ * 6 + n;
       if (pos < int(Choices(run_).size())) Do({Input::Option, pos});
     }
@@ -372,7 +372,7 @@ class ChapterScene final : public cocos2d::Scene {
   void Top() {
     Box(canvas_, 0, 325, 640, 35, 0x20292c);
     Box(canvas_, 0, 325, 640, 1, edge);
-    T(string("第一章  /  ") + Name(run_.region), 12, 344, 16, gold);
+    T(("第 " + to_string(run_.stage) + " 章 / ") + Name(run_.region), 12, 344, 16, gold);
     T("第 " + to_string(Floor(run_)) + " 层", 132, 342, 11, muted);
     T("生命 " + to_string(run_.player.hp) + " / " + to_string(run_.player.max_hp), 206, 342, 12,
       red);
@@ -409,12 +409,12 @@ class ChapterScene final : public cocos2d::Scene {
     Box(canvas_, 350, 0, 290, 360, dark);
     Box(canvas_, 350, 0, 2, 360, 0x6e725b);
     T("铁甲战士", 22, 319, 16, gold);
-    T("第一章", 20, 277, 46, white);
+    T("登塔之旅", 20, 277, 46, white);
     T(forest ? "密林" : "暗港", 23, 223, 22, green);
     IroncladArt(canvas_, 212, 47, 6);
-    T("单人冒险", 22, 22, 12, muted);
+    T("三章单人冒险", 22, 22, 12, muted);
     T("准备出发", 374, 317, 22, white);
-    T("选择地区", 375, 275, 11, muted);
+    T("选择第一章地区", 375, 275, 11, muted);
     Btn(
         374, 230, 113, 33, "密林",
         [this] {
@@ -447,7 +447,7 @@ class ChapterScene final : public cocos2d::Scene {
         374, 61, 240, 26,
         CanContinue() ? "继续上次冒险 · 第 " + to_string(Floor(run_)) + " 层" : "继续上次冒险",
         [this] { Resume(); }, false, CanContinue());
-    Btn(374, 22, 125, 24, "章节胜线回放  S", [this] { Fresh(true); });
+    Btn(374, 22, 125, 24, "三章胜线回放  S", [this] { Fresh(true); });
     Btn(505, 22, 109, 24, "单场训练  T", [this] { Training(); });
     if (!notice_.empty()) T(notice_, 375, 11, 9, red);
   }
@@ -476,7 +476,7 @@ class ChapterScene final : public cocos2d::Scene {
       canvas_->drawSegment({float(x), float(y)}, {float(xx), float(yy)}, w,
                            cocos2d::Color4F(color.r / 255.f, color.g / 255.f, color.b / 255.f, 1));
     };
-    for (int r = 0; r < kRows; ++r)
+    for (int r = 0; r < Rows(run_.region); ++r)
       for (int c = 0; c < kColumns; ++c)
         if (run_.map[r][c].exists) {
           const auto& node = run_.map[r][c];
@@ -490,15 +490,15 @@ class ChapterScene final : public cocos2d::Scene {
                          : 0x515f5d,
                  visited || ready ? 1.2f : 0.65f);
           }
-          if (r == kRows - 1)
-            line(MapX(c), MapY(r), MapX(3), MapY(kRows),
+          if (r == Rows(run_.region) - 1)
+            line(MapX(c), MapY(r), MapX(3), MapY(Rows(run_.region)),
                  r == run_.row && c == run_.col ? gold : edge, 0.8f);
         }
     auto next = Reachable(run_);
-    for (int r = 0; r <= kRows; ++r)
+    for (int r = 0; r <= Rows(run_.region); ++r)
       for (int c = 0; c < kColumns; ++c) {
-        if (r == kRows ? c != 3 : !run_.map[r][c].exists) continue;
-        auto room = r == kRows ? Room::Boss : run_.map[r][c].room;
+        if (r == Rows(run_.region) ? c != 3 : !run_.map[r][c].exists) continue;
+        auto room = r == Rows(run_.region) ? Room::Boss : run_.map[r][c].room;
         bool current = r == run_.row && c == run_.col,
              visited = r < int(run_.path.size()) && run_.path[r] == c;
         auto it = std::find(next.begin(), next.end(), c);
@@ -518,7 +518,7 @@ class ChapterScene final : public cocos2d::Scene {
           ClickBox(x - 15, y - 8, 36, 16, [this, c] { Do({Input::Route, c}); });
         }
       }
-    T("首领", MapX(3) + 14, MapY(kRows), 9, gold);
+    T("首领", MapX(3) + 14, MapY(Rows(run_.region)), 9, gold);
     Footer("点击下一层的亮金节点，或按节点旁的数字");
   }
   void RoomView() {
@@ -526,11 +526,15 @@ class ChapterScene final : public cocos2d::Scene {
     string title, story;
     Room icon = run_.actual;
     switch (run_.screen) {
-      case Screen::Neow:
-        title = "涅奥的赠礼";
-        story = "选择一项祝福，带它走进第一章。";
+      case Screen::Neow: {
+        static const char* ancients[]{"欧洛巴斯", "佩尔",   "特兹卡塔拉",
+                                      "诺奴佩普", "坦克斯", "瓦库"};
+        title = run_.stage == 1 ? "涅奥的赠礼"
+                                : string(ancients[(run_.stage - 2) * 3 + run_.ancient]) + "的赠礼";
+        story = "选择一项祝福，带它走进" + string(Name(run_.region)) + "。";
         icon = Room::Unknown;
         break;
+      }
       case Screen::Reward:
         title = "战斗胜利";
         story = run_.last;
@@ -577,7 +581,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
     Lines(story, 14, 98, 211, 11, muted, 4);
     auto choices = Choices(run_);
-    const int per_page = run_.screen == Screen::Shop ? 7 : 6;
+    const int per_page = 6;
     int pages = (int(choices.size()) + per_page - 1) / per_page;
     page_num_ = std::clamp(page_num_, 0, std::max(0, pages - 1));
     int n = std::min(per_page, int(choices.size()) - per_page * page_num_);
@@ -660,6 +664,7 @@ class ChapterScene final : public cocos2d::Scene {
     if (f.weak) stats += "   虚弱 " + to_string(f.weak);
     if (f.vulnerable) stats += "   易伤 " + to_string(f.vulnerable);
     if (f.frail) stats += "   脆弱 " + to_string(f.frail);
+    if (f.sand) stats += "   沙坑 " + to_string(f.sand);
     if (f.ringing) stats += "   限 1 张";
     if (f.tangled) stats += "   缠绕";
     if (f.smoggy) stats += "   限 1 技能";
@@ -682,6 +687,10 @@ class ChapterScene final : public cocos2d::Scene {
       T(Name(card), x + 23, 105, 11, ok ? white : muted);
       Lines(Description(card), x + 6, 83, 87, 10, ok ? white : muted, 3);
       T(to_string((i + 1) % 10), x + 7, 46, 9, muted);
+      T(card.bound ? "魂缚" : Name(Grade(card.kind)), x + 24, 46, 9,
+        card.bound                         ? red
+        : Grade(card.kind) == Rarity::Rare ? gold
+                                           : muted);
       T(d.aim == Aim::All     ? "全体"
         : d.aim == Aim::Enemy ? "单体"
                               : "自身",
@@ -711,7 +720,7 @@ class ChapterScene final : public cocos2d::Scene {
     const bool won = run_.screen == Screen::Won;
     ChapterLandscape(canvas_, 12, 46, 323, 260, run_.region);
     IroncladArt(canvas_, 176, 66, 7);
-    T(won ? "第一章通关" : "冒险结束", 349, 277, 29, won ? gold : red);
+    T(won ? "三章通关" : "冒险结束", 349, 277, 29, won ? gold : red);
     Lines(run_.last, 351, 228, 270, 15, white);
     T("抵达第 " + to_string(Floor(run_)) + " 层   ·   胜利 " + to_string(run_.battles) + " 场", 351,
       178, 12, muted);
@@ -719,13 +728,13 @@ class ChapterScene final : public cocos2d::Scene {
     Btn(
         349, 100, 262, 32, replaying_ ? "重新观看" : "同种子再战",
         [this] {
-          region_ = run_.region;
+          region_ = run_.origin;
           seed_ = to_string(run_.seed);
           Fresh();
         },
         true);
     Btn(349, 58, 262, 28, "选择新冒险", [this] { MainMenu(); });
-    Footer(won ? "本次单章冒险已完成" : "可以用同一种子调整路线与牌组", false);
+    Footer(won ? "本次登塔冒险已完成" : "可以用同一种子调整路线与牌组", false);
   }
   void Collection() {
     T("行囊", 14, 300, 21, gold);
@@ -765,6 +774,18 @@ class ChapterScene final : public cocos2d::Scene {
       string hint =
           "敌人头顶显示下一次行动。攻击意图中的乘号表示连续攻击次数。格挡会在新回合开始时清空。";
       auto id = model.id;
+      if (id == "QUEEN")
+        hint = "女王用魂缚标记每回合先抽的三张牌，每回合只能打出其中一张。击倒女王即可结束战斗。";
+      if (id == "CRUSHER" || id == "ROCKET")
+        hint = "帝皇蟹的两侧分别行动。击倒一侧后，另一侧获得 6 力量和 99 格挡。";
+      if (id == "THE_INSATIABLE")
+        hint = "沙坑从 4 开始倒数。拼命逃脱能争取一回合，同一张逃脱每次打出会变贵。";
+      if (id == "KNOWLEDGE_DEMON")
+        hint = "恶魔会把瓦解加入弃牌堆。瓦解留在手中会在回合末造成伤害，可以用格挡吸收。";
+      if (id == "AEONGLASS")
+        hint = "沙漏带有三层人工制品，能抵消减益。它会积累力量，要提防成长后的连击。";
+      if (id == "TEST_SUBJECT")
+        hint = "实验体会以 200 和 300 生命复活。第二形态的攻击如果穿透格挡会塞入受伤。";
       if (id == "VANTOM")
         hint = "滑溜会把前 8 次生命损失压到 1。多段攻击可以连续消耗层数。留意蓄力后的重击。";
       if (id == "CEREMONIAL_BEAST")
@@ -840,7 +861,7 @@ class ChapterScene final : public cocos2d::Scene {
       } else {
         auto c = run_.player.deck[i];
         name = Name(c);
-        detail = Description(c);
+        detail = string(Name(Grade(c.kind))) + " · " + Description(c);
       }
       T(name, x + 8, y + 22, 11, white);
       T(detail, x + 8, y + 9, 9, muted);
@@ -897,9 +918,9 @@ class ChapterScene final : public cocos2d::Scene {
     if (!hwnd_) EnumThreadWindows(GetCurrentThreadId(), FindGame, reinterpret_cast<LPARAM>(&hwnd_));
     if (hwnd_ &&
         std::wstring_view(GetCommandLineW()).find(L"--gui-test") == std::wstring_view::npos) {
-      std::wstring title = L"Deck Adventure  |  铁甲战士 · 第一章";
+      std::wstring title = L"Deck Adventure  |  铁甲战士 · 登塔之旅";
       if (!menu_)
-        title += std::wstring(run_.region == Region::Grove ? L" · 密林" : L" · 暗港") + L" · 第 " +
+        title += (std::wstring(L" · 第 ") + std::to_wstring(run_.stage) + L" 章") + L" · 第 " +
                  std::to_wstring(Floor(run_)) + L" 层";
       SetWindowTextW(hwnd_, title.c_str());
     } else if (hwnd_) {

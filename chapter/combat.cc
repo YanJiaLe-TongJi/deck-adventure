@@ -13,7 +13,9 @@ int Innate(const Enemy& e, const char* id) {
 }
 bool Skill(Card c) {
   return c == Card::Defend || c == Card::Shrug || c == Card::BloodWall || c == Card::Bloodletting ||
-         c == Card::Trance || c == Card::Barrier;
+         c == Card::Trance || c == Card::Barrier || c == Card::Impervious || c == Card::Offering ||
+         c == Card::Enlightenment || c == Card::Metamorphosis || c == Card::Finesse ||
+         c == Card::Strategy || c == Card::Scrawl || c == Card::UltimateDefend;
 }
 Enemy CreateEnemy(Fight& f, const string& id) {
   Enemy e;
@@ -46,6 +48,16 @@ const Move& Intent(const Enemy& e) {
   }
   if (Is(e, "TERROR_EEL") && e.broken && e.cursor < 2)
     return NamedMove(e, e.cursor == 0 ? "STUN" : "TERROR");
+  if (Is(e, "TEST_SUBJECT")) {
+    if (e.form && e.cursor == 0) return NamedMove(e, "RESPAWN");
+    const char* moves[]{"BITE", "SKULL_BASH", e.form == 2 ? "PHASE3_LACERATE" : "MULTI_CLAW",
+                        e.form == 2 ? "BIG_POUNCE" : "BURNING_GROWL"};
+    return NamedMove(e, moves[(e.cursor - (e.form ? 1 : 0)) % 4]);
+  }
+  if (Is(e, "THE_INSATIABLE") && e.cursor > 0) {
+    const char* moves[]{"THRASH", "LUNGING_BITE", "SALIVATE", "THRASH_MOVE_2"};
+    return NamedMove(e, moves[(e.cursor - 1) % 4]);
+  }
   const auto& cycle = e.model->cycle;
   int index = e.cursor % static_cast<int>(cycle.size());
   if (e.cursor > 0) {
@@ -64,7 +76,9 @@ void Draw(Fight& f, int count) {
       f.draw.swap(f.discard);
       f.rng.Shuffle(f.draw);
     }
-    f.hand.push_back(f.draw.back());
+    auto card = f.draw.back();
+    if (++f.cards_drawn <= f.chains) card.bound = true;
+    f.hand.push_back(card);
     f.draw.pop_back();
   }
 }
@@ -116,13 +130,26 @@ void Result(Fight& f) {
   // The Kin followers and the fog's gas bomb retreat with their leader.
   if (!f.foes.front().Alive() &&
       (Is(f.foes.front(), "KIN_PRIEST") || Is(f.foes.front(), "LIVING_FOG") ||
-       Is(f.foes.front(), "FOGMOG"))) {
+       Is(f.foes.front(), "QUEEN") || Is(f.foes.front(), "FOGMOG"))) {
     for (auto& e : f.foes) e.hp = 0;
   }
   for (int i = 0, n = static_cast<int>(f.foes.size()); i < n; ++i) {
     if (f.foes[i].Alive() || f.foes[i].death_resolved) continue;
     auto& dead = f.foes[i];
     dead.death_resolved = true;
+    if (Is(dead, "TEST_SUBJECT") && dead.form < 2) {
+      int stage = dead.form + 1;
+      dead = CreateEnemy(f, "TEST_SUBJECT");
+      dead.form = stage;
+      dead.hp = dead.max_hp = stage == 1 ? 200 : 300;
+      continue;
+    }
+    if (Innate(dead, "CRAB_RAGE"))
+      for (auto& ally : f.foes)
+        if (ally.Alive()) {
+          ally.strength += 6;
+          ally.block += 99;
+        }
     if (Is(dead, "CORPSE_SLUG"))
       for (auto& ally : f.foes)
         if (ally.Alive() && Is(ally, "CORPSE_SLUG")) {
@@ -228,6 +255,7 @@ void EnemyTurn(Fight& f, Enemy& e) {
     if (hit <= 0) break;
     const int dealt = Absorb(f.block, hit);
     HurtPlayer(f, dealt);
+    if (dealt > 0 && Is(e, "TEST_SUBJECT") && e.form == 1) f.discard.push_back({Card::Wound});
     if (dealt > 0) e.strength += Innate(e, "SUCK");
     if (m.id == "SIPHON") e.hp = std::min(e.max_hp, e.hp + dealt);
     DamageEnemy(e, f.thorns + (Has(f, Relic::Scales) ? 3 : 0));
@@ -237,6 +265,15 @@ void EnemyTurn(Fight& f, Enemy& e) {
     e.hp = 0;
     return;
   }
+  if (m.id == "LIQUIFY_GROUND" && !f.sand) {
+    f.sand = 4;
+    for (int i = 0; i < 3; ++i)
+      f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1), {Card::Escape});
+    f.discard.insert(f.discard.end(), 3, {Card::Escape});
+  }
+  if (m.id == "PUPPET_STRINGS") f.chains = 3;
+  if (m.id == "CURSE_OF_KNOWLEDGE") f.discard.push_back({Card::Disintegrate});
+  if (m.id == "INCREASING_INTENSITY") e.strength += 3;
   e.strength += Innate(e, "TERRITORIAL");
   e.block += m.block;
   e.hp = std::min(e.max_hp, e.hp + m.heal);
@@ -263,9 +300,22 @@ void Flower(Fight& f) {
 }
 void EndTurn(Fight& f) {
   const int old_hp = f.hp;
+  if (f.sand > 0 && --f.sand == 0) f.hp = 0;
+  for (auto c : f.hand) {
+    if (c.kind == Card::Disintegrate || c.kind == Card::Decay)
+      HurtPlayer(f, Absorb(f.block, c.kind == Card::Decay ? 2 : 6));
+    if (c.kind == Card::BadLuck) HurtPlayer(f, 13);
+  }
+  for (auto* pile : {&f.hand, &f.draw, &f.discard})
+    for (auto& card : *pile) {
+      card.bound = false;
+      card.turn_cost = -1;
+    }
+  f.cards_drawn = 0;
+  f.bound_played = false;
   f.discard.insert(f.discard.end(), f.hand.begin(), f.hand.end());
   f.hand.clear();
-  if (Has(f, Relic::Orichalcum) && !f.block) f.block = 6;
+  if (!f.block) f.block = (Has(f, Relic::Orichalcum) ? 6 : 0) + (Has(f, Relic::FakeSteel) ? 3 : 0);
   HurtPlayer(f, Absorb(f.block, f.constrict));
   if (f.weak) --f.weak;
   // Vulnerable still modifies the incoming attack; new stacks start next turn.
@@ -322,9 +372,14 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
     f.foes.push_back(e);
   }
   if (p.Has(Relic::Vajra)) ++f.strength;
-  if (p.Has(Relic::Anchor)) f.block = 10;
+  if (p.Has(Relic::Anchor)) f.block += 10;
+  if (p.Has(Relic::FakeAnchor)) f.block += 4;
   if (p.Has(Relic::Lantern)) ++f.energy;
-  Draw(f, 5 + (p.Has(Relic::Bag) ? 2 : 0));
+  Draw(f, 5 + (p.Has(Relic::Bag) ? 2 : 0) - (p.Has(Relic::BigMushroom) ? 2 : 0));
+  if (p.Has(Relic::RoyalPoison)) {
+    HurtPlayer(f, 4);
+    Result(f);
+  }
   f.last = "先选择目标，再出牌";
   return f;
 }
@@ -361,6 +416,10 @@ string EnemyStatus(const Enemy& e) {
   return s;
 }
 int Cost(const Fight& f, Copy c) {
+  if (c.turn_cost >= 0) return c.turn_cost;
+  if (c.combat_cost >= 0) return c.combat_cost;
+  if (c.kind == Card::Scrawl && c.plus) return 0;
+  if (c.kind == Card::Escape) return 1 + c.extra_cost;
   const auto& def = Def(c.kind);
   return def.cost >= 0 && f.tangled && def.aim != Aim::None ? def.cost + 1 : def.cost;
 }
@@ -376,6 +435,10 @@ bool Legal(const Fight& f, Action a) {
   if (a.index < 0 || a.index >= static_cast<int>(f.hand.size()) || (f.ringing && f.played > 0))
     return false;
   const auto& d = Def(f.hand[a.index].kind);
+  if (f.played >= 3 &&
+      std::any_of(f.hand.begin(), f.hand.end(), [](Copy c) { return c.kind == Card::Normality; }))
+    return false;
+  if (f.hand[a.index].bound && f.bound_played) return false;
   if (d.cost == 99 || Cost(f, f.hand[a.index]) > f.energy) return false;
   if (f.smoggy && f.skills_played > 0 && Skill(f.hand[a.index].kind)) return false;
   return d.aim != Aim::Enemy || (a.target >= 0 && a.target < static_cast<int>(f.foes.size()) &&
@@ -414,7 +477,8 @@ bool Apply(Fight& f, Action a) {
     Result(f);
     return true;
   }
-  const Copy card = f.hand[a.index];
+  Copy card = f.hand[a.index];
+  if (card.bound) f.bound_played = true;
   const int u = card.plus ? 1 : 0, x = f.energy;
   const int cost = Cost(f, card);
   f.energy -= cost < 0 ? x : cost;
@@ -425,6 +489,78 @@ bool Apply(Fight& f, Action a) {
   bool discard = true;
   auto hit = [&](int n, int count = 1) { Attack(f, a.target, n, count); };
   switch (card.kind) {
+    case Card::Impervious:
+      Guard(f, 30 + 10 * u);
+      discard = false;
+      break;
+    case Card::Offering:
+      HurtPlayer(f, 6);
+      f.energy += 2;
+      Draw(f, 3 + 2 * u);
+      discard = false;
+      break;
+    case Card::FiendFire: {
+      int count = int(f.hand.size());
+      f.hand.clear();
+      hit(7 + 3 * u, count);
+      discard = false;
+      break;
+    }
+    case Card::Finesse:
+      Guard(f, 4 + 3 * u);
+      Draw(f, 1);
+      break;
+    case Card::Flash:
+      hit(5 + 3 * u);
+      Draw(f, 1);
+      break;
+    case Card::Strategy:
+      Draw(f, 3 + u);
+      discard = false;
+      break;
+    case Card::Scrawl:
+      Draw(f, 10);
+      discard = false;
+      break;
+    case Card::Enlightenment:
+      for (auto& c : f.hand)
+        if (Def(c.kind).cost != 99 && Cost(f, c) > 1) {
+          if (u)
+            c.combat_cost = 1;
+          else
+            c.turn_cost = 1;
+        }
+      discard = false;
+      break;
+    case Card::Metamorphosis: {
+      vector<Card> pool;
+      for (auto k : RewardPool())
+        if (Def(k).aim != Aim::None) pool.push_back(k);
+      for (int j = 0; j < 3 + 2 * u; ++j) {
+        Copy made{pool[f.rng.Below(int(pool.size()))]};
+        made.combat_cost = 0;
+        f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1), made);
+      }
+      discard = false;
+      break;
+    }
+    case Card::Escape:
+      ++f.sand;
+      ++card.extra_cost;
+      break;
+    case Card::UltimateStrike:
+      hit(14 + 6 * u);
+      break;
+    case Card::UltimateDefend:
+      Guard(f, 11 + 4 * u);
+      break;
+    case Card::Exterminate:
+      for (int i = 0; i < int(f.foes.size()); ++i) Attack(f, i, 3 + u, 4);
+      break;
+    case Card::Squash:
+      hit(10 + 2 * u);
+      Debuff(f.foes[a.target], f.foes[a.target].vulnerable, 2 + u);
+      break;
     case Card::Strike:
       hit(6 + 3 * u);
       break;
@@ -504,6 +640,9 @@ bool Apply(Fight& f, Action a) {
     default:
       break;
   }
+  if (Has(f, Relic::LostWisp) && (card.kind == Card::DemonForm || card.kind == Card::Inflame))
+    for (auto& e : f.foes)
+      if (e.Alive()) DamageEnemy(e, 8);
   if (discard) f.discard.push_back(card);
   Result(f);
   f.last =

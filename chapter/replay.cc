@@ -26,6 +26,10 @@ struct Hash {
     for (auto c : cards) {
       Num(int(c.kind));
       Num(c.plus);
+      Num(c.bound);
+      Num(c.extra_cost);
+      Num(c.combat_cost);
+      Num(c.turn_cost);
     }
   }
   void List(std::initializer_list<int> numbers) {
@@ -36,6 +40,13 @@ struct Hash {
 std::uint64_t Fingerprint(const Run& r) {
   Hash h;
   h.Num(r.seed);
+  h.List({int(r.origin), r.stage, r.ancient, r.rare_offset, r.potion_odds, r.sale,
+          r.selections_left, r.chest_gold, r.event_page, r.training});
+  for (int n : r.unknown) h.Num(n);
+  for (bool n : r.upgrades) h.Num(n);
+  for (int n : r.prices) h.Num(n);
+  for (auto n : r.shelf_relics) h.Num(int(n));
+  for (auto n : r.shelf_potions) h.Num(int(n));
   h.Num(r.rng.state);
   h.List({int(r.region), int(r.screen), r.row, r.col, r.battles, r.elites, r.normal_rooms,
           r.removals, int(r.actual), int(r.prize), int(r.selection), int(r.after_selection)});
@@ -70,11 +81,13 @@ std::uint64_t Fingerprint(const Run& r) {
             f.dexterity,     f.weak,        f.vulnerable,  f.frail,  f.thorns,  f.demon,
             f.ringing,       f.constrict,   f.clay,        f.played, f.tangled, f.smoggy,
             f.skills_played, f.draw_locked, int(f.outcome)});
+    h.List({f.sand, f.chains, f.cards_drawn, f.bound_played});
     h.Pile(f.hand);
     h.Pile(f.draw);
     h.Pile(f.discard);
     h.Num(f.foes.size());
     for (const auto& e : f.foes) {
+      h.Num(e.form);
       h.Text(e.model->id);
       h.List({e.hp,         e.max_hp,        e.block,
               e.cursor,     e.strength,      e.ritual,
@@ -94,7 +107,7 @@ bool WriteWinningRun(std::ostream& out, std::uint64_t seed, Region region, int a
   for (int strategy = 0; strategy < attempts; ++strategy) {
     auto r = Start(seed, region);
     std::ostringstream log;
-    log << "ACT1 1 " << seed << " " << int(region) << " " << Fingerprint(r) << "\n";
+    log << "CAMPAIGN 2 " << seed << " " << int(region) << " " << Fingerprint(r) << "\n";
     int steps = 0;
     while (r.screen != Screen::Won && r.screen != Screen::Lost && steps < 2600) {
       auto input = Recommend(r, strategy);
@@ -125,7 +138,7 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
   string token;
   int version, region;
   std::uint64_t seed, key;
-  if (!(in >> token >> version >> seed >> region >> key) || token != "ACT1" || version != 1 ||
+  if (!(in >> token >> version >> seed >> region >> key) || token != "CAMPAIGN" || version != 2 ||
       region < 0 || region > 1) {
     error = "Invalid replay header";
     return false;

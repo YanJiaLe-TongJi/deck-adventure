@@ -157,7 +157,7 @@ void SpecialMoves() {
 }
 void RoomsAndDeck() {
   auto r = Start(42, Region::Docks);
-  Check(Encounters().size() == 42 && Events().size() == 32 && Bestiary().size() == 51, "catalog");
+  Check(Encounters().size() == 80 && Events().size() == 52 && Bestiary().size() == 99, "catalog");
   for (const auto& e : Encounters()) {
     auto f = BeginFight(r.player, e, 137);
     Check(!f.foes.empty() && f.hand.size() == 5, "all encounters load");
@@ -173,7 +173,11 @@ void RoomsAndDeck() {
     for (int i = 0; i < int(Choices(base).size()); ++i) {
       auto branch = base;
       Check(Enabled(branch, i) && Choose(branch, i), "event option executes");
-      if (branch.screen == Screen::SelectCard) Check(Choose(branch, 0), "event selection");
+      if (branch.screen == Screen::Event) {
+        auto choices = Choices(branch);
+        Check(Choose(branch, int(choices.size()) - 1), "leave nested event");
+      }
+      while (branch.screen == Screen::SelectCard) Check(Choose(branch, 0), "event selection");
       Check(branch.screen == Screen::Map || branch.screen == Screen::Fight,
             "event did not resolve");
     }
@@ -184,24 +188,43 @@ void RoomsAndDeck() {
   r.screen = Screen::Rest;
   Check(Choose(r, 1) && r.screen == Screen::SelectCard && Choose(r, 9) && r.player.deck[9].plus,
         "smith target");
-  r.screen = Screen::Shop;
-  r.player.gold = 500;
-  r.offer = {Card::Pommel, Card::Anger, Card::Shrug};
-  r.prize = Relic::Anchor;
-  int count = int(r.player.deck.size());
-  Check(Choose(r, 0) && r.player.deck.size() == count + 1 && r.player.gold == 451, "shop purchase");
-  Check(!Choose(r, 0) && Choose(r, 3) && r.player.Has(Relic::Anchor), "relic inventory");
-  Check(Choose(r, 4) && Choose(r, 0) && !Enabled(r, 4) && r.screen == Screen::Shop,
-        "shop removal once");
-  Check(Choose(r, 5) && !Enabled(r, 5) && Choose(r, 6) && r.screen == Screen::Map,
-        "potion purchase and leave");
-  r.screen = Screen::Shop;
+  auto enterShop = [&] {
+    r.screen = Screen::Map;
+    int col = Reachable(r).front();
+    r.map[r.row + 1][col].room = Room::Shop;
+    Check(Travel(r, col) && r.screen == Screen::Shop, "merchant entrance");
+  };
+  r.player.gold = 900;
+  int initial_offset = r.rare_offset;
+  enterShop();
+  Check(initial_offset == r.rare_offset, "merchant generation is read-only for combat odds");
+  Check(r.offer.size() == 7 && std::set<Card>(r.offer.begin(), r.offer.end()).size() == 7 &&
+            Grade(r.offer[5]) == Rarity::Uncommon && Grade(r.offer[6]) == Rarity::Rare &&
+            r.prices.size() == 14 && r.prices[13] == 75 && r.sale >= 0 && r.sale < 5,
+        "merchant stock");
+  auto shelf = r.offer;
+  auto count = r.player.deck.size();
+  int cost = r.prices[0];
+  Check(Choose(r, 0) && r.player.deck.size() == count + 1 && r.player.gold == 900 - cost &&
+            r.offer == shelf && !Choose(r, 0),
+        "fixed single-purchase inventory");
+  Check(Choose(r, 13) && Choose(r, 0) && !Enabled(r, 13) && r.screen == Screen::Shop,
+        "removal once per visit");
+  auto exclusive = r.shelf_relics[2];
+  Check(Choose(r, 9) && r.player.Has(exclusive), "merchant exclusive");
+  if (exclusive != Relic::Membership) r.player.relics.push_back(Relic::Membership);
+  int coins = r.player.gold;
+  Check(Choose(r, 10) && coins - r.player.gold == (r.prices[10] + 1) / 2, "discount on same visit");
+  Check(Choose(r, 14), "leave merchant");
+  enterShop();
+  Check(r.prices[13] == 100 && Choices(r)[13].changes.front().n == -50, "persistent removal cost");
   r.player.gold = 0;
   auto old = Fingerprint(r);
-  Check(!Choose(r, 1) && Fingerprint(r) == old, "shop cost atomic");
+  Check(!Choose(r, 1) && Fingerprint(r) == old, "atomic failed purchase");
   r.screen = Screen::Treasure;
   r.prize = Relic::Strawberry;
-  Check(Choose(r, 0) && r.player.max_hp == 87 && !Choose(r, 0), "treasure paid once");
+  int max_before = r.player.max_hp;
+  Check(Choose(r, 0) && r.player.max_hp == max_before + 7 && !Choose(r, 0), "treasure paid once");
 
   auto old_deck = r.player.deck.size();
   r.screen = Screen::Fight;
@@ -214,6 +237,7 @@ void RoomsAndDeck() {
   r.fight = BeginFight(r.player, *r.encounter, 43);
   for (auto& foe : r.fight.foes) foe.hp = 1;
   int before = r.fight.hp;
+  r.actual = Room::Battle;
   r.fight.hand = {{Card::Thunderclap}};
   Check(CombatAction(r, {Action::Play, 0, -1}) && r.screen == Screen::Reward,
         "reward after combat");
@@ -221,28 +245,127 @@ void RoomsAndDeck() {
         "blood and three choices");
   Check(r.offer[0] != r.offer[1] && r.offer[0] != r.offer[2] && r.offer[1] != r.offer[2],
         "distinct draft");
-  Check(Choose(r, 3) && r.player.deck.size() == old_deck, "skip draft");
+  auto accepted = r;
+  Check(r.rare_offset == -2 && Choose(accepted, 0) && Choose(r, 3) &&
+            accepted.rare_offset == r.rare_offset && r.player.deck.size() == old_deck,
+        "three opening candidates accumulate equally on taking or skipping");
+  Check(
+      std::none_of(r.offer.begin(), r.offer.end(), [](Card c) { return Grade(c) == Rarity::Rare; }),
+      "no rare opening reward");
+  for (int stage = 1; stage <= 2; ++stage) {
+    auto boss_reward = r;
+    boss_reward.stage = stage;
+    boss_reward.screen = Screen::Fight;
+    boss_reward.actual = Room::Boss;
+    boss_reward.encounter = boss_reward.boss;
+    boss_reward.fight = Fixture("CEREMONIAL_BEAST_BOSS");
+    boss_reward.fight.foes.front().hp = 1;
+    boss_reward.fight.hand = {{Card::Strike}};
+    Check(CombatAction(boss_reward, {Action::Play, 0, 0}) && boss_reward.screen == Screen::Reward &&
+              boss_reward.rare_offset == -5 &&
+              std::all_of(boss_reward.offer.begin(), boss_reward.offer.end(),
+                          [](Card c) { return Grade(c) == Rarity::Rare; }) &&
+              std::none_of(boss_reward.upgrades.begin(), boss_reward.upgrades.end(),
+                           [](bool u) { return u; }),
+          "boss rare draft resets and never auto-upgrades");
+    Check(Choose(boss_reward, 3) && boss_reward.stage == stage + 1 &&
+              boss_reward.player.hp == boss_reward.player.max_hp,
+          "new chapter transition");
+  }
 
   r.player.relics.push_back(Relic::HappyFlower);
   r.player.flower_turns = 2;
   auto flower = BeginFight(r.player, *r.boss, 2);
   Check(flower.energy == 4 && flower.flower_turns == 0, "flower persists across rooms");
 }
+void LaterBosses() {
+  auto worm = Fixture("THE_INSATIABLE_BOSS");
+  Apply(worm, {Action::End});
+  int escape = 0;
+  for (auto pile : {worm.draw, worm.hand, worm.discard})
+    for (auto c : pile) escape += c.kind == Card::Escape;
+  Check(escape == 6 && worm.sand == 4, "worm countdown and six escape cards");
+  worm.hand = {{Card::Escape}, {Card::Escape}};
+  Apply(worm, {Action::Play, 0, -1});
+  Check(
+      worm.sand == 5 && Cost(worm, worm.discard.back()) == 2 && Cost(worm, worm.hand.front()) == 1,
+      "escape cost belongs to that card");
+  auto queen = Fixture("QUEEN_BOSS");
+  Apply(queen, {Action::End});
+  Check(queen.chains == 3 && std::count_if(queen.hand.begin(), queen.hand.end(),
+                                           [](Copy c) { return c.bound; }) == 3,
+        "three bound cards");
+  queen.hand = {{Card::Defend, false, true}, {Card::Defend, false, true}};
+  Check(Apply(queen, {Action::Play, 0, -1}) && !Legal(queen, {Action::Play, 0, -1}),
+        "one bound card per turn");
+  auto subject = Fixture("TEST_SUBJECT_BOSS");
+  for (int i = 1; i <= 3; ++i) {
+    subject.foes[0].hp = 1;
+    subject.foes[0].block = 0;
+    subject.hand = {{Card::Strike}};
+    subject.energy = 3;
+    Check(Apply(subject, {Action::Play, 0, 0}), "phase hit");
+    if (i < 3)
+      Check(subject.foes[0].hp == (i + 1) * 100 && subject.outcome == Outcome::Active,
+            "revived phase");
+  }
+  Check(subject.outcome == Outcome::Won, "third phase terminal");
+}
+void RewardRules() {
+  for (auto src : {Source::Normal, Source::Elite, Source::Merchant, Source::Boss}) {
+    for (int start : {-5, -2, 0, 10, 40}) {
+      int gold = 0;
+      for (int sample = 0; sample < 100; ++sample) {
+        int offset = start;
+        auto grade = RollRarity(src, sample, offset);
+        gold += grade == Rarity::Rare;
+        Check(offset == (src == Source::Merchant ? start
+                         : grade == Rarity::Rare ? -5
+                                                 : std::min(40, start + 1)),
+              "rarity offset mutation");
+      }
+      int base = src == Source::Normal ? 3 : src == Source::Elite ? 10 : 9;
+      Check(gold == (src == Source::Boss ? 100 : std::max(0, base + start)),
+            "exact rare probability");
+    }
+  }
+  int offset = -5;
+  for (int slot = 0; slot < 3; ++slot)
+    Check(RollRarity(Source::Normal, 0, offset) != Rarity::Rare, "gold on opening three picks");
+  Check(RollRarity(Source::Normal, 0, offset) == Rarity::Rare && offset == -5,
+        "fourth pick and reset");
+  for (auto region : {Region::Hive, Region::Glory})
+    for (int seed = 0; seed < 256; ++seed) {
+      Random rng{std::uint64_t(seed)};
+      int rows = Rows(region);
+      auto map = GenerateMap(rng, rows);
+      for (int row = 0; row < kRows; ++row)
+        for (const auto& n : map[row])
+          if (n.exists) {
+            Check(row < rows && (row == rows - 1 || !n.next.empty()), "later chapter path");
+            if (row == 0) Check(n.room == Room::Battle, "later opening");
+            if (row == rows - 7) Check(n.room == Room::Treasure, "later chest");
+            if (row == rows - 1) Check(n.room == Room::Rest, "later camp");
+          }
+    }
+}
 void Victories() {
   const std::pair<Region, int> chosen[]{{Region::Grove, 42}, {Region::Grove, 1},
                                         {Region::Grove, 2},  {Region::Docks, 42},
-                                        {Region::Docks, 5},  {Region::Docks, 6}};
+                                        {Region::Docks, 1},  {Region::Docks, 6}};
   std::set<string> bosses;
   for (auto [region, seed] : chosen) {
     std::ostringstream log;
     string result;
-    Check(WriteWinningRun(log, seed, region, 8, result), "missing seeded victory");
+    Check(WriteWinningRun(log, seed, region, 32, result), "missing seeded victory");
     std::istringstream in(log.str());
     Run final;
-    Check(Replay(in, final, result) && final.screen == Screen::Won && Floor(final) == 17 &&
-              final.path.size() == 16,
+    Check(Replay(in, final, result) && final.screen == Screen::Won && Floor(final) == 48 &&
+              final.path.size() == 14 && final.stage == 3,
           "winning replay");
-    bosses.insert(final.boss->id);
+    for (auto& id : final.used_encounters)
+      for (auto& enc : Encounters())
+        if (enc.rank == Rank::Boss && enc.id == id) bosses.insert(id);
     std::string changed = log.str();
     auto step = changed.find('\n') + 1;
     auto last_digit = changed.find('\n', step) - 1;
@@ -252,7 +375,7 @@ void Victories() {
     std::istringstream short_file(log.str().substr(0, log.str().rfind("WIN")));
     Check(!Replay(short_file, final, result), "unterminated replay accepted");
   }
-  Check(bosses.size() == 6, "boss coverage");
+  Check(bosses.size() == 12, "boss coverage");
 }
 }  // namespace
 int main() {
@@ -260,11 +383,13 @@ int main() {
     Maps();
     SpecialMoves();
     RoomsAndDeck();
+    LaterBosses();
+    RewardRules();
     Victories();
   } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;
   }
-  std::cout << "PASS: 512 maps, all 42 encounters and 32 events, combat and room rules, six boss "
+  std::cout << "PASS: campaign maps, 80 encounters, 52 events, shop and rarity rules, seeded "
                "victories and replay checks\n";
 }

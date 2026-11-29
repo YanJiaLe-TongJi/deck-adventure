@@ -18,7 +18,7 @@ def run(game, region, seed, evidence):
         subprocess.run([solver, "solve", str(seed), region, recording], check=True)
         control = recording.read_text().splitlines()
         steps = [tuple(map(int, line.split())) for line in control[1:-1]]
-        save = base / "DeckAdventure" / "chapter-v1.save"
+        save = base / "DeckAdventure" / "campaign-v2.save"
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
             w.observe(["ACT1 MENU"])
             if region == "docks":
@@ -73,23 +73,26 @@ def run(game, region, seed, evidence):
             w.click(480, 75)
             w.observe(["ACT1 FIGHT", "floor=2"])
             captured = set()
+            later_save = None
             for step, (kind, index, target, _) in enumerate(steps[2:], start=3):
                 state = w.read()
                 screen = state.split("ACT1 ")[1].split()[0]
                 floor = int(re.search(r"floor=(\d+)", state)[1])
+                if later_save is None and floor >= 20 and screen == "FIGHT":
+                    later_save = (save.read_bytes(), floor)
                 if screen in {"EVENT", "REWARD", "REST", "SHOP", "TREASURE"} and screen not in captured:
                     w.screenshot(screen.lower())
                     captured.add(screen)
-                if floor == 17 and "boss" not in captured:
-                    w.screenshot("boss")
-                    captured.add("boss")
+                if floor in (17, 33, 48) and f"boss{floor}" not in captured:
+                    w.screenshot(f"boss{floor}")
+                    captured.add(f"boss{floor}")
                 if kind == 0:
-                    w.click(225 + index * 61, 43 + (floor - 1) * 16)
+                    w.click(225 + index * 61, 43 + (floor - (34 if floor >= 34 else 18 if floor >= 18 else 1)) * 16)
                 elif kind == 1:
-                    if index >= 6 and screen != "SHOP":
+                    if index >= 6:
                         for _ in range(index // 6):
                             w.click(415, 40)
-                    w.key(ord(str(index + 1 if screen == "SHOP" else index % 6 + 1)))
+                    w.key(ord(str(index % 6 + 1)))
                 elif kind == 2:
                     if target >= 0:
                         for _ in range(5):
@@ -113,8 +116,15 @@ def run(game, region, seed, evidence):
                     w.key(32)
                 actual = save.read_text().splitlines()[-2].split()
                 assert actual[-1] == control[step].split()[-1], (step, actual, control[step], w.read())
-            w.observe(["ACT1 WON", "floor=17"])
+            w.observe(["ACT1 WON", "floor=48"])
             w.screenshot("victory")
+        assert later_save is not None
+        save.write_bytes(later_save[0])
+        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+            w.observe(["ACT1 MENU"])
+            w.click(480, 75)
+            w.observe(["ACT1 FIGHT", f"floor={later_save[1]}"])
+            assert save.read_bytes() == later_save[0]
             print("GUI PASS", region, seed, len(steps), "steps, manual input, resume and victory")
 
 

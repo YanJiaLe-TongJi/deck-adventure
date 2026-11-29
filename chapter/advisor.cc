@@ -32,6 +32,7 @@ double Value(const Fight& f) {
   if (f.hp >= 24) value += 24 * (3.2 - 2.15);
   value -= loss * (max_hp <= 16 && alive == 1 ? 1.25 : hp_weight);
   value += (f.strength * 3.5 + f.demon * 7.5) * std::min(4.0, 0.6 + max_hp / 33.0);
+  if (f.sand > 0) value -= f.sand == 1 ? 250 : f.sand == 2 ? 60 : 0;
   value += f.hand.size() * 0.09 + f.energy * 0.04;
   return value;
 }
@@ -42,6 +43,15 @@ struct Candidate {
 };
 int CardValue(Card c) {
   switch (c) {
+    case Card::Impervious:
+      return 91;
+    case Card::FiendFire:
+      return 79;
+    case Card::Offering:
+      return 88;
+    case Card::Strategy:
+    case Card::Scrawl:
+      return 82;
     case Card::Inflame:
       return 91;
     case Card::DemonForm:
@@ -113,7 +123,7 @@ double RoomValue(const Run& r, Room room, int strategy) {
   }
 }
 double RouteValue(const Run& r, int row, int col, int depth, int strategy) {
-  if (row >= kRows) return 0;
+  if (row >= Rows(r.region)) return 0;
   const auto& node = r.map[row][col];
   double future = 0;
   if (depth > 0)
@@ -209,6 +219,12 @@ Input Recommend(const Run& r, int strategy) {
     double best = -1;
     for (int x : Reachable(r)) {
       double s = RouteValue(r, r.row + 1, x, 4, strategy) + (strategy % 2 ? x : 6 - x) * 0.01;
+      if (strategy >= 4) {
+        // Explore alternate legal branches when the first route falls short.
+        Random mix{r.seed ^ (std::uint64_t(strategy) << 40) ^ (std::uint64_t(Floor(r)) << 24) ^
+                   std::uint64_t(x)};
+        s += mix.Below(24);
+      }
       if (s > best) {
         best = s;
         pick = x;
@@ -236,9 +252,9 @@ Input Recommend(const Run& r, int strategy) {
         score = DraftValue(r.player, r.offer[i]) - (r.screen == Screen::Shop ? 25 : 0);
       else if (r.screen == Screen::Reward)
         score = r.player.deck.size() > 16 ? 71 : 51;
-      else if (i == 3)
+      else if (i >= 7 && i <= 9)
         score = 58;
-      else if (i == 4)
+      else if (i == 13)
         score = r.player.gold > 125 ? 52 : 24;
       else
         score = 45;
