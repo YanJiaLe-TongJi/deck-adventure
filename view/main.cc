@@ -19,7 +19,8 @@ class BattleApplication final : public cocos2d::Application {
     const int scale = (work.right - work.left >= 1296 &&
                        work.bottom - work.top >= 760) ? 2 : 1;
     auto* view = cocos2d::GLViewImpl::createWithRect(
-        "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, 640 * scale, 360 * scale));
+        "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, 640 * scale, 360 * scale),
+        1.0f, true);
     if (!view) return false;
     director->setOpenGLView(view);
     view->setDesignResolutionSize(640, 360, ResolutionPolicy::SHOW_ALL);

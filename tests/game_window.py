@@ -94,7 +94,9 @@ def game_window(executable, evidence=None, arguments=(), env=None):
         def click(x, y):
             before = read()
             left, top, w, h = bounds()
-            cx, cy = x * w // 640, (360 - y) * h // 360
+            scale = min(w / 640, h / 360)
+            cx = round((w - 640 * scale) / 2 + x * scale)
+            cy = round((h - 360 * scale) / 2 + (360 - y) * scale)
             user.SetCursorPos(left + cx, top + cy)
             packed = cx | (cy << 16)
             assert user.PostMessageW(hwnd, 0x0200, 0, packed)
@@ -103,7 +105,8 @@ def game_window(executable, evidence=None, arguments=(), env=None):
             assert user.PostMessageW(hwnd, 0x0202, 0, packed)
             return until(read, lambda s: s != before)
 
-        yield SimpleNamespace(read=read, key=key, click=click, screenshot=screenshot, observe=observe, trace=trace)
+        yield SimpleNamespace(hwnd=hwnd, bounds=bounds, read=read, key=key, click=click,
+                              screenshot=screenshot, observe=observe, trace=trace)
     finally:
         if hwnd and proc.poll() is None:
             user.PostMessageW(hwnd, 0x0010, 0, 0)
