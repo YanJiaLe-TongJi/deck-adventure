@@ -1,0 +1,43 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include "cocos2d.h"
+
+#include <windows.h>
+
+#include "view/battle_scene.h"
+
+namespace {
+class BattleApplication final : public cocos2d::Application {
+ public:
+  bool applicationDidFinishLaunching() override {
+    auto* director = cocos2d::Director::getInstance();
+    RECT work{};
+    SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
+    const int scale = (work.right - work.left >= 1296 &&
+                       work.bottom - work.top >= 760) ? 2 : 1;
+    auto* view = cocos2d::GLViewImpl::createWithRect(
+        "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, 640 * scale, 360 * scale));
+    if (!view) return false;
+    director->setOpenGLView(view);
+    view->setDesignResolutionSize(640, 360, ResolutionPolicy::SHOW_ALL);
+    director->setDisplayStats(false);
+    director->setAnimationInterval(1.0 / 60);
+    director->runWithScene(arena::NewBattleScene());
+    return true;
+  }
+
+  void applicationDidEnterBackground() override {
+    cocos2d::Director::getInstance()->stopAnimation();
+  }
+  void applicationWillEnterForeground() override {
+    cocos2d::Director::getInstance()->startAnimation();
+  }
+};
+}  // namespace
+
+int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
+  SetProcessDPIAware();
+  BattleApplication application;
+  return application.run();
+}
