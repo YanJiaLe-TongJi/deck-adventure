@@ -172,10 +172,8 @@ void Enter(Run& r, Room room) {
       vector<const Event*> pool;
       for (const auto& e : Events())
         if ((e.shared || e.region == r.region) && !Contains(r.used_events, e.name) &&
-            (e.name != "巨大花卉" || r.player.hp >= 19) &&
-            (e.name != "修禅织网者" || r.player.gold >= 125) &&
-            (e.name != "圆桌茶会" || r.player.hp >= 12) &&
-            (e.name != "商人？？？" || (r.stage >= 2 && r.player.gold >= 100)))
+            r.player.hp >= e.requires_entry.hp && r.player.gold >= e.requires_entry.gold &&
+            r.stage >= e.requires_entry.stage)
           pool.push_back(&e);
       if (pool.empty()) {
         Enter(r, Room::Battle);

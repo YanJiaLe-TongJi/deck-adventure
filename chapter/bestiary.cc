@@ -1246,4 +1246,38 @@ const vector<Encounter>& Encounters() {
   };
   return data;
 }
+const char* MonsterTip(const string& id) {
+  if (id == "QUEEN")
+    return "女王用魂缚标记每回合先抽的三张牌，每回合只能打出其中一张。击倒女王即可结束战斗。";
+  if (id == "CRUSHER" || id == "ROCKET")
+    return "帝皇蟹的两侧分别行动。击倒一侧后，另一侧获得 6 力量和 99 格挡。";
+  if (id == "THE_INSATIABLE")
+    return "沙坑从 4 开始倒数。拼命逃脱能争取一回合，同一张逃脱每次打出会变贵。";
+  if (id == "KNOWLEDGE_DEMON")
+    return "恶魔会把瓦解加入弃牌堆。瓦解留在手中会在回合末造成伤害，可以用格挡吸收。";
+  if (id == "AEONGLASS")
+    return "沙漏带有三层人工制品，能抵消减益。它会积累力量，要提防成长后的连击。";
+  if (id == "TEST_SUBJECT")
+    return "实验体会以 200 和 300 生命复活。第二形态的攻击如果穿透格挡会塞入受伤。";
+  if (id == "VANTOM")
+    return "滑溜会把前 8 次生命损失压到 1。多段攻击可以连续消耗层数。留意蓄力后的重击。";
+  if (id == "CEREMONIAL_BEAST")
+    return "冲撞会不断叠加力量。生命降到 150 时它会晕眩并失去力量。咆哮后的回合只能打出一张牌。";
+  if (id == "KIN_PRIEST" || id == "KIN_FOLLOWER")
+    return "祭司与随从分别行动。击败祭司即可结束战斗。可以集中打祭司，也可以先解决随从以减少反击"
+           "。";
+  if (id == "WATERFALL_GIANT")
+    return "巨兽在行动时积蓄蒸汽。击倒后会先泄压预警，下一回合结束时爆炸。爆炸前可以打出格挡。";
+  if (id == "LAGAVULIN_MATRIARCH")
+    return "族母有 12 格挡并沉睡。失去生命或睡满三回合才会醒来。可以用这段时间打能力牌。";
+  if (id == "SOUL_FYSH")
+    return "呼唤会把受伤塞进弃牌堆。无实体期间每段伤害最多扣 1 血，尖啸会施加易伤。";
+  if (id == "PHROG_PARASITE") return "宿主死亡会孵出四只扭动虫。群体攻击可以同时打到它们。";
+  if (id == "SKULKING_COLONY")
+    return "硬壳把每个回合的生命损失限制在 20。达到上限后可以把能量留给防守。";
+  if (id == "PHANTASMAL_GARDENER")
+    return "每只幽灵鳗当回合首次挨打后获得 6 格挡。注意每只的行动顺序。";
+  if (id == "TERROR_EEL") return "生命降到一半时会晕眩，随后施加持续易伤。观察意图安排攻击和格挡。";
+  return "";
+}
 }  // namespace act

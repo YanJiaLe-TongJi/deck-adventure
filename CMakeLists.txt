@@ -72,6 +72,22 @@ if(DECK_BUILD_GAME)
   cocos_copy_target_dll(deck_game)
 endif()
 
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_executable(wiki_catalog tools/wiki_catalog.cc)
+  target_link_libraries(wiki_catalog PRIVATE chapter battle_core)
+  set(wiki_page "${CMAKE_CURRENT_BINARY_DIR}/wiki.html")
+  add_custom_command(OUTPUT "${wiki_page}"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/generate_wiki.py"
+      "$<TARGET_FILE:wiki_catalog>" "${wiki_page}"
+    DEPENDS wiki_catalog tools/generate_wiki.py tools/wiki/template.html tools/wiki/app.js tools/wiki/style.css tools/wiki/rules.json
+      view/chapter_art.cc
+    VERBATIM)
+  add_custom_target(game_wiki ALL DEPENDS "${wiki_page}")
+  add_custom_target(update_wiki COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+    "${wiki_page}" "${PROJECT_SOURCE_DIR}/docs/wiki.html" DEPENDS game_wiki VERBATIM)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(chapter_tests tests/chapter_test.cc)
@@ -83,8 +99,9 @@ if(BUILD_TESTING)
   add_executable(solver_tests tests/solver_test.cc)
   target_link_libraries(solver_tests PRIVATE course_solver)
   add_test(NAME solver_replay COMMAND solver_tests)
-  find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME wiki_is_current COMMAND "${CMAKE_COMMAND}" -E compare_files
+      "${wiki_page}" "${PROJECT_SOURCE_DIR}/docs/wiki.html")
     add_test(NAME python_solver_backend
       COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/solver_backend_test.py" "$<TARGET_FILE:deck_solver>")
   endif()

@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>登塔档案 · 游戏 Wiki</title>
+<style>:root {
+  --paper:#f7f5ef;
+  --white:#fffefa;
+  --ink:#262c29;
+  --muted:#606860;
+  --line:#d6d6c9;
+  --night:#1c2b28;
+  --orange:#a84430;
+  --gold:#e0bf84;
+  --serif:Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  --sans:Inter,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:16px/1.55 var(--sans);
+}
+
+a {
+  color:inherit;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button,a {
+  touch-action:manipulation;
+}
+
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible {
+  outline:3px solid #cd8439;
+  outline-offset:3px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:228px minmax(0,1fr);
+  min-height:100vh;
+}
+
+.side {
+  position:sticky;
+  top:0;
+  height:100dvh;
+  overflow:auto;
+  background:var(--night);
+  color:#e1e8dd;
+  padding:32px 17px 20px;
+  display:flex;
+  flex-direction:column;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  text-decoration:none;
+  margin:0 8px 33px;
+}
+
+.brand b {
+  font:700 26px/1.2 var(--serif);
+  letter-spacing:2px;
+}
+
+.brand small {
+  display:block;
+  color:#adbbb0;
+  font-size:12px;
+  letter-spacing:1.7px;
+  margin-top:4px;
+}
+
+.sigil {
+  width:38px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  background:#c66645;
+  color:#fff2cc;
+  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);
+  font:26px/1 Georgia;
+}
+
+.navlabel {
+  margin:22px 13px 8px;
+  font-size:12px;
+  color:#adbab0;
+  letter-spacing:2px;
+}
+
+.navlink {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:8px 13px;
+  color:#d2dcd2;
+  text-decoration:none;
+  border-radius:4px;
+  border-left:3px solid transparent;
+}
+
+.navlink i,.groupicon {
+  font:22px/1 Georgia,serif;
+  font-style:normal;
+  text-align:center;
+  width:22px;
+  color:var(--gold);
+}
+
+.navlink small {
+  margin-left:auto;
+  color:#a5b2a8;
+  font:13px ui-monospace,monospace;
+}
+
+.navlink:hover {
+  background:#2b3a35;
+}
+
+.navlink.active {
+  background:#35443b;
+  border-left-color:#e8b375;
+  color:#fff3d4;
+}
+
+.sidefooter {
+  margin: auto 13px 0;
+  padding-top:28px;
+  font-size:13px;
+  color:#a8b6ab;
+}
+
+.shell {
+  min-width:0;
+}
+
+.bar {
+  background:var(--white);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px clamp(20px,4vw,64px);
+}
+
+.crumb {
+  font-size:14px;
+  color:var(--muted);
+}
+
+.search {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:min(380px,58%);
+  border:1px solid var(--line);
+  background:#f7f7f2;
+  border-radius:5px;
+  padding:7px 10px;
+}
+
+.search:focus-within {
+  border-color:#9e7750;
+}
+
+.search input {
+  border:0;
+  outline:none;
+  background:none;
+  width:100%;
+  min-width:0;
+  color:var(--ink);
+  font-size:15px;
+}
+
+.search kbd {
+  color:var(--muted);
+  white-space:nowrap;
+  font:12px monospace;
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:1px 4px;
+}
+
+.lens {
+  width:14px;
+  height:14px;
+  border:2px solid #69736a;
+  display:inline-block;
+  border-radius:50%;
+  position:relative;
+  flex:none;
+}
+
+.lens:after {
+  content:"";
+  width:6px;
+  height:2px;
+  background:#69736a;
+  position:absolute;
+  right:-5px;
+  bottom:-2px;
+  transform:rotate(47deg);
+}
+
+.menu {
+  display:none;
+}
+
+.content {
+  max-width:1380px;
+  margin:auto;
+  padding:30px clamp(20px,4vw,64px) 64px;
+}
+
+.hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:6px;
+  background:#253a35;
+  color:#fdf5df;
+  min-height:232px;
+  padding:32px clamp(20px,3vw,44px);
+  display:flex;
+  align-items:center;
+}
+
+.hero canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  image-rendering:pixelated;
+  z-index:-2;
+}
+
+.hero:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#1a2a25 4%,#1d3029ef 28%,#20332ba8 50%,transparent 78%);
+  z-index:-1;
+}
+
+.hero h1 {
+  font:700 clamp(39px,4.3vw,66px)/1.18 var(--serif);
+  letter-spacing:3px;
+  margin:6px 0 12px;
+}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:14px;
+  letter-spacing:2px;
+}
+
+.hero p {
+  margin:0;
+  color:#dedfd0;
+  font-size:16px;
+}
+
+.hero .action {
+  display:inline-block;
+  margin:18px 12px 0 0;
+  padding:6px 14px;
+  border:1px solid #c7ae7c;
+  border-radius:3px;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:600;
+  background:#ecd4a2;
+  color:#26332d;
+}
+
+.hero .action.secondary {
+  color:#f1e3c4;
+  background:#263a32;
+  border-color:#67776a;
+}
+
+.sect {
+  margin-top:28px;
+}
+
+.sectionhead {
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin:0 0 12px;
+}
+
+.sectionhead h2,.heading h1,.detail h1 {
+  font-family:var(--serif);
+  line-height:1.3;
+  margin:0;
+}
+
+.sectionhead h2 {
+  font-size:24px;
+}
+
+.sectionhead small,.meta {
+  color:var(--muted);
+  font-size:14px;
+}
+
+.sectionhead a {
+  margin-left:auto;
+  color:var(--orange);
+  font-size:14px;
+  text-underline-offset:3px;
+}
+
+.catalog {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+
+.tile,.rulelink,.result {
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:var(--white);
+  text-decoration:none;
+}
+
+.tile {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:16px 15px;
+  min-height:83px;
+}
+
+.tile:hover,.rulelink:hover,.result:hover {
+  border-color:#aa8f65;
+  background:#fffdf4;
+}
+
+.tile strong,.rulelink strong,.result strong {
+  display:block;
+  font-family:var(--serif);
+  font-size:19px;
+  line-height:1.45;
+}
+
+.tile small,.rulelink small,.result small {
+  font-size:14px;
+  color:var(--muted);
+}
+
+.tile .count {
+  font:16px ui-monospace,monospace;
+  color:#777c6e;
+  margin-left:auto;
+  align-self:flex-start;
+}
+
+.badge {
+  background:#efe7d6;
+  color:#8b5832;
+  border:1px solid #d9caab;
+  border-radius:4px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:40px;
+  height:44px;
+  font:27px/1 Georgia,serif;
+}
+
+.t-enemies,.t-cards {
+  background:#f0dfd5;
+  color:#9c4836;
+  border-color:#ddc4b9;
+}
+
+.t-events,.t-potions {
+  background:#e0ebe1;
+  color:#406950;
+  border-color:#bfcfc1;
+}
+
+.rulegrid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.rulelink {
+  display:block;
+  padding:15px 19px;
+  border-left:3px solid #9c6244;
+}
+
+.rulelink small,.result small {
+  display:block;
+  margin-top:5px;
+}
+
+.heading {
+  margin:7px 0 22px;
+}
+
+.heading h1,.detail h1 {
+  font-size:clamp(30px,4vw,44px);
+}
+
+.heading p {
+  margin:7px 0;
+  color:var(--muted);
+}
+
+.filter {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:0 0 20px;
+}
+
+.filter a,.relations a,.tag {
+  display:inline-block;
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:3px 9px;
+  text-decoration:none;
+  font-size:14px;
+  background:var(--white);
+}
+
+.filter a.active {
+  color:#fff;
+  background:var(--night);
+  border-color:var(--night);
+}
+
+.results {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+
+.result {
+  padding:15px;
+  display:block;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.result .tag,.detail .tag {
+  font:13px var(--sans);
+  color:var(--orange);
+  border:0;
+  background:#f3e8dc;
+  padding:3px 7px;
+  margin-bottom:8px;
+}
+
+.result[data-tag="稀有"] .tag {
+  color:#795818;
+  background:#f4e8b7;
+}
+
+.result[data-tag="罕见"] .tag {
+  color:#37678b;
+  background:#e3edf2;
+}
+
+.detail {
+  max-width:940px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-top:4px solid #9a6444;
+  border-radius:4px;
+  padding:clamp(18px,3vw,36px);
+}
+
+.detail>p {
+  font-size:18px;
+  color:#535c53;
+  margin:12px 0 24px;
+}
+
+.detail h2 {
+  font-family:var(--serif);
+  font-size:21px;
+  margin-bottom:10px;
+}
+
+.back {
+  display:inline-block;
+  margin:0 0 15px;
+  color:var(--muted);
+  font-size:14px;
+  text-underline-offset:3px;
+}
+
+.facts {
+  margin:0;
+}
+
+.facts>div {
+  display:grid;
+  grid-template-columns:minmax(100px,22%) 1fr;
+  gap:14px;
+  padding:12px 0;
+  border-top:1px solid var(--line);
+}
+
+.facts dt {
+  font-weight:600;
+}
+
+.facts dd {
+  margin:0;
+}
+
+.sequence {
+  padding:0;
+  list-style:none;
+  counter-reset:step;
+}
+
+.sequence li {
+  counter-increment:step;
+  position:relative;
+  padding:0 0 15px 38px;
+}
+
+.sequence li:before {
+  content:counter(step);
+  position:absolute;
+  left:0;
+  top:2px;
+  background:#e9dfca;
+  color:#614b2e;
+  border-radius:50%;
+  width:25px;
+  height:25px;
+  text-align:center;
+  font:16px/25px Georgia;
+}
+
+.sequence p {
+  margin:3px 0;
+  color:#4c574d;
+}
+
+.relations {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.relations a {
+  color:#395747;
+}
+
+.relations a:hover,.filter a:hover {
+  text-decoration:underline;
+}
+
+.empty {
+  padding:28px;
+  border:1px dashed var(--line);
+  background:var(--white);
+}
+
+.skip {
+  position:absolute;
+  left:-1000px;
+}
+
+.skip:focus {
+  left:5px;
+  top:5px;
+  background:white;
+  padding:8px;
+  z-index:10;
+}
+
+#main:focus {
+  outline:0;
+}
+
+.pen {
+  color:var(--orange);
+}
+
+@media(min-width:1580px) {
+  .content {
+    padding-top:42px;
+  }
+  .hero {
+    min-height:280px;
+  }
+}
+
+@media(max-width:1100px) {
+  .layout {
+    grid-template-columns:190px minmax(0,1fr);
+  }
+  .side {
+    padding-left:10px;
+    padding-right:10px;
+  }
+  .catalog,.results {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .content {
+    padding:20px;
+  }
+  .bar {
+    padding:12px 20px;
+  }
+}
+
+@media(max-width:720px) {
+  .layout {
+    display:block;
+  }
+  .side {
+    display:none;
+    position:relative;
+    height:auto;
+    padding:10px 16px;
+  }
+  .side.open {
+    display:flex;
+  }
+  .side .brand,.sidefooter {
+    display:none;
+  }
+  .side nav {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .navlabel {
+    grid-column:1/-1;
+    margin:10px;
+  }
+  .navlink {
+    padding:5px 9px;
+  }
+  .bar {
+    gap:9px;
+    padding:10px 14px;
+  }
+  .menu {
+    display:block;
+    border:1px solid var(--line);
+    border-radius:4px;
+    color:var(--ink);
+    background:var(--white);
+    padding:4px 10px;
+  }
+  .search {
+    width:auto;
+    flex:1;
+  }
+  .search kbd,.crumb {
+    display:none;
+  }
+  .content {
+    padding:16px 14px 38px;
+  }
+  .hero {
+    min-height:208px;
+    padding:22px 17px;
+  }
+  .hero p {
+    font-size:14px;
+    max-width:65%;
+  }
+  .hero h1 {
+    font-size:37px;
+  }
+  .hero:after {
+    background:linear-gradient(90deg,#20332bf5 2%,#20332be0 36%,#20332b4a 72%,transparent);
+  }
+  .hero .action {
+    margin-right:6px;
+    padding:5px 8px;
+    font-size:13px;
+  }
+  .tile {
+    padding:10px;
+    gap:7px;
+    min-height:76px;
+  }
+  .tile .count {
+    font-size:13px;
+  }
+  .tile small {
+    font-size:12px;
+  }
+  .badge {
+    width:29px;
+    height:35px;
+    font-size:20px;
+  }
+  .tile strong {
+    font-size:16px;
+  }
+  .rulegrid,.results {
+    grid-template-columns:1fr;
+  }
+  .facts>div {
+    grid-template-columns:1fr;
+    gap:2px;
+  }
+  .sectionhead h2 {
+    font-size:21px;
+  }
+}
+
+@media(max-width:370px) {
+  .catalog {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(min-width:1280px) {
+  .catalog {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+
+@media(max-width:720px) {
+  .hero canvas {
+    width:550px;
+    left:auto;
+    right:-32px;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">跳到正文</a>
+<div class="layout">
+<aside class="side" id="side">
+<a href="#home" class="brand">
+<span class="sigil" aria-hidden="true">♜</span>
+<span>
+<b>登塔档案</b>
+<small>游戏资料库</small>
+</span>
+</a>
+<nav id="nav" aria-label="档案分类">
+</nav>
+<div class="sidefooter">铁甲战士 · 单人进阶 0</div>
+</aside>
+<div class="shell">
+<header class="bar">
+<button class="menu" id="menu" aria-controls="side" aria-expanded="false">目录</button>
+<span class="crumb" id="crumb">游戏档案 / 总览</span>
+<label class="search">
+<span class="lens" aria-hidden="true">
+</span>
+<input id="find" type="search" aria-label="搜索全部档案" placeholder="搜索名称、效果或招式">
+<kbd>Ctrl K</kbd>
+</label>
+</header>
+<main tabindex="-1" id="main" class="content">
+</main>
+</div>
+</div>
+<noscript>请在浏览器中启用 JavaScript 以使用离线检索和条目目录。</noscript>
+<script id="catalog" type="application/json">[{"group":"cards","id":"card-打击","name":"打击","tag":"基础","summary":"造成 6 点伤害","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","造成 9 点伤害"]],"links":[]},{"group":"cards","id":"card-防御","name":"防御","tag":"基础","summary":"获得 5 点格挡","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","获得 8 点格挡"]],"links":[]},{"group":"cards","id":"card-痛击","name":"痛击","tag":"基础","summary":"伤害 8，施加 2 层易伤","fields":[["费用","2"],["作用目标","一名敌人"],["升级效果","伤害 10，施加 3 层易伤"]],"links":[]},{"group":"cards","id":"card-愤怒","name":"愤怒","tag":"普通","summary":"伤害 6，复制到弃牌堆","fields":[["费用","0"],["作用目标","一名敌人"],["升级效果","伤害 8，复制到弃牌堆"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-剑柄打击","name":"剑柄打击","tag":"普通","summary":"伤害 9，抽 1 张","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","伤害 10，抽 2 张"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-耸肩无视","name":"耸肩无视","tag":"普通","summary":"格挡 8，抽 1 张","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","格挡 11，抽 1 张"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-双重打击","name":"双重打击","tag":"普通","summary":"造成 5 × 2 伤害","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","造成 7 × 2 伤害"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-铁斩波","name":"铁斩波","tag":"普通","summary":"格挡 5，伤害 5","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","格挡 7，伤害 7"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-闪电霹雳","name":"闪电霹雳","tag":"普通","summary":"全体伤害 4，易伤 1","fields":[["费用","1"],["作用目标","全部敌人"],["升级效果","全体伤害 7，易伤 1"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-上勾拳","name":"上勾拳","tag":"罕见","summary":"伤害 13，虚弱与易伤各 1","fields":[["费用","2"],["作用目标","一名敌人"],["升级效果","伤害 13，虚弱与易伤各 2"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-燃烧","name":"燃烧","tag":"罕见","summary":"本场力量 +2","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","本场力量 +3"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-血墙","name":"血墙","tag":"普通","summary":"失去 2 生命，格挡 16","fields":[["费用","2"],["作用目标","无需选择敌方目标"],["升级效果","失去 2 生命，格挡 20"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-放血","name":"放血","tag":"罕见","summary":"失去 3 生命，获得 2 能量","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","失去 3 生命，获得 3 能量"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-重锤","name":"重锤","tag":"罕见","summary":"造成 32 点伤害","fields":[["费用","3"],["作用目标","一名敌人"],["升级效果","造成 42 点伤害"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-火焰屏障","name":"火焰屏障","tag":"罕见","summary":"格挡 12，本回合反伤 4","fields":[["费用","2"],["作用目标","无需选择敌方目标"],["升级效果","格挡 16，本回合反伤 6"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-突破","name":"突破","tag":"普通","summary":"失去 1 生命，全体伤害 9","fields":[["费用","1"],["作用目标","全部敌人"],["升级效果","失去 1 生命，全体伤害 13"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-战斗专注","name":"战斗专注","tag":"罕见","summary":"抽 3 张，本回合停止抽牌","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","抽 4 张，本回合停止抽牌"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-旋风斩","name":"旋风斩","tag":"罕见","summary":"用尽能量，每点对全体打 5","fields":[["费用","X · 消耗当前全部能量"],["作用目标","全部敌人"],["升级效果","用尽能量，每点对全体打 8"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-恶魔形态","name":"恶魔形态","tag":"稀有","summary":"以后每回合力量 +3","fields":[["费用","3"],["作用目标","无需选择敌方目标"],["升级效果","以后每回合力量 +4"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-受伤","name":"受伤","tag":"状态","summary":"状态，占用一张手牌","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-贪婪","name":"贪婪","tag":"诅咒","summary":"诅咒，占用一张手牌","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-岿然不动","name":"岿然不动","tag":"稀有","summary":"格挡 30，消耗","fields":[["费用","2"],["作用目标","无需选择敌方目标"],["升级效果","格挡 40，消耗"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-祭品","name":"祭品","tag":"稀有","summary":"失去 6 生命，获 2 能量抽 3，消耗","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","失去 6 生命，获 2 能量抽 5，消耗"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-恶魔之焰","name":"恶魔之焰","tag":"稀有","summary":"消耗手牌，每张伤害 7，消耗","fields":[["费用","2"],["作用目标","一名敌人"],["升级效果","消耗手牌，每张伤害 10，消耗"],["获取","铁甲职业奖励池；亦可在符合类型的商店货位中出现。"]],"links":[]},{"group":"cards","id":"card-妙计","name":"妙计","tag":"罕见","summary":"格挡 4，抽 1","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","格挡 7，抽 1"],["获取","商店无色牌货位"]],"links":[]},{"group":"cards","id":"card-亮剑","name":"亮剑","tag":"罕见","summary":"伤害 5，抽 1","fields":[["费用","0"],["作用目标","一名敌人"],["升级效果","伤害 8，抽 1"],["获取","商店无色牌货位"]],"links":[]},{"group":"cards","id":"card-战略大师","name":"战略大师","tag":"稀有","summary":"抽 3 张，消耗","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","抽 4 张，消耗"],["获取","商店无色牌货位"]],"links":[]},{"group":"cards","id":"card-潦草急就","name":"潦草急就","tag":"稀有","summary":"抽至手牌满，消耗","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","0 费，抽至手牌满，消耗"],["获取","商店无色牌货位"]],"links":[]},{"group":"cards","id":"card-拼命逃脱","name":"拼命逃脱","tag":"状态","summary":"沙坑计数 +1，本战下次费用 +1","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","沙坑计数 +1"]],"links":[]},{"group":"cards","id":"card-瓦解","name":"瓦解","tag":"状态","summary":"回合末留在手中时受到 6 伤害","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-究极打击","name":"究极打击","tag":"罕见","summary":"伤害 14","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","伤害 20"]],"links":[]},{"group":"cards","id":"card-究极防御","name":"究极防御","tag":"罕见","summary":"格挡 11","fields":[["费用","1"],["作用目标","无需选择敌方目标"],["升级效果","格挡 15"]],"links":[]},{"group":"cards","id":"card-杀灭","name":"杀灭","tag":"事件","summary":"全体伤害 3 × 4","fields":[["费用","1"],["作用目标","全部敌人"],["升级效果","全体伤害 4 × 4"]],"links":[]},{"group":"cards","id":"card-压扁","name":"压扁","tag":"事件","summary":"伤害 10，易伤 2","fields":[["费用","1"],["作用目标","一名敌人"],["升级效果","伤害 12，易伤 3"]],"links":[]},{"group":"cards","id":"card-腐朽","name":"腐朽","tag":"诅咒","summary":"回合末在手中时受到 2 伤害","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-凡庸","name":"凡庸","tag":"诅咒","summary":"在手中时每回合最多打三张牌","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-霉运","name":"霉运","tag":"诅咒","summary":"永久；回合末在手中失去 13 生命","fields":[["费用","无法主动打出"],["作用目标","无需选择敌方目标"]],"links":[]},{"group":"cards","id":"card-羽化","name":"羽化","tag":"事件","summary":"将 3 张本战免费攻击洗入抽牌堆，消耗","fields":[["费用","2"],["作用目标","无需选择敌方目标"],["升级效果","改为生成 5 张，消耗"]],"links":[]},{"group":"cards","id":"card-开悟","name":"开悟","tag":"事件","summary":"手中超过 1 费的牌本回合降到 1，消耗","fields":[["费用","0"],["作用目标","无需选择敌方目标"],["升级效果","降费持续本场战斗，消耗"]],"links":[]},{"group":"relics","id":"relic-燃烧之血","name":"燃烧之血","tag":"初始遗物","summary":"每次战斗获胜后回复 6 生命","fields":[],"links":[]},{"group":"relics","id":"relic-金刚杵","name":"金刚杵","tag":"常规遗物","summary":"开战获得 1 力量","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-锚","name":"锚","tag":"常规遗物","summary":"开战获得 10 格挡","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-准备背包","name":"准备背包","tag":"常规遗物","summary":"开战多抽 2 张","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-铜制鳞片","name":"铜制鳞片","tag":"常规遗物","summary":"每次受到攻击反伤 3","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-弹珠袋","name":"弹珠袋","tag":"常规遗物","summary":"开战时全体敌人获得 1 易伤","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-草莓","name":"草莓","tag":"常规遗物","summary":"拾取时增加 7 生命上限","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-灯笼","name":"灯笼","tag":"常规遗物","summary":"开战额外获得 1 能量","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-奥利哈钢","name":"奥利哈钢","tag":"常规遗物","summary":"结束回合时若无格挡，获得 6 格挡","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-自成型黏土","name":"自成型黏土","tag":"常规遗物","summary":"每次战斗中损失生命，下回合获得 3 格挡","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-开心小花","name":"开心小花","tag":"常规遗物","summary":"每累计 3 个战斗回合获得 1 能量","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-小血瓶","name":"小血瓶","tag":"常规遗物","summary":"开战回复 2 生命","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-会员卡","name":"会员卡","tag":"商店专属","summary":"商店购物与删牌半价","fields":[],"links":[]},{"group":"relics","id":"relic-梨","name":"梨","tag":"常规遗物","summary":"增加 10 生命上限","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-芒果","name":"芒果","tag":"常规遗物","summary":"增加 14 生命上限","fields":[["获取","精英战、宝箱、商店和提供随机遗物的赠礼或事件。"]],"links":[]},{"group":"relics","id":"relic-李家华夫饼","name":"李家华夫饼","tag":"商店专属","summary":"增加 7 生命上限并回满生命","fields":[],"links":[]},{"group":"relics","id":"relic-锚？？？","name":"锚？？？","tag":"事件遗物","summary":"开战获得 4 格挡","fields":[],"links":[]},{"group":"relics","id":"relic-芒果？？？","name":"芒果？？？","tag":"事件遗物","summary":"增加 3 生命上限","fields":[],"links":[]},{"group":"relics","id":"relic-奥利哈钢？？？","name":"奥利哈钢？？？","tag":"事件遗物","summary":"回合结束时若无格挡，获得 3 格挡","fields":[],"links":[]},{"group":"relics","id":"relic-大蘑菇","name":"大蘑菇","tag":"事件遗物","summary":"生命上限增加 20，每场开战少抽 2 张","fields":[],"links":[]},{"group":"relics","id":"relic-芳香蘑菇","name":"芳香蘑菇","tag":"事件遗物","summary":"拾取时失去 15 生命，随机升级两张牌","fields":[],"links":[]},{"group":"relics","id":"relic-王室猛毒","name":"王室猛毒","tag":"事件遗物","summary":"开战失去 4 生命","fields":[],"links":[]},{"group":"relics","id":"relic-迷失鬼火","name":"迷失鬼火","tag":"事件遗物","summary":"每打出一张能力牌，对所有敌人造成 8 伤害","fields":[],"links":[]},{"group":"potions","id":"potion-火焰药水","name":"火焰药水","tag":"战斗消耗品","summary":"对一个目标造成 20 伤害","fields":[["使用","选择一名有效的敌方目标后饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"potions","id":"potion-格挡药水","name":"格挡药水","tag":"战斗消耗品","summary":"获得 12 格挡","fields":[["使用","在战斗中直接饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"potions","id":"potion-力量药水","name":"力量药水","tag":"战斗消耗品","summary":"本场获得 2 力量","fields":[["使用","在战斗中直接饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"potions","id":"potion-能量药水","name":"能量药水","tag":"战斗消耗品","summary":"获得 2 能量","fields":[["使用","在战斗中直接饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"potions","id":"potion-爆炸药水","name":"爆炸药水","tag":"战斗消耗品","summary":"对全体造成 10 伤害","fields":[["使用","在战斗中直接饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"potions","id":"potion-迅捷药水","name":"迅捷药水","tag":"战斗消耗品","summary":"抽 3 张牌","fields":[["使用","在战斗中直接饮用。"],["获取","战斗掉落、商店与部分事件。药水栏共有 3 格。"]],"links":[]},{"group":"enemies","id":"enemy-ASSASSIN_RUBY_RAIDER","name":"劫掠者刺客","tag":"普通战","summary":"18–23 生命 · 密林","fields":[["档案标识","ASSASSIN_RUBY_RAIDER"],["致命射击","基础伤害 10 × 1"],["基础行动表","致命射击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-AXE_RUBY_RAIDER","name":"劫掠者斧手","tag":"普通战","summary":"20–22 生命 · 密林","fields":[["档案标识","AXE_RUBY_RAIDER"],["Swing 1","基础伤害 5 × 1；格挡 5"],["Swing 2","基础伤害 5 × 1；格挡 5"],["大力挥舞","基础伤害 12 × 1"],["基础行动表","Swing 1 → Swing 2 → 大力挥舞。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BRUTE_RUBY_RAIDER","name":"劫掠者暴徒","tag":"普通战","summary":"30–33 生命 · 密林","fields":[["档案标识","BRUTE_RUBY_RAIDER"],["殴打","基础伤害 7 × 1"],["怒吼","模型标记 力量 3"],["基础行动表","殴打 → 怒吼 → 殴打。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BYGONE_EFFIGY","name":"旧日雕像","tag":"精英战","summary":"127 生命 · 密林","fields":[["档案标识","BYGONE_EFFIGY"],["模型初始标记","迟缓 1"],["沉睡","特殊行动，数值依战斗状态结算。"],["苏醒","模型标记 力量 10"],["Sleep","特殊行动，数值依战斗状态结算。"],["斩击","基础伤害 13 × 1"],["基础行动表","沉睡 → 苏醒 → 斩击 → Sleep → 斩击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BYRDONIS","name":"多尼斯异鸟","tag":"精英战","summary":"81–84 生命 · 密林","fields":[["档案标识","BYRDONIS"],["模型初始标记","TERRITORIAL 1"],["啄击","基础伤害 3 × 3"],["飞扑","基础伤害 17 × 1"],["基础行动表","飞扑 → 啄击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CALCIFIED_CULTIST","name":"钙化邪教徒","tag":"普通战","summary":"38–41 生命 · 暗港","fields":[["档案标识","CALCIFIED_CULTIST"],["念咒","模型标记 仪式 2"],["黑暗打击","基础伤害 9 × 1"],["基础行动表","念咒 → 黑暗打击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CEREMONIAL_BEAST","name":"仪式兽","tag":"首领战","summary":"252 生命 · 密林","fields":[["档案标识","CEREMONIAL_BEAST"],["战斗提示","冲撞会不断叠加力量。生命降到 150 时它会晕眩并失去力量。咆哮后的回合只能打出一张牌。"],["跺地","模型标记 PLOW 150"],["横冲直撞","基础伤害 18 × 1；模型标记 力量 2"],["Stun","特殊行动，数值依战斗状态结算。"],["野兽咆哮","模型标记 RINGING 1"],["踩踏","基础伤害 15 × 1"],["碾碎","基础伤害 17 × 1；模型标记 力量 3"],["基础行动表","跺地 → 横冲直撞 → Stun → 野兽咆哮 → 踩踏 → 碾碎。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CORPSE_SLUG","name":"噬尸蛞蝓","tag":"普通战","summary":"25–27 生命 · 暗港","fields":[["档案标识","CORPSE_SLUG"],["模型初始标记","RAVENOUS 4"],["鞭打","基础伤害 3 × 2"],["扑上","基础伤害 8 × 1"],["黏液","模型标记 脆弱 2"],["基础行动表","鞭打 → 扑上 → 黏液。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CROSSBOW_RUBY_RAIDER","name":"劫掠者弩手","tag":"普通战","summary":"18–21 生命 · 密林","fields":[["档案标识","CROSSBOW_RUBY_RAIDER"],["射击！","基础伤害 14 × 1"],["装填","格挡 3"],["基础行动表","射击！ → 装填。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CUBEX_CONSTRUCT","name":"方柱构装体","tag":"普通战","summary":"65 生命 · 密林、荣耀","fields":[["档案标识","CUBEX_CONSTRUCT"],["模型初始标记","人工制品 1"],["蓄能","模型标记 力量 2"],["重复轰击","基础伤害 7 × 1；模型标记 力量 2"],["Repeater Blast","基础伤害 7 × 1；模型标记 力量 2"],["排出","基础伤害 5 × 2"],["基础行动表","蓄能 → 重复轰击 → Repeater Blast → 排出。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-DAMP_CULTIST","name":"潮湿邪教徒","tag":"普通战","summary":"51–53 生命 · 暗港","fields":[["档案标识","DAMP_CULTIST"],["念咒","模型标记 仪式 5"],["黑暗打击","基础伤害 1 × 1"],["基础行动表","念咒 → 黑暗打击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-EYE_WITH_TEETH","name":"利齿之眼","tag":"普通战","summary":"6 生命 · 密林","fields":[["档案标识","EYE_WITH_TEETH"],["模型初始标记","ILLUSION 1"],["牵制","特殊行动，数值依战斗状态结算。"],["基础行动表","牵制。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FAT_GREMLIN","name":"胖地精","tag":"特殊出场","summary":"13–17 生命 · 事件或战斗内出现","fields":[["档案标识","FAT_GREMLIN"],["醒来","特殊行动，数值依战斗状态结算。"],["逃跑","特殊行动，数值依战斗状态结算。"],["基础行动表","醒来 → 逃跑。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FLYCONID","name":"飞蝇菌子","tag":"普通战","summary":"47–49 生命 · 密林","fields":[["档案标识","FLYCONID"],["易伤孢子","基础伤害 8 × 1；模型标记 易伤 2"],["脆弱孢子","基础伤害 8 × 1；模型标记 脆弱 2"],["猛砸","基础伤害 11 × 1"],["基础行动表","易伤孢子 → 脆弱孢子 → 猛砸。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FOGMOG","name":"雾菇","tag":"普通战","summary":"74 生命 · 密林","fields":[["档案标识","FOGMOG"],["虚幻孢子","特殊行动，数值依战斗状态结算。"],["重击","基础伤害 8 × 1；模型标记 力量 1"],["Swipe Random","基础伤害 8 × 1；模型标记 力量 1"],["Headbutt","基础伤害 14 × 1"],["基础行动表","虚幻孢子 → 重击 → Headbutt → Swipe Random。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FOSSIL_STALKER","name":"化石追踪者","tag":"普通战","summary":"51–53 生命 · 暗港","fields":[["档案标识","FOSSIL_STALKER"],["模型初始标记","SUCK 3"],["冲撞","基础伤害 9 × 1；模型标记 脆弱 1"],["缠上","基础伤害 12 × 1"],["甩动","基础伤害 3 × 2"],["基础行动表","缠上 → 冲撞 → 甩动。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FUZZY_WURM_CRAWLER","name":"毛绒伏地虫","tag":"普通战","summary":"55–57 生命 · 密林","fields":[["档案标识","FUZZY_WURM_CRAWLER"],["First Acid Goop","基础伤害 4 × 1"],["酸液黏球","基础伤害 4 × 1"],["吸入","模型标记 力量 7"],["基础行动表","First Acid Goop → 酸液黏球 → 吸入 → 酸液黏球。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-GAS_BOMB","name":"气态炸弹","tag":"普通战","summary":"7 生命 · 暗港","fields":[["档案标识","GAS_BOMB"],["模型初始标记","MINION 1"],["爆炸","基础伤害 8 × 1"],["基础行动表","爆炸。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-GREMLIN_MERC","name":"地精佣兵","tag":"普通战","summary":"47–49 生命 · 暗港","fields":[["档案标识","GREMLIN_MERC"],["模型初始标记","SURPRISE 1"],["拿来","基础伤害 7 × 2"],["双重猛击","基础伤害 6 × 2；模型标记 虚弱 2"],["嘿嘿","基础伤害 8 × 1；模型标记 力量 2"],["基础行动表","拿来 → 双重猛击 → 嘿嘿。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":["enemy-SNEAKY_GREMLIN","enemy-FAT_GREMLIN"]},{"group":"enemies","id":"enemy-HAUNTED_SHIP","name":"幽灵船","tag":"普通战","summary":"63 生命 · 暗港","fields":[["档案标识","HAUNTED_SHIP"],["扫击","基础伤害 13 × 1"],["践踏","基础伤害 4 × 3"],["纠缠","模型标记 虚弱 3"],["基础行动表","扫击 → 践踏 → 纠缠。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-INKLET","name":"墨宝","tag":"普通战","summary":"11–17 生命 · 密林","fields":[["档案标识","INKLET"],["模型初始标记","滑溜 1"],["刺击","基础伤害 3 × 1"],["旋风","基础伤害 2 × 3"],["锐利凝视","基础伤害 10 × 1"],["基础行动表","旋风 → 刺击 → 锐利凝视。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-KIN_FOLLOWER","name":"同族信徒","tag":"首领战","summary":"58–59 生命 · 密林","fields":[["档案标识","KIN_FOLLOWER"],["战斗提示","祭司与随从分别行动。击败祭司即可结束战斗。可以集中打祭司，也可以先解决随从以减少反击。"],["模型初始标记","MINION 1"],["快斩","基础伤害 5 × 1"],["回旋镖","基础伤害 2 × 2"],["力量之舞","模型标记 力量 2"],["基础行动表","力量之舞 → 快斩 → 回旋镖。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-KIN_PRIEST","name":"同族神官","tag":"首领战","summary":"190 生命 · 密林","fields":[["档案标识","KIN_PRIEST"],["战斗提示","祭司与随从分别行动。击败祭司即可结束战斗。可以集中打祭司，也可以先解决随从以减少反击。"],["脆弱法球","基础伤害 8 × 1；模型标记 脆弱 1"],["虚弱法球","基础伤害 8 × 1；模型标记 虚弱 1"],["灵魂光束","基础伤害 3 × 3"],["黑暗仪式","模型标记 力量 2"],["基础行动表","脆弱法球 → 虚弱法球 → 灵魂光束 → 黑暗仪式。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-LAGAVULIN_MATRIARCH","name":"乐加维林族母","tag":"首领战","summary":"222 生命 · 暗港","fields":[["档案标识","LAGAVULIN_MATRIARCH"],["战斗提示","族母有 12 格挡并沉睡。失去生命或睡满三回合才会醒来。可以用这段时间打能力牌。"],["模型初始标记","护甲 12、沉睡 3"],["沉睡","特殊行动，数值依战斗状态结算。"],["斩击","基础伤害 19 × 1"],["Slash2","基础伤害 12 × 1；格挡 12"],["开膛破肚","基础伤害 9 × 2"],["灵魂汲取","模型标记 力量 2"],["基础行动表","沉睡 → 斩击 → 开膛破肚 → Slash2 → 灵魂汲取。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-LEAF_SLIME_M","name":"树叶史莱姆（中）","tag":"普通战","summary":"32–35 生命 · 密林","fields":[["档案标识","LEAF_SLIME_M"],["团块射击","基础伤害 8 × 1"],["黏糊射击","特殊行动，数值依战斗状态结算。"],["基础行动表","黏糊射击 → 团块射击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-LEAF_SLIME_S","name":"树叶史莱姆（小）","tag":"普通战","summary":"11–15 生命 · 密林","fields":[["档案标识","LEAF_SLIME_S"],["冲撞","基础伤害 3 × 1"],["黏液","特殊行动，数值依战斗状态结算。"],["基础行动表","冲撞 → 黏液。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-LIVING_FOG","name":"活雾","tag":"普通战","summary":"80 生命 · 暗港","fields":[["档案标识","LIVING_FOG"],["先进毒气","基础伤害 8 × 1；模型标记 烟雾 1"],["膨胀","基础伤害 5 × 1"],["超级毒气爆炸","基础伤害 8 × 1"],["基础行动表","先进毒气 → 膨胀 → 超级毒气爆炸。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-MAWLER","name":"蛮兽","tag":"普通战","summary":"72 生命 · 密林","fields":[["档案标识","MAWLER"],["狂乱撕扯","基础伤害 14 × 1"],["怒吼","模型标记 易伤 3"],["爪击","基础伤害 4 × 2"],["基础行动表","爪击 → 狂乱撕扯 → 怒吼。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-NIBBIT","name":"小啃兽","tag":"普通战","summary":"42–46 生命 · 密林","fields":[["档案标识","NIBBIT"],["顶撞","基础伤害 12 × 1"],["Slice","基础伤害 6 × 1；格挡 5"],["哈气","模型标记 力量 2"],["基础行动表","顶撞 → Slice → 哈气。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-PHANTASMAL_GARDENER","name":"花园幽灵鳗","tag":"精英战","summary":"26–31 生命 · 暗港","fields":[["档案标识","PHANTASMAL_GARDENER"],["战斗提示","每只幽灵鳗当回合首次挨打后获得 6 格挡。注意每只的行动顺序。"],["模型初始标记","SKITTISH 6"],["啃咬","基础伤害 5 × 1"],["甩动","基础伤害 7 × 1"],["猛晃","基础伤害 1 × 3"],["变大","模型标记 力量 2"],["基础行动表","啃咬 → 甩动 → 猛晃 → 变大。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-PHROG_PARASITE","name":"异蛙寄生虫","tag":"精英战","summary":"61–64 生命 · 密林","fields":[["档案标识","PHROG_PARASITE"],["战斗提示","宿主死亡会孵出四只扭动虫。群体攻击可以同时打到它们。"],["模型初始标记","INFESTED 4"],["感染","特殊行动，数值依战斗状态结算。"],["甩动","基础伤害 4 × 4"],["基础行动表","感染 → 甩动。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":["enemy-WRIGGLER"]},{"group":"enemies","id":"enemy-PUNCH_CONSTRUCT","name":"拳击构装体","tag":"普通战","summary":"55 生命 · 暗港、荣耀","fields":[["档案标识","PUNCH_CONSTRUCT"],["模型初始标记","人工制品 1"],["准备就绪","格挡 10"],["强力拳","基础伤害 14 × 1"],["快速拳","基础伤害 5 × 2；模型标记 脆弱 1"],["基础行动表","准备就绪 → 强力拳 → 快速拳。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SEAPUNK","name":"海洋混混","tag":"普通战","summary":"44–46 生命 · 暗港","fields":[["档案标识","SEAPUNK"],["海洋踢","基础伤害 11 × 1"],["回旋踢","基础伤害 2 × 4"],["吐泡泡","格挡 7；模型标记 力量 1"],["基础行动表","海洋踢 → 回旋踢 → 吐泡泡。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SEWER_CLAM","name":"下水道蚌","tag":"普通战","summary":"56 生命 · 暗港","fields":[["档案标识","SEWER_CLAM"],["增压","模型标记 力量 4"],["喷射","基础伤害 10 × 1"],["基础行动表","增压 → 喷射。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SHRINKER_BEETLE","name":"缩小甲虫","tag":"普通战","summary":"38–40 生命 · 密林","fields":[["档案标识","SHRINKER_BEETLE"],["缩小","特殊行动，数值依战斗状态结算。"],["大啃","基础伤害 7 × 1"],["践踏","基础伤害 13 × 1"],["基础行动表","缩小 → 大啃 → 践踏。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SKULKING_COLONY","name":"鬼祟珊瑚群","tag":"精英战","summary":"75 生命 · 暗港","fields":[["档案标识","SKULKING_COLONY"],["战斗提示","硬壳把每个回合的生命损失限制在 20。达到上限后可以把能量留给防守。"],["模型初始标记","HARDENED_SHELL 20"],["猛冲","基础伤害 14 × 1"],["Zoom","基础伤害 14 × 1"],["惯性","基础伤害 9 × 1；模型标记 力量 2"],["穿刺戳击","基础伤害 7 × 2"],["基础行动表","猛冲 → Zoom → 惯性 → 穿刺戳击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SLITHERING_STRANGLER","name":"蛇行扼杀者","tag":"普通战","summary":"53–55 生命 · 密林","fields":[["档案标识","SLITHERING_STRANGLER"],["缠身","模型标记 缠绕伤害 3"],["重击","基础伤害 7 × 1；格挡 5"],["甩动","基础伤害 12 × 1"],["基础行动表","缠身 → 重击 → 甩动。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SLUDGE_SPINNER","name":"淤泥旋螺","tag":"普通战","summary":"37–39 生命 · 暗港","fields":[["档案标识","SLUDGE_SPINNER"],["喷油","基础伤害 8 × 1；模型标记 虚弱 1"],["砸击","基础伤害 11 × 1"],["狂怒","基础伤害 6 × 1；模型标记 力量 3"],["基础行动表","喷油 → 砸击 → 狂怒。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SNAPPING_JAXFRUIT","name":"闪光贾克斯果","tag":"普通战","summary":"31–33 生命 · 密林","fields":[["档案标识","SNAPPING_JAXFRUIT"],["能量球","基础伤害 3 × 1；模型标记 力量 2"],["基础行动表","能量球。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SNEAKY_GREMLIN","name":"卑鄙地精","tag":"特殊出场","summary":"10–14 生命 · 事件或战斗内出现","fields":[["档案标识","SNEAKY_GREMLIN"],["醒来","特殊行动，数值依战斗状态结算。"],["冲撞","基础伤害 9 × 1"],["基础行动表","醒来 → 冲撞。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SOUL_FYSH","name":"灵魂异鱼","tag":"首领战","summary":"211 生命 · 暗港","fields":[["档案标识","SOUL_FYSH"],["战斗提示","呼唤会把受伤塞进弃牌堆。无实体期间每段伤害最多扣 1 血，尖啸会施加易伤。"],["呼唤","特殊行动，数值依战斗状态结算。"],["排气","基础伤害 16 × 1"],["凝视","基础伤害 7 × 1"],["消逝","模型标记 无实体 2"],["尖叫","基础伤害 13 × 1；模型标记 易伤 3"],["基础行动表","呼唤 → 排气 → 凝视 → 消逝 → 尖叫。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TERROR_EEL","name":"骇鳗","tag":"精英战","summary":"140 生命 · 暗港","fields":[["档案标识","TERROR_EEL"],["战斗提示","生命降到一半时会晕眩，随后施加持续易伤。观察意图安排攻击和格挡。"],["模型初始标记","SHRIEK 70"],["撞击","基础伤害 16 × 1"],["撕扯","基础伤害 3 × 3；模型标记 活力 6"],["Stun","特殊行动，数值依战斗状态结算。"],["恐吓","模型标记 易伤 99"],["基础行动表","撞击 → 撕扯。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TOADPOLE","name":"蟾蜍蝌蚪","tag":"普通战","summary":"21–25 生命 · 暗港","fields":[["档案标识","TOADPOLE"],["吐刺","基础伤害 3 × 3"],["旋转","基础伤害 7 × 1"],["带刺","模型标记 反伤 2"],["基础行动表","带刺 → 旋转 → 吐刺。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TRACKER_RUBY_RAIDER","name":"劫掠者追踪手","tag":"普通战","summary":"21–25 生命 · 密林","fields":[["档案标识","TRACKER_RUBY_RAIDER"],["追踪","模型标记 脆弱 2"],["放狗","基础伤害 1 × 8"],["基础行动表","追踪 → 放狗。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TWIG_SLIME_M","name":"树枝史莱姆（中）","tag":"普通战","summary":"26–28 生命 · 密林","fields":[["档案标识","TWIG_SLIME_M"],["戳刺扑击","基础伤害 11 × 1"],["黏糊射击","特殊行动，数值依战斗状态结算。"],["基础行动表","黏糊射击 → 戳刺扑击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TWIG_SLIME_S","name":"树枝史莱姆（小）","tag":"普通战","summary":"7–11 生命 · 密林","fields":[["档案标识","TWIG_SLIME_S"],["冲撞","基础伤害 4 × 1"],["基础行动表","冲撞。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TWO_TAILED_RAT","name":"双尾鼠","tag":"普通战","summary":"17–21 生命 · 暗港","fields":[["档案标识","TWO_TAILED_RAT"],["抓挠","基础伤害 8 × 1"],["疾病啃咬","基础伤害 6 × 1"],["尖声嘶吼","模型标记 脆弱 1"],["呼唤后援","特殊行动，数值依战斗状态结算。"],["基础行动表","抓挠 → 疾病啃咬 → 尖声嘶吼 → 呼唤后援。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-VANTOM","name":"墨影幻灵","tag":"首领战","summary":"173 生命 · 密林","fields":[["档案标识","VANTOM"],["战斗提示","滑溜会把前 8 次生命损失压到 1。多段攻击可以连续消耗层数。留意蓄力后的重击。"],["模型初始标记","滑溜 8"],["墨迹","基础伤害 7 × 1"],["墨水长枪","基础伤害 6 × 2"],["肢解","基础伤害 26 × 1"],["准备","模型标记 力量 2"],["基础行动表","墨迹 → 墨水长枪 → 肢解 → 准备。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-VINE_SHAMBLER","name":"藤蔓蹒跚者","tag":"普通战","summary":"61 生命 · 密林","fields":[["档案标识","VINE_SHAMBLER"],["紧绕藤蔓","基础伤害 8 × 1；模型标记 TANGLED 1"],["挥击","基础伤害 6 × 2"],["大啃","基础伤害 16 × 1"],["基础行动表","挥击 → 紧绕藤蔓 → 大啃。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-WATERFALL_GIANT","name":"瀑布巨兽","tag":"首领战","summary":"240 生命 · 暗港","fields":[["档案标识","WATERFALL_GIANT"],["战斗提示","巨兽在行动时积蓄蒸汽。击倒后会先泄压预警，下一回合结束时爆炸。爆炸前可以打出格挡。"],["增压","模型标记 STEAM_ERUPTION 15"],["践踏","基础伤害 15 × 1；模型标记 虚弱 1、STEAM_ERUPTION 3"],["撞击","基础伤害 10 × 1；模型标记 STEAM_ERUPTION 3"],["虹吸","模型标记 STEAM_ERUPTION 3"],["压力炮","模型标记 STEAM_ERUPTION 3"],["增压","基础伤害 13 × 1；模型标记 STEAM_ERUPTION 3"],["即将爆发","特殊行动，数值依战斗状态结算。"],["爆炸","特殊行动，数值依战斗状态结算。"],["基础行动表","增压 → 践踏 → 撞击 → 虹吸 → 压力炮 → 增压。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-WRIGGLER","name":"扭动虫","tag":"特殊出场","summary":"17–21 生命 · 事件或战斗内出现","fields":[["档案标识","WRIGGLER"],["污秽啃咬","基础伤害 6 × 1"],["扭动","模型标记 力量 2"],["生成","特殊行动，数值依战斗状态结算。"],["基础行动表","污秽啃咬 → 扭动 → 生成。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BOWLBUG_EGG","name":"盛碗虫（卵）","tag":"普通战","summary":"21–22 生命 · 巢穴","fields":[["档案标识","BOWLBUG_EGG"],["啃咬","基础伤害 7 × 1；格挡 7"],["基础行动表","啃咬。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BOWLBUG_NECTAR","name":"盛碗虫（蜜）","tag":"普通战","summary":"35–38 生命 · 巢穴","fields":[["档案标识","BOWLBUG_NECTAR"],["撕扯","基础伤害 3 × 1"],["强化","模型标记 力量 15"],["Thrash2","基础伤害 3 × 1"],["基础行动表","撕扯 → 强化 → Thrash2。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BOWLBUG_ROCK","name":"盛碗虫（石）","tag":"普通战","summary":"45–48 生命 · 巢穴","fields":[["档案标识","BOWLBUG_ROCK"],["模型初始标记","IMBALANCED 1"],["头槌","基础伤害 15 × 1"],["昏头转向","特殊行动，数值依战斗状态结算。"],["基础行动表","头槌 → 昏头转向。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BOWLBUG_SILK","name":"盛碗虫（丝）","tag":"普通战","summary":"40–43 生命 · 巢穴","fields":[["档案标识","BOWLBUG_SILK"],["撕扯","基础伤害 4 × 2"],["毒性喷吐","模型标记 虚弱 1"],["基础行动表","撕扯 → 毒性喷吐。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CHOMPER","name":"啃咬机","tag":"普通战","summary":"60–64 生命 · 巢穴","fields":[["档案标识","CHOMPER"],["模型初始标记","人工制品 2"],["猛夹","基础伤害 8 × 2"],["尖锐鸣叫","特殊行动，数值依战斗状态结算。"],["基础行动表","猛夹 → 尖锐鸣叫。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-DECIMILLIPEDE_SEGMENT_BACK","name":"Decimillipede Segment (Back)","tag":"精英战","summary":"40–46 生命 · 巢穴","fields":[["档案标识","DECIMILLIPEDE_SEGMENT_BACK"],["Writhe","基础伤害 5 × 2"],["Bulk","基础伤害 6 × 1；模型标记 力量 2"],["Constrict","基础伤害 8 × 1；模型标记 虚弱 1"],["Dead","特殊行动，数值依战斗状态结算。"],["Reattach","特殊行动，数值依战斗状态结算。"],["基础行动表","Writhe → Bulk → Constrict → Dead → Reattach。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-DECIMILLIPEDE_SEGMENT_FRONT","name":"Decimillipede Segment (Front)","tag":"精英战","summary":"40–46 生命 · 巢穴","fields":[["档案标识","DECIMILLIPEDE_SEGMENT_FRONT"],["Writhe","基础伤害 5 × 2"],["Bulk","基础伤害 6 × 1；模型标记 力量 2"],["Constrict","基础伤害 8 × 1；模型标记 虚弱 1"],["Dead","特殊行动，数值依战斗状态结算。"],["Reattach","特殊行动，数值依战斗状态结算。"],["基础行动表","Writhe → Bulk → Constrict → Dead → Reattach。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-DECIMILLIPEDE_SEGMENT_MIDDLE","name":"Decimillipede Segment (Middle)","tag":"精英战","summary":"40–46 生命 · 巢穴","fields":[["档案标识","DECIMILLIPEDE_SEGMENT_MIDDLE"],["Writhe","基础伤害 5 × 2"],["Bulk","基础伤害 6 × 1；模型标记 力量 2"],["Constrict","基础伤害 8 × 1；模型标记 虚弱 1"],["Dead","特殊行动，数值依战斗状态结算。"],["Reattach","特殊行动，数值依战斗状态结算。"],["基础行动表","Writhe → Bulk → Constrict → Dead → Reattach。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-ENTOMANCER","name":"蜂群术士","tag":"精英战","summary":"145 生命 · 巢穴","fields":[["档案标识","ENTOMANCER"],["模型初始标记","PERSONAL_HIVE 1"],["喷射信息素","模型标记 力量 2、PERSONAL_HIVE 1、力量 1"],["蜜——蜂——！","基础伤害 3 × 7"],["矛击！","基础伤害 18 × 1"],["基础行动表","蜜——蜂——！ → 矛击！ → 喷射信息素。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-EXOSKELETON","name":"外骨骼虫","tag":"普通战","summary":"24–28 生命 · 巢穴","fields":[["档案标识","EXOSKELETON"],["模型初始标记","HARD_TO_KILL 9"],["忙乱","基础伤害 1 × 3"],["啃食","基础伤害 8 × 1"],["激怒","模型标记 力量 2"],["基础行动表","忙乱 → 啃食 → 激怒。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-HUNTER_KILLER","name":"猎人杀手","tag":"普通战","summary":"121 生命 · 巢穴","fields":[["档案标识","HUNTER_KILLER"],["嫩化黏液","模型标记 TENDER 1"],["啃咬","基础伤害 17 × 1"],["刺穿","基础伤害 7 × 3"],["基础行动表","嫩化黏液 → 啃咬 → 刺穿。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-CRUSHER","name":"碾碎爪","tag":"首领战","summary":"209 生命 · 巢穴","fields":[["档案标识","CRUSHER"],["战斗提示","帝皇蟹的两侧分别行动。击倒一侧后，另一侧获得 6 力量和 99 格挡。"],["模型初始标记","BACK_ATTACK_LEFT 1、蟹怒 1"],["撕扯","基础伤害 12 × 1"],["巨化打击","基础伤害 4 × 1"],["虫蛰","基础伤害 6 × 2；模型标记 虚弱 2、脆弱 2"],["适应","模型标记 力量 2"],["戒备打击","基础伤害 12 × 1；格挡 18"],["基础行动表","撕扯 → 巨化打击 → 虫蛰 → 适应 → 戒备打击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-ROCKET","name":"火箭","tag":"首领战","summary":"199 生命 · 巢穴","fields":[["档案标识","ROCKET"],["战斗提示","帝皇蟹的两侧分别行动。击倒一侧后，另一侧获得 6 力量和 99 格挡。"],["模型初始标记","BACK_ATTACK_RIGHT 1、蟹怒 1"],["Targeting Reticle","基础伤害 3 × 1"],["Precision Beam","基础伤害 18 × 1"],["蓄能","模型标记 力量 2"],["Laser","基础伤害 31 × 1"],["重新充能","特殊行动，数值依战斗状态结算。"],["基础行动表","Targeting Reticle → Precision Beam → 蓄能 → Laser → 重新充能。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-INFESTED_PRISM","name":"感染棱柱","tag":"精英战","summary":"161 生命 · 巢穴","fields":[["档案标识","INFESTED_PRISM"],["模型初始标记","VITAL_SPARK 2"],["刺击","基础伤害 15 × 1"],["Radiate","基础伤害 11 × 1；格挡 11"],["旋风","基础伤害 5 × 3"],["脉动","基础伤害 8 × 1；格挡 20；模型标记 VITAL_SPARK 2"],["基础行动表","刺击 → Radiate → 旋风 → 脉动。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-KNOWLEDGE_DEMON","name":"知识恶魔","tag":"首领战","summary":"379 生命 · 巢穴","fields":[["档案标识","KNOWLEDGE_DEMON"],["战斗提示","恶魔会把瓦解加入弃牌堆。瓦解留在手中会在回合末造成伤害，可以用格挡吸收。"],["知识的诅咒","特殊行动，数值依战斗状态结算。"],["抽打","基础伤害 17 × 1"],["知识过载","基础伤害 8 × 3"],["思考","基础伤害 11 × 1；回复 30；模型标记 力量 2"],["基础行动表","知识的诅咒 → 抽打 → 知识过载 → 思考。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":["card-瓦解"]},{"group":"enemies","id":"enemy-LOUSE_PROGENITOR","name":"虱虫之祖","tag":"普通战","summary":"134–136 生命 · 巢穴","fields":[["档案标识","LOUSE_PROGENITOR"],["模型初始标记","CURL_UP 14"],["吐网炮","基础伤害 9 × 1；模型标记 脆弱 2"],["猛扑","基础伤害 14 × 1"],["蜷身成长","格挡 14；模型标记 力量 5"],["基础行动表","吐网炮 → 猛扑 → 蜷身成长。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-MYTE","name":"异螨","tag":"普通战","summary":"61–67 生命 · 巢穴","fields":[["档案标识","MYTE"],["浓毒","特殊行动，数值依战斗状态结算。"],["啃咬","基础伤害 13 × 1"],["吸吮","基础伤害 4 × 1；模型标记 力量 2"],["基础行动表","浓毒 → 啃咬 → 吸吮。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-OVICOPTER","name":"直飞产卵虫","tag":"普通战","summary":"124–130 生命 · 巢穴","fields":[["档案标识","OVICOPTER"],["产卵","模型标记 MINION 1"],["猛砸","基础伤害 16 × 1"],["嫩化","基础伤害 7 × 1；模型标记 易伤 2"],["高营养糊糊","模型标记 力量 3"],["基础行动表","产卵 → 猛砸 → 嫩化 → 高营养糊糊。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TOUGH_EGG","name":"结实的卵","tag":"普通战","summary":"14–18 生命 · 巢穴","fields":[["档案标识","TOUGH_EGG"],["孵化","特殊行动，数值依战斗状态结算。"],["啃咬","基础伤害 4 × 1"],["基础行动表","孵化 → 啃咬。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SLUMBERING_BEETLE","name":"熟睡甲虫","tag":"普通战","summary":"86 生命 · 巢穴","fields":[["档案标识","SLUMBERING_BEETLE"],["模型初始标记","护甲 15、SLUMBER 3"],["打鼾","特殊行动，数值依战斗状态结算。"],["出击","基础伤害 16 × 1；模型标记 力量 2"],["基础行动表","打鼾 → 出击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SPINY_TOAD","name":"棘刺蟾蜍","tag":"普通战","summary":"116–119 生命 · 巢穴","fields":[["档案标识","SPINY_TOAD"],["伸出尖刺","模型标记 反伤 5"],["尖刺爆破","基础伤害 23 × 1"],["吐舌","基础伤害 17 × 1"],["基础行动表","伸出尖刺 → 尖刺爆破 → 吐舌。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-THE_INSATIABLE","name":"无厌沙虫","tag":"首领战","summary":"321 生命 · 巢穴","fields":[["档案标识","THE_INSATIABLE"],["战斗提示","沙坑从 4 开始倒数。拼命逃脱能争取一回合，同一张逃脱每次打出会变贵。"],["液化地面","特殊行动，数值依战斗状态结算。"],["撕扯","基础伤害 8 × 2"],["Thrash","基础伤害 8 × 2"],["前扑啃咬","基础伤害 28 × 1"],["分泌唾液","模型标记 力量 2"],["基础行动表","液化地面 → 撕扯 → Thrash → 前扑啃咬 → 分泌唾液。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":["card-拼命逃脱"]},{"group":"enemies","id":"enemy-PARAFRIGHT","name":"寄生惧魔","tag":"普通战","summary":"21 生命 · 巢穴","fields":[["档案标识","PARAFRIGHT"],["模型初始标记","ILLUSION 1"],["砸击","基础伤害 16 × 1"],["基础行动表","砸击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-THE_OBSCURA","name":"胧光怪","tag":"普通战","summary":"123 生命 · 巢穴","fields":[["档案标识","THE_OBSCURA"],["幻象","特殊行动，数值依战斗状态结算。"],["锐利凝视","基础伤害 10 × 1"],["起航","特殊行动，数值依战斗状态结算。"],["硬化攻击","基础伤害 6 × 1；格挡 6"],["基础行动表","幻象 → 锐利凝视 → 起航 → 硬化攻击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-THIEVING_HOPPER","name":"偷窃草蜢","tag":"普通战","summary":"79 生命 · 巢穴","fields":[["档案标识","THIEVING_HOPPER"],["模型初始标记","ESCAPE_ARTIST 5"],["偷盗","基础伤害 17 × 1"],["抢夺","基础伤害 14 × 1"],["帽子戏法","基础伤害 21 × 1"],["振翅","模型标记 FLUTTER 5"],["逃跑","特殊行动，数值依战斗状态结算。"],["基础行动表","偷盗 → 抢夺 → 帽子戏法 → 振翅 → 逃跑。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TUNNELER","name":"地道虫","tag":"普通战","summary":"87 生命 · 巢穴","fields":[["档案标识","TUNNELER"],["啃咬","基础伤害 13 × 1"],["钻洞","格挡 32；模型标记 BURROWED 1"],["Attack from Below","基础伤害 23 × 1"],["昏头转向","特殊行动，数值依战斗状态结算。"],["基础行动表","啃咬 → 钻洞 → Attack from Below → 昏头转向。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-AXEBOT","name":"巨斧机器人","tag":"普通战","summary":"70–78 生命 · 荣耀","fields":[["档案标识","AXEBOT"],["模型初始标记","STOCK 2"],["启动","格挡 10；模型标记 力量 3"],["两连击","基础伤害 10 × 2"],["上勾锤击","基础伤害 14 × 1；模型标记 虚弱 2、脆弱 2"],["基础行动表","启动 → 两连击 → 上勾锤击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-DEVOTED_SCULPTOR","name":"虔诚雕刻师","tag":"普通战","summary":"162 生命 · 荣耀","fields":[["档案标识","DEVOTED_SCULPTOR"],["禁忌唱诵","特殊行动，数值依战斗状态结算。"],["猛烈攻击","基础伤害 12 × 1"],["基础行动表","禁忌唱诵 → 猛烈攻击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-AEONGLASS","name":"永世沙漏","tag":"首领战","summary":"512 生命 · 荣耀","fields":[["档案标识","AEONGLASS"],["战斗提示","沙漏带有三层人工制品，能抵消减益。它会积累力量，要提防成长后的连击。"],["模型初始标记","人工制品 3"],["消退","基础伤害 22 × 1；格挡 33"],["眼部激光","基础伤害 11 × 2"],["加大力度","特殊行动，数值依战斗状态结算。"],["基础行动表","消退 → 眼部激光 → 加大力度。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FABRICATOR","name":"组装师","tag":"普通战","summary":"150 生命 · 荣耀","fields":[["档案标识","FABRICATOR"],["组装","特殊行动，数值依战斗状态结算。"],["组装打击","基础伤害 18 × 1"],["瓦解","基础伤害 11 × 1"],["基础行动表","组装 → 组装打击 → 瓦解。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FROG_KNIGHT","name":"青蛙骑士","tag":"普通战","summary":"191 生命 · 荣耀","fields":[["档案标识","FROG_KNIGHT"],["模型初始标记","护甲 15"],["为了女王","模型标记 力量 5"],["惩恶一击","基础伤害 21 × 1"],["吐舌","基础伤害 13 × 1；模型标记 脆弱 2"],["甲虫冲锋","基础伤害 35 × 1"],["基础行动表","吐舌 → 甲虫冲锋 → 为了女王 → 惩恶一击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-GLOBE_HEAD","name":"电球头","tag":"普通战","summary":"148 生命 · 荣耀","fields":[["档案标识","GLOBE_HEAD"],["模型初始标记","GALVANIC 6"],["生成闪电","基础伤害 6 × 3"],["电击掌","基础伤害 13 × 1；模型标记 脆弱 2"],["Galvanic Burst","基础伤害 16 × 1；模型标记 力量 2"],["基础行动表","电击掌 → Galvanic Burst → 生成闪电。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-FLAIL_KNIGHT","name":"连枷骑士","tag":"精英战","summary":"101 生命 · 荣耀","fields":[["档案标识","FLAIL_KNIGHT"],["战争吟唱","模型标记 力量 3"],["连枷","基础伤害 9 × 2"],["撞击","基础伤害 15 × 1"],["基础行动表","撞击 → 战争吟唱 → 连枷。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-MAGI_KNIGHT","name":"魔法骑士","tag":"精英战","summary":"82 生命 · 荣耀","fields":[["档案标识","MAGI_KNIGHT"],["强力护盾","基础伤害 6 × 1；格挡 5"],["抑制","特殊行动，数值依战斗状态结算。"],["Prep","格挡 5"],["魔法炸弹","基础伤害 35 × 1"],["撞击","基础伤害 10 × 1"],["基础行动表","强力护盾 → 抑制 → Prep → 魔法炸弹 → 撞击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SPECTRAL_KNIGHT","name":"幽灵骑士","tag":"精英战","summary":"93 生命 · 荣耀","fields":[["档案标识","SPECTRAL_KNIGHT"],["恶咒","模型标记 HEX 2"],["灵魂斩击","基础伤害 15 × 1"],["灵魂火焰","基础伤害 3 × 3"],["基础行动表","恶咒 → 灵魂斩击 → 灵魂火焰。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-MECHA_KNIGHT","name":"机甲骑士","tag":"精英战","summary":"300 生命 · 荣耀","fields":[["档案标识","MECHA_KNIGHT"],["模型初始标记","人工制品 3"],["冲锋","基础伤害 25 × 1"],["喷火器","基础伤害 8 × 1"],["举起蓄力","格挡 15；模型标记 力量 5"],["重斩","基础伤害 35 × 1"],["基础行动表","冲锋 → 喷火器 → 举起蓄力 → 重斩。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-OWL_MAGISTRATE","name":"猫头鹰法官","tag":"普通战","summary":"231 生命 · 荣耀","fields":[["档案标识","OWL_MAGISTRATE"],["法官审查","基础伤害 16 × 1"],["猛啄袭击","基础伤害 4 × 6"],["飞法行为","模型标记 SOAR 1"],["裁决","基础伤害 33 × 1；模型标记 易伤 4"],["基础行动表","法官审查 → 猛啄袭击 → 飞法行为 → 裁决。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-QUEEN","name":"女王","tag":"首领战","summary":"400 生命 · 荣耀","fields":[["档案标识","QUEEN"],["战斗提示","女王用魂缚标记每回合先抽的三张牌，每回合只能打出其中一张。击倒女王即可结束战斗。"],["Puppet Strings","模型标记 魂缚 3"],["你是我的了","模型标记 脆弱 99、虚弱 99、易伤 99"],["为我尽力燃烧吧","格挡 20"],["将头砍下","基础伤害 3 × 5"],["处决","基础伤害 15 × 1"],["Enrage","模型标记 力量 2"],["基础行动表","Puppet Strings → 为我尽力燃烧吧 → 将头砍下 → 处决 → Enrage。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TORCH_HEAD_AMALGAM","name":"火炬头聚合体","tag":"首领战","summary":"199 生命 · 荣耀","fields":[["档案标识","TORCH_HEAD_AMALGAM"],["模型初始标记","MINION 1"],["强力冲撞","基础伤害 26 × 1"],["Tackle 2","基础伤害 26 × 1"],["光束","基础伤害 8 × 3"],["Tackle 3","基础伤害 14 × 1"],["Tackle 4","基础伤害 14 × 1"],["基础行动表","强力冲撞 → Tackle 2 → 光束 → Tackle 3 → Tackle 4。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SCROLL_OF_BITING","name":"咬人卷轴","tag":"普通战","summary":"30–37 生命 · 荣耀","fields":[["档案标识","SCROLL_OF_BITING"],["模型初始标记","PAPER_CUTS 2"],["大啃","基础伤害 14 × 1"],["咀嚼","基础伤害 5 × 2"],["更多牙齿","模型标记 力量 2"],["基础行动表","大啃 → 咀嚼 → 更多牙齿。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SLIMED_BERSERKER","name":"史莱姆狂战士","tag":"普通战","summary":"261 生命 · 荣耀","fields":[["档案标识","SLIMED_BERSERKER"],["喷吐脓水","特殊行动，数值依战斗状态结算。"],["汲取之拥","模型标记 虚弱 3、力量 3"],["Smother","基础伤害 30 × 1"],["狂怒连击","基础伤害 4 × 4"],["基础行动表","喷吐脓水 → 汲取之拥 → Smother → 狂怒连击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-SOUL_NEXUS","name":"灵魂枢纽","tag":"精英战","summary":"234 生命 · 荣耀","fields":[["档案标识","SOUL_NEXUS"],["灵魂灼烧","基础伤害 29 × 1"],["大漩涡","基础伤害 6 × 4"],["汲取生命","基础伤害 18 × 1；模型标记 易伤 2、虚弱 2"],["基础行动表","灵魂灼烧 → 大漩涡 → 汲取生命。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TEST_SUBJECT","name":"实验体","tag":"首领战","summary":"100 生命 · 荣耀","fields":[["档案标识","TEST_SUBJECT"],["战斗提示","实验体会以 200 和 300 生命复活。第二形态的攻击如果穿透格挡会塞入受伤。"],["模型初始标记","ADAPTABLE 1、ENRAGE 2"],["重生","模型标记 PAINFUL_STABS 1、NEMESIS 1"],["噬咬","基础伤害 20 × 1"],["颅骨重击","基础伤害 14 × 1；模型标记 易伤 1"],["多次爪击","基础伤害 10 × 1"],["撕碎","基础伤害 10 × 3"],["大力猛扑","基础伤害 45 × 1"],["燃烧之吼","模型标记 力量 2"],["基础行动表","噬咬 → 颅骨重击 → 多次爪击 → 撕碎 → 大力猛扑 → 燃烧之吼 → 重生。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":["card-受伤"]},{"group":"enemies","id":"enemy-THE_FORGOTTEN","name":"遗忘之物","tag":"普通战","summary":"106 生命 · 荣耀","fields":[["档案标识","THE_FORGOTTEN"],["模型初始标记","POSSESS_SPEED 1"],["瘴气","格挡 8；模型标记 DEXTERITY 2"],["恐惧","特殊行动，数值依战斗状态结算。"],["基础行动表","瘴气 → 恐惧。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-THE_LOST","name":"失落之物","tag":"普通战","summary":"93 生命 · 荣耀","fields":[["档案标识","THE_LOST"],["模型初始标记","POSSESS_STRENGTH 1"],["致残雾霾","模型标记 力量 2"],["眼部激光","基础伤害 4 × 2"],["基础行动表","致残雾霾 → 眼部激光。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-LIVING_SHIELD","name":"活体盾","tag":"普通战","summary":"55 生命 · 荣耀","fields":[["档案标识","LIVING_SHIELD"],["模型初始标记","RAMPART 25"],["盾击","基础伤害 6 × 1"],["砸击","基础伤害 16 × 1；模型标记 力量 3"],["基础行动表","盾击 → 砸击。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-TURRET_OPERATOR","name":"高塔炮手","tag":"普通战","summary":"41 生命 · 荣耀","fields":[["档案标识","TURRET_OPERATOR"],["弹雨！","基础伤害 3 × 5"],["Unload!","基础伤害 3 × 5"],["装弹","模型标记 力量 1"],["基础行动表","弹雨！ → Unload! → 装弹。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"enemies","id":"enemy-BIG_DUMMY","name":"训练假人","tag":"特殊出场","summary":"75 生命 · 事件或战斗内出现","fields":[["档案标识","BIG_DUMMY"],["训练生命","事件选择覆盖模型生命，三档分别为 75、150、300。"],["等待","特殊行动，数值依战斗状态结算。"],["基础行动表","等待。专属阶段、受击、睡眠或复活可覆盖基础顺序。"]],"links":[]},{"group":"encounters","id":"enc-BYGONE_EFFIGY_ELITE","name":"旧日雕像","tag":"精英战","summary":"密林 · 1 个出场位置","fields":[["位置 1","旧日雕像"],["档案标识","BYGONE_EFFIGY_ELITE"]],"links":["enemy-BYGONE_EFFIGY"]},{"group":"encounters","id":"enc-BYRDONIS_ELITE","name":"多尼斯异鸟","tag":"精英战","summary":"密林 · 1 个出场位置","fields":[["位置 1","多尼斯异鸟"],["档案标识","BYRDONIS_ELITE"]],"links":["enemy-BYRDONIS"]},{"group":"encounters","id":"enc-CEREMONIAL_BEAST_BOSS","name":"仪式兽","tag":"首领战","summary":"密林 · 1 个出场位置","fields":[["位置 1","仪式兽"],["档案标识","CEREMONIAL_BEAST_BOSS"]],"links":["enemy-CEREMONIAL_BEAST"]},{"group":"encounters","id":"enc-CUBEX_CONSTRUCT_NORMAL","name":"方柱构装体","tag":"普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","方柱构装体"],["档案标识","CUBEX_CONSTRUCT_NORMAL"]],"links":["enemy-CUBEX_CONSTRUCT"]},{"group":"encounters","id":"enc-FLYCONID_NORMAL","name":"真菌与史莱姆","tag":"普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","飞蝇菌子"],["位置 2","树叶史莱姆（中） 或 树枝史莱姆（中）"],["档案标识","FLYCONID_NORMAL"]],"links":["enemy-FLYCONID","enemy-LEAF_SLIME_M","enemy-TWIG_SLIME_M"]},{"group":"encounters","id":"enc-FOGMOG_NORMAL","name":"雾菇","tag":"普通战","summary":"密林 · 3 个出场位置","fields":[["位置 1","雾菇"],["位置 2","利齿之眼"],["位置 3","利齿之眼"],["档案标识","FOGMOG_NORMAL"]],"links":["enemy-FOGMOG","enemy-EYE_WITH_TEETH"]},{"group":"encounters","id":"enc-FUZZY_WURM_CRAWLER_WEAK","name":"毛绒伏地虫","tag":"初期普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","毛绒伏地虫"],["档案标识","FUZZY_WURM_CRAWLER_WEAK"]],"links":["enemy-FUZZY_WURM_CRAWLER"]},{"group":"encounters","id":"enc-INKLETS_NORMAL","name":"墨宝","tag":"普通战","summary":"密林 · 3 个出场位置","fields":[["位置 1","墨宝"],["位置 2","墨宝"],["位置 3","墨宝"],["档案标识","INKLETS_NORMAL"]],"links":["enemy-INKLET"]},{"group":"encounters","id":"enc-MAWLER_NORMAL","name":"蛮兽","tag":"普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","蛮兽"],["档案标识","MAWLER_NORMAL"]],"links":["enemy-MAWLER"]},{"group":"encounters","id":"enc-NIBBITS_NORMAL","name":"两只小啃兽","tag":"普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","小啃兽"],["位置 2","小啃兽"],["档案标识","NIBBITS_NORMAL"]],"links":["enemy-NIBBIT"]},{"group":"encounters","id":"enc-NIBBITS_WEAK","name":"一只落单的小啃兽","tag":"初期普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","小啃兽"],["档案标识","NIBBITS_WEAK"]],"links":["enemy-NIBBIT"]},{"group":"encounters","id":"enc-OVERGROWTH_CRAWLERS","name":"密林爬虫","tag":"普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","毛绒伏地虫"],["位置 2","缩小甲虫"],["档案标识","OVERGROWTH_CRAWLERS"]],"links":["enemy-FUZZY_WURM_CRAWLER","enemy-SHRINKER_BEETLE"]},{"group":"encounters","id":"enc-PHROG_PARASITE_ELITE","name":"异蛙寄生虫","tag":"精英战","summary":"密林 · 1 个出场位置","fields":[["位置 1","异蛙寄生虫"],["档案标识","PHROG_PARASITE_ELITE"]],"links":["enemy-PHROG_PARASITE"]},{"group":"encounters","id":"enc-RUBY_RAIDERS_NORMAL","name":"红宝石劫掠者","tag":"普通战","summary":"密林 · 3 个出场位置","fields":[["位置 1","劫掠者斧手 或 劫掠者暴徒"],["位置 2","劫掠者追踪手 或 劫掠者弩手"],["位置 3","劫掠者刺客 或 劫掠者斧手"],["档案标识","RUBY_RAIDERS_NORMAL"]],"links":["enemy-AXE_RUBY_RAIDER","enemy-BRUTE_RUBY_RAIDER","enemy-TRACKER_RUBY_RAIDER","enemy-CROSSBOW_RUBY_RAIDER","enemy-ASSASSIN_RUBY_RAIDER"]},{"group":"encounters","id":"enc-SHRINKER_BEETLE_WEAK","name":"缩小甲虫","tag":"初期普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","缩小甲虫"],["档案标识","SHRINKER_BEETLE_WEAK"]],"links":["enemy-SHRINKER_BEETLE"]},{"group":"encounters","id":"enc-SLIMES_NORMAL","name":"一大群史莱姆","tag":"普通战","summary":"密林 · 3 个出场位置","fields":[["位置 1","树叶史莱姆（中）"],["位置 2","树枝史莱姆（中）"],["位置 3","树叶史莱姆（小） 或 树枝史莱姆（小）"],["档案标识","SLIMES_NORMAL"]],"links":["enemy-LEAF_SLIME_M","enemy-TWIG_SLIME_M","enemy-LEAF_SLIME_S","enemy-TWIG_SLIME_S"]},{"group":"encounters","id":"enc-SLIMES_WEAK","name":"一群史莱姆","tag":"初期普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","树叶史莱姆（中） 或 树枝史莱姆（中）"],["位置 2","树叶史莱姆（小） 或 树枝史莱姆（小）"],["档案标识","SLIMES_WEAK"]],"links":["enemy-LEAF_SLIME_M","enemy-TWIG_SLIME_M","enemy-LEAF_SLIME_S","enemy-TWIG_SLIME_S"]},{"group":"encounters","id":"enc-SLITHERING_STRANGLER_NORMAL","name":"扼杀者与伙伴","tag":"普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","蛇行扼杀者"],["位置 2","树叶史莱姆（中） 或 树枝史莱姆（中） 或 闪光贾克斯果"],["档案标识","SLITHERING_STRANGLER_NORMAL"]],"links":["enemy-SLITHERING_STRANGLER","enemy-LEAF_SLIME_M","enemy-TWIG_SLIME_M","enemy-SNAPPING_JAXFRUIT"]},{"group":"encounters","id":"enc-SNAPPING_JAXFRUIT_NORMAL","name":"密林植物","tag":"普通战","summary":"密林 · 2 个出场位置","fields":[["位置 1","飞蝇菌子"],["位置 2","闪光贾克斯果"],["档案标识","SNAPPING_JAXFRUIT_NORMAL"]],"links":["enemy-FLYCONID","enemy-SNAPPING_JAXFRUIT"]},{"group":"encounters","id":"enc-THE_KIN_BOSS","name":"同族小队","tag":"首领战","summary":"密林 · 3 个出场位置","fields":[["位置 1","同族神官"],["位置 2","同族信徒"],["位置 3","同族信徒"],["档案标识","THE_KIN_BOSS"]],"links":["enemy-KIN_PRIEST","enemy-KIN_FOLLOWER"]},{"group":"encounters","id":"enc-VANTOM_BOSS","name":"墨影幻灵","tag":"首领战","summary":"密林 · 1 个出场位置","fields":[["位置 1","墨影幻灵"],["档案标识","VANTOM_BOSS"]],"links":["enemy-VANTOM"]},{"group":"encounters","id":"enc-VINE_SHAMBLER_NORMAL","name":"藤蔓蹒跚者","tag":"普通战","summary":"密林 · 1 个出场位置","fields":[["位置 1","藤蔓蹒跚者"],["档案标识","VINE_SHAMBLER_NORMAL"]],"links":["enemy-VINE_SHAMBLER"]},{"group":"encounters","id":"enc-CORPSE_SLUGS_NORMAL","name":"许多噬尸蛞蝓","tag":"普通战","summary":"暗港 · 3 个出场位置","fields":[["位置 1","噬尸蛞蝓"],["位置 2","噬尸蛞蝓"],["位置 3","噬尸蛞蝓"],["档案标识","CORPSE_SLUGS_NORMAL"]],"links":["enemy-CORPSE_SLUG"]},{"group":"encounters","id":"enc-CORPSE_SLUGS_WEAK","name":"一些噬尸蛞蝓","tag":"初期普通战","summary":"暗港 · 2 个出场位置","fields":[["位置 1","噬尸蛞蝓"],["位置 2","噬尸蛞蝓"],["档案标识","CORPSE_SLUGS_WEAK"]],"links":["enemy-CORPSE_SLUG"]},{"group":"encounters","id":"enc-CULTISTS_NORMAL","name":"邪教徒们","tag":"普通战","summary":"暗港 · 2 个出场位置","fields":[["位置 1","钙化邪教徒"],["位置 2","潮湿邪教徒"],["档案标识","CULTISTS_NORMAL"]],"links":["enemy-CALCIFIED_CULTIST","enemy-DAMP_CULTIST"]},{"group":"encounters","id":"enc-FOSSIL_STALKER_NORMAL","name":"化石追踪者","tag":"普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","化石追踪者"],["档案标识","FOSSIL_STALKER_NORMAL"]],"links":["enemy-FOSSIL_STALKER"]},{"group":"encounters","id":"enc-GREMLIN_MERC_NORMAL","name":"穿着一件大衣的两只地精","tag":"普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","地精佣兵"],["档案标识","GREMLIN_MERC_NORMAL"]],"links":["enemy-GREMLIN_MERC"]},{"group":"encounters","id":"enc-HAUNTED_SHIP_NORMAL","name":"幽灵船","tag":"普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","幽灵船"],["档案标识","HAUNTED_SHIP_NORMAL"]],"links":["enemy-HAUNTED_SHIP"]},{"group":"encounters","id":"enc-LAGAVULIN_MATRIARCH_BOSS","name":"乐加维林族母","tag":"首领战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","乐加维林族母"],["档案标识","LAGAVULIN_MATRIARCH_BOSS"]],"links":["enemy-LAGAVULIN_MATRIARCH"]},{"group":"encounters","id":"enc-LIVING_FOG_NORMAL","name":"邪恶气体","tag":"普通战","summary":"暗港 · 2 个出场位置","fields":[["位置 1","活雾"],["位置 2","气态炸弹"],["档案标识","LIVING_FOG_NORMAL"]],"links":["enemy-LIVING_FOG","enemy-GAS_BOMB"]},{"group":"encounters","id":"enc-PHANTASMAL_GARDENERS_ELITE","name":"花园幽灵鳗","tag":"精英战","summary":"暗港 · 4 个出场位置","fields":[["位置 1","花园幽灵鳗"],["位置 2","花园幽灵鳗"],["位置 3","花园幽灵鳗"],["位置 4","花园幽灵鳗"],["档案标识","PHANTASMAL_GARDENERS_ELITE"]],"links":["enemy-PHANTASMAL_GARDENER"]},{"group":"encounters","id":"enc-PUNCH_CONSTRUCT_NORMAL","name":"拳击构装体","tag":"普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","拳击构装体"],["档案标识","PUNCH_CONSTRUCT_NORMAL"]],"links":["enemy-PUNCH_CONSTRUCT"]},{"group":"encounters","id":"enc-SEAPUNK_NORMAL","name":"暗港野生动物","tag":"普通战","summary":"暗港 · 2 个出场位置","fields":[["位置 1","钙化邪教徒"],["位置 2","海洋混混"],["档案标识","SEAPUNK_NORMAL"]],"links":["enemy-CALCIFIED_CULTIST","enemy-SEAPUNK"]},{"group":"encounters","id":"enc-SEAPUNK_WEAK","name":"海洋混混","tag":"初期普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","海洋混混"],["档案标识","SEAPUNK_WEAK"]],"links":["enemy-SEAPUNK"]},{"group":"encounters","id":"enc-SEWER_CLAM_NORMAL","name":"下水道蚌","tag":"普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","下水道蚌"],["档案标识","SEWER_CLAM_NORMAL"]],"links":["enemy-SEWER_CLAM"]},{"group":"encounters","id":"enc-SKULKING_COLONY_ELITE","name":"鬼祟珊瑚群","tag":"精英战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","鬼祟珊瑚群"],["档案标识","SKULKING_COLONY_ELITE"]],"links":["enemy-SKULKING_COLONY"]},{"group":"encounters","id":"enc-SLUDGE_SPINNER_WEAK","name":"淤泥旋螺","tag":"初期普通战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","淤泥旋螺"],["档案标识","SLUDGE_SPINNER_WEAK"]],"links":["enemy-SLUDGE_SPINNER"]},{"group":"encounters","id":"enc-SOUL_FYSH_BOSS","name":"灵魂异鱼","tag":"首领战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","灵魂异鱼"],["档案标识","SOUL_FYSH_BOSS"]],"links":["enemy-SOUL_FYSH"]},{"group":"encounters","id":"enc-TERROR_EEL_ELITE","name":"骇鳗","tag":"精英战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","骇鳗"],["档案标识","TERROR_EEL_ELITE"]],"links":["enemy-TERROR_EEL"]},{"group":"encounters","id":"enc-TOADPOLES_WEAK","name":"蟾蜍蝌蚪","tag":"初期普通战","summary":"暗港 · 2 个出场位置","fields":[["位置 1","蟾蜍蝌蚪"],["位置 2","蟾蜍蝌蚪"],["档案标识","TOADPOLES_WEAK"]],"links":["enemy-TOADPOLE"]},{"group":"encounters","id":"enc-TWO_TAILED_RATS_NORMAL","name":"双尾鼠","tag":"普通战","summary":"暗港 · 3 个出场位置","fields":[["位置 1","双尾鼠"],["位置 2","双尾鼠"],["位置 3","双尾鼠"],["档案标识","TWO_TAILED_RATS_NORMAL"]],"links":["enemy-TWO_TAILED_RAT"]},{"group":"encounters","id":"enc-WATERFALL_GIANT_BOSS","name":"瀑布巨兽","tag":"首领战","summary":"暗港 · 1 个出场位置","fields":[["位置 1","瀑布巨兽"],["档案标识","WATERFALL_GIANT_BOSS"]],"links":["enemy-WATERFALL_GIANT"]},{"group":"encounters","id":"enc-BOWLBUGS_NORMAL","name":"盛碗虫群","tag":"普通战","summary":"巢穴 · 3 个出场位置","fields":[["位置 1","盛碗虫（石）"],["位置 2","盛碗虫（蜜）"],["位置 3","盛碗虫（丝）"],["档案标识","BOWLBUGS_NORMAL"]],"links":["enemy-BOWLBUG_ROCK","enemy-BOWLBUG_NECTAR","enemy-BOWLBUG_SILK"]},{"group":"encounters","id":"enc-BOWLBUGS_WEAK","name":"盛碗虫","tag":"初期普通战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","盛碗虫（卵）"],["位置 2","盛碗虫（石） 或 盛碗虫（蜜）"],["档案标识","BOWLBUGS_WEAK"]],"links":["enemy-BOWLBUG_EGG","enemy-BOWLBUG_ROCK","enemy-BOWLBUG_NECTAR"]},{"group":"encounters","id":"enc-CHOMPERS_NORMAL","name":"一对自动机械","tag":"普通战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","啃咬机"],["位置 2","啃咬机"],["档案标识","CHOMPERS_NORMAL"]],"links":["enemy-CHOMPER"]},{"group":"encounters","id":"enc-DECIMILLIPEDE_ELITE","name":"残杀千足虫","tag":"精英战","summary":"巢穴 · 3 个出场位置","fields":[["位置 1","Decimillipede Segment (Back)"],["位置 2","Decimillipede Segment (Front)"],["位置 3","Decimillipede Segment (Middle)"],["档案标识","DECIMILLIPEDE_ELITE"]],"links":["enemy-DECIMILLIPEDE_SEGMENT_BACK","enemy-DECIMILLIPEDE_SEGMENT_FRONT","enemy-DECIMILLIPEDE_SEGMENT_MIDDLE"]},{"group":"encounters","id":"enc-ENTOMANCER_ELITE","name":"蜂群术士","tag":"精英战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","蜂群术士"],["档案标识","ENTOMANCER_ELITE"]],"links":["enemy-ENTOMANCER"]},{"group":"encounters","id":"enc-EXOSKELETONS_NORMAL","name":"许多外骨骼虫","tag":"普通战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","外骨骼虫"],["位置 2","外骨骼虫"],["档案标识","EXOSKELETONS_NORMAL"]],"links":["enemy-EXOSKELETON"]},{"group":"encounters","id":"enc-EXOSKELETONS_WEAK","name":"外骨骼虫","tag":"初期普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","外骨骼虫"],["档案标识","EXOSKELETONS_WEAK"]],"links":["enemy-EXOSKELETON"]},{"group":"encounters","id":"enc-HUNTER_KILLER_NORMAL","name":"猎人杀手","tag":"普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","猎人杀手"],["档案标识","HUNTER_KILLER_NORMAL"]],"links":["enemy-HUNTER_KILLER"]},{"group":"encounters","id":"enc-KAISER_CRAB_BOSS","name":"帝皇蟹","tag":"首领战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","碾碎爪"],["位置 2","火箭"],["档案标识","KAISER_CRAB_BOSS"]],"links":["enemy-CRUSHER","enemy-ROCKET"]},{"group":"encounters","id":"enc-INFESTED_PRISMS_ELITE","name":"感染棱柱","tag":"精英战","summary":"巢穴 · 3 个出场位置","fields":[["位置 1","感染棱柱"],["位置 2","感染棱柱"],["位置 3","感染棱柱"],["档案标识","INFESTED_PRISMS_ELITE"]],"links":["enemy-INFESTED_PRISM"]},{"group":"encounters","id":"enc-KNOWLEDGE_DEMON_BOSS","name":"知识恶魔","tag":"首领战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","知识恶魔"],["档案标识","KNOWLEDGE_DEMON_BOSS"]],"links":["enemy-KNOWLEDGE_DEMON"]},{"group":"encounters","id":"enc-LOUSE_PROGENITOR_NORMAL","name":"虱虫之祖","tag":"普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","虱虫之祖"],["档案标识","LOUSE_PROGENITOR_NORMAL"]],"links":["enemy-LOUSE_PROGENITOR"]},{"group":"encounters","id":"enc-MYTES_NORMAL","name":"一群异螨","tag":"普通战","summary":"巢穴 · 3 个出场位置","fields":[["位置 1","异螨"],["位置 2","异螨"],["位置 3","异螨"],["档案标识","MYTES_NORMAL"]],"links":["enemy-MYTE"]},{"group":"encounters","id":"enc-OVICOPTER_NORMAL","name":"直飞产卵虫","tag":"普通战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","直飞产卵虫"],["位置 2","结实的卵"],["档案标识","OVICOPTER_NORMAL"]],"links":["enemy-OVICOPTER","enemy-TOUGH_EGG"]},{"group":"encounters","id":"enc-SLUMBERING_BEETLE_NORMAL","name":"熟睡派对","tag":"普通战","summary":"巢穴 · 3 个出场位置","fields":[["位置 1","盛碗虫（石）"],["位置 2","盛碗虫（丝）"],["位置 3","熟睡甲虫"],["档案标识","SLUMBERING_BEETLE_NORMAL"]],"links":["enemy-BOWLBUG_ROCK","enemy-BOWLBUG_SILK","enemy-SLUMBERING_BEETLE"]},{"group":"encounters","id":"enc-SPINY_TOAD_NORMAL","name":"棘刺蟾蜍","tag":"普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","棘刺蟾蜍"],["档案标识","SPINY_TOAD_NORMAL"]],"links":["enemy-SPINY_TOAD"]},{"group":"encounters","id":"enc-THE_INSATIABLE_BOSS","name":"无厌沙虫","tag":"首领战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","无厌沙虫"],["档案标识","THE_INSATIABLE_BOSS"]],"links":["enemy-THE_INSATIABLE"]},{"group":"encounters","id":"enc-THE_OBSCURA_NORMAL","name":"胧光怪","tag":"普通战","summary":"巢穴 · 2 个出场位置","fields":[["位置 1","寄生惧魔"],["位置 2","胧光怪"],["档案标识","THE_OBSCURA_NORMAL"]],"links":["enemy-PARAFRIGHT","enemy-THE_OBSCURA"]},{"group":"encounters","id":"enc-THIEVING_HOPPER_WEAK","name":"偷窃草蜢","tag":"初期普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","偷窃草蜢"],["档案标识","THIEVING_HOPPER_WEAK"]],"links":["enemy-THIEVING_HOPPER"]},{"group":"encounters","id":"enc-TUNNELER_WEAK","name":"地道虫","tag":"初期普通战","summary":"巢穴 · 1 个出场位置","fields":[["位置 1","地道虫"],["档案标识","TUNNELER_WEAK"]],"links":["enemy-TUNNELER"]},{"group":"encounters","id":"enc-AXEBOTS_NORMAL","name":"巨斧机器人","tag":"普通战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","巨斧机器人"],["位置 2","巨斧机器人"],["档案标识","AXEBOTS_NORMAL"]],"links":["enemy-AXEBOT"]},{"group":"encounters","id":"enc-CONSTRUCT_MENAGERIE_NORMAL","name":"一些构装体","tag":"普通战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","方柱构装体"],["位置 2","拳击构装体"],["档案标识","CONSTRUCT_MENAGERIE_NORMAL"]],"links":["enemy-CUBEX_CONSTRUCT","enemy-PUNCH_CONSTRUCT"]},{"group":"encounters","id":"enc-DEVOTED_SCULPTOR_WEAK","name":"虔诚雕刻师","tag":"初期普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","虔诚雕刻师"],["档案标识","DEVOTED_SCULPTOR_WEAK"]],"links":["enemy-DEVOTED_SCULPTOR"]},{"group":"encounters","id":"enc-AEONGLASS_BOSS","name":"永世沙漏","tag":"首领战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","永世沙漏"],["档案标识","AEONGLASS_BOSS"]],"links":["enemy-AEONGLASS"]},{"group":"encounters","id":"enc-FABRICATOR_NORMAL","name":"组装师","tag":"普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","组装师"],["档案标识","FABRICATOR_NORMAL"]],"links":["enemy-FABRICATOR"]},{"group":"encounters","id":"enc-FROG_KNIGHT_NORMAL","name":"青蛙骑士","tag":"普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","青蛙骑士"],["档案标识","FROG_KNIGHT_NORMAL"]],"links":["enemy-FROG_KNIGHT"]},{"group":"encounters","id":"enc-GLOBE_HEAD_NORMAL","name":"一个孤单的电球头","tag":"普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","电球头"],["档案标识","GLOBE_HEAD_NORMAL"]],"links":["enemy-GLOBE_HEAD"]},{"group":"encounters","id":"enc-KNIGHTS_ELITE","name":"骑士团伙","tag":"精英战","summary":"荣耀 · 3 个出场位置","fields":[["位置 1","连枷骑士"],["位置 2","魔法骑士"],["位置 3","幽灵骑士"],["档案标识","KNIGHTS_ELITE"]],"links":["enemy-FLAIL_KNIGHT","enemy-MAGI_KNIGHT","enemy-SPECTRAL_KNIGHT"]},{"group":"encounters","id":"enc-MECHA_KNIGHT_ELITE","name":"机甲骑士","tag":"精英战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","机甲骑士"],["档案标识","MECHA_KNIGHT_ELITE"]],"links":["enemy-MECHA_KNIGHT"]},{"group":"encounters","id":"enc-OWL_MAGISTRATE_NORMAL","name":"猫头鹰法官","tag":"普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","猫头鹰法官"],["档案标识","OWL_MAGISTRATE_NORMAL"]],"links":["enemy-OWL_MAGISTRATE"]},{"group":"encounters","id":"enc-QUEEN_BOSS","name":"女王","tag":"首领战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","女王"],["位置 2","火炬头聚合体"],["档案标识","QUEEN_BOSS"]],"links":["enemy-QUEEN","enemy-TORCH_HEAD_AMALGAM"]},{"group":"encounters","id":"enc-SCROLLS_OF_BITING_NORMAL","name":"许多咬人卷轴","tag":"普通战","summary":"荣耀 · 3 个出场位置","fields":[["位置 1","咬人卷轴"],["位置 2","咬人卷轴"],["位置 3","咬人卷轴"],["档案标识","SCROLLS_OF_BITING_NORMAL"]],"links":["enemy-SCROLL_OF_BITING"]},{"group":"encounters","id":"enc-SCROLLS_OF_BITING_WEAK","name":"咬人卷轴","tag":"初期普通战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","咬人卷轴"],["位置 2","咬人卷轴"],["档案标识","SCROLLS_OF_BITING_WEAK"]],"links":["enemy-SCROLL_OF_BITING"]},{"group":"encounters","id":"enc-SLIMED_BERSERKER_NORMAL","name":"史莱姆狂战士","tag":"普通战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","史莱姆狂战士"],["档案标识","SLIMED_BERSERKER_NORMAL"]],"links":["enemy-SLIMED_BERSERKER"]},{"group":"encounters","id":"enc-SOUL_NEXUS_ELITE","name":"灵魂枢纽","tag":"精英战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","灵魂枢纽"],["档案标识","SOUL_NEXUS_ELITE"]],"links":["enemy-SOUL_NEXUS"]},{"group":"encounters","id":"enc-TEST_SUBJECT_BOSS","name":"实验体","tag":"首领战","summary":"荣耀 · 1 个出场位置","fields":[["位置 1","实验体"],["档案标识","TEST_SUBJECT_BOSS"]],"links":["enemy-TEST_SUBJECT"]},{"group":"encounters","id":"enc-THE_LOST_AND_FORGOTTEN_NORMAL","name":"失落与遗忘之物","tag":"普通战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","遗忘之物"],["位置 2","失落之物"],["档案标识","THE_LOST_AND_FORGOTTEN_NORMAL"]],"links":["enemy-THE_FORGOTTEN","enemy-THE_LOST"]},{"group":"encounters","id":"enc-TURRET_OPERATOR_WEAK","name":"高塔炮手","tag":"初期普通战","summary":"荣耀 · 2 个出场位置","fields":[["位置 1","活体盾"],["位置 2","高塔炮手"],["档案标识","TURRET_OPERATOR_WEAK"]],"links":["enemy-LIVING_SHIELD","enemy-TURRET_OPERATOR"]},{"group":"people","id":"ironclad","name":"铁甲战士","tag":"可玩角色","summary":"携带燃烧之血，从密林或暗港出发，经巢穴进入荣耀。","fields":[["开局","80 生命 · 99 金 · 10 张牌"],["初始牌组","打击 × 5"],["初始牌组","防御 × 4"],["初始牌组","痛击 × 1"]],"links":["card-打击","card-防御","card-痛击","relic-燃烧之血"]},{"group":"people","id":"ancient-涅奥","name":"涅奥","tag":"古神","summary":"第 1 章入口赠礼，三项任选一项。","fields":[["失物盒","从本局可用遗物池抽取一件。"],["沉重石板","获得恶魔形态，每回合积累力量"],["装满金币的袋子","获得 100 金"]],"links":["card-恶魔形态"]},{"group":"people","id":"ancient-欧洛巴斯","name":"欧洛巴斯","tag":"古神","summary":"第 2 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"people","id":"ancient-佩尔","name":"佩尔","tag":"古神","summary":"第 2 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"people","id":"ancient-特兹卡塔拉","name":"特兹卡塔拉","tag":"古神","summary":"第 2 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"people","id":"ancient-诺奴佩普","name":"诺奴佩普","tag":"古神","summary":"第 3 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"people","id":"ancient-坦克斯","name":"坦克斯","tag":"古神","summary":"第 3 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"people","id":"ancient-瓦库","name":"瓦库","tag":"古神","summary":"第 3 章入口赠礼，三项任选一项。","fields":[["收下遗物","从本局可用遗物池抽取一件。"],["研习战技","选择一张牌升级"],["补充物资","获得 100 金"]],"links":[]},{"group":"events","id":"event-丛林迷宫奇遇","name":"丛林迷宫奇遇","tag":"密林","summary":"藤墙挡住去路。近处的袋子很轻，深处的袋子挂在荆棘上。","fields":[["沿小路返回","获得 50 金"],["穿过荆棘","失去 18 生命，获得 150 金"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-真理石板","name":"真理石板","tag":"密林","summary":"石板的碎片能止痛，铭文却能让你记住一种新招式。","fields":[["砸碎石板","回复 14 生命"],["读铭文","上限减少 3，升级一张自选牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-蓝宝石种子","name":"蓝宝石种子","tag":"密林","summary":"一颗湛蓝的果实在土中发光。你可以吃它，也可以让它再次发芽。","fields":[["吃下种子","回复 8 生命，随机升级一张牌"],["埋入土中","选择一张牌升级"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-混沌芳香","name":"混沌芳香","tag":"密林","summary":"同一株花散出两种截然不同的气味。","fields":[["深吸花香","升级一张牌"],["触碰花芯","将一张牌变化为随机职业牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-茂密的植被","name":"茂密的植被","tag":"密林","summary":"倒伏的树干下压着钱袋，枝梢还缠着一件旧物。","fields":[["轻装穿行","获得 35 金"],["扒开藤蔓","失去 8 生命，获得一件遗物"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-多尼斯异鸟巢","name":"多尼斯异鸟巢","tag":"密林","summary":"巢底有被踩扁的硬币，也有被鸟啄出缺口的武器。","fields":[["拿走硬币","获得 55 金"],["模仿鸟喙","获得双重打击+"],["离开","返回地图"]],"links":["card-双重打击"]},{"group":"events","id":"event-冷光合唱团","name":"冷光合唱团","tag":"密林","summary":"幽光围住一件遗物。你可以付钱，也可以请它们带走一段记忆。","fields":[["献上金币","支付 149 金，获得遗物"],["交出记忆","失去 5 生命，移除一张牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-变形灵林谷","name":"变形灵林谷","tag":"密林","summary":"每往林谷深处走一步，你的影子就会换一种形状。","fields":[["留下影子","生命上限增加 5"],["交换招式","支付 35 金，变化一张牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-无休之处","name":"无休之处","tag":"密林","summary":"石床很温暖。床角的一件旧物似乎比睡眠更诱人。","fields":[["倒头休息","回满生命，牌组加入受伤"],["取走旧物","失去 8 上限，获得遗物"],["离开","返回地图"]],"links":["card-受伤"]},{"group":"events","id":"event-泉水","name":"泉水","tag":"密林","summary":"两个泉眼，一边清澈，一边泛着铁锈般的红。","fields":[["装瓶带走","获得迅捷药水"],["洗去负担","移除一张牌"],["离开","返回地图"]],"links":["potion-迅捷药水"]},{"group":"events","id":"event-低语空谷","name":"低语空谷","tag":"密林","summary":"回声念出你熟悉的招式。也许它在等你以伤口回应。","fields":[["应声","失去 9 生命，变化一张牌"],["包扎伤口","支付 35 金，回复 18 生命"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-木雕","name":"木雕","tag":"密林","summary":"木匠递来一只小鸟和一面圆盾，问你更需要哪一样。","fields":[["选择木鸟","获得双重打击"],["选择圆盾","获得耸肩无视"],["离开","返回地图"]],"links":["card-双重打击","card-耸肩无视"]},{"group":"events","id":"event-深渊浴场","name":"深渊浴场","tag":"暗港","summary":"潮水沿着石阶涨落，最深处的池水滚烫。","fields":[["在浅滩休息","回复 15 生命"],["浸入深池","失去 5 生命，上限增加 6"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-淹水灯塔","name":"淹水灯塔","tag":"暗港","summary":"楼梯一直通向海面上方。守塔人的包裹还挂在低处。","fields":[["攀登","失去 13 上限，获得遗物"],["拿走补给","回复 10 生命"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-无尽传送带","name":"无尽传送带","tag":"暗港","summary":"餐碟排列着驶向黑暗，厨师偶尔抬头看你一眼。","fields":[["取下餐盘","回复 12 生命"],["观察厨师","随机升级一张牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-重拳出击","name":"重拳出击","tag":"暗港","summary":"拳台只剩一盏灯。台上的对手等你应战。","fields":[["登台","挑战本区精英，领取精英奖励"],["领取安慰奖","获得遗物，牌组加入受伤"],["离开","返回地图"]],"links":["card-受伤"]},{"group":"events","id":"event-螺旋漩涡","name":"螺旋漩涡","tag":"暗港","summary":"水纹描出剑的轨迹。你俯下身，水面也跟着靠近。","fields":[["饮水","回复 13 生命"],["顺势挥剑","升级一张牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-淹水金库","name":"淹水金库","tag":"暗港","summary":"石室里有两只钱箱。较重的那只一直在往外渗水。","fields":[["拾走散钱","获得 60 金"],["带走重箱","获得 333 金，牌组加入贪婪"],["离开","返回地图"]],"links":["card-贪婪"]},{"group":"events","id":"event-光与暗的门扉","name":"光与暗的门扉","tag":"暗港","summary":"一扇门后传来磨刀声，另一扇门吞没了你的脚步声。","fields":[["推开光门","升级一张牌"],["穿过暗门","移除一张牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-垃圾堆","name":"垃圾堆","tag":"暗港","summary":"水流把废铁和旅人丢下的包裹冲到一处。","fields":[["翻到底层","失去 8 生命，获得遗物"],["捡起钱袋","获得 45 金"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-水漫缮写室","name":"水漫缮写室","tag":"暗港","summary":"架上的纸页就要泡烂了，抄写员仍守在桌前。","fields":[["抢救笔记","支付 55 金，升级一张牌"],["帮助抄写员","上限增加 6"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-明显有秘密的瀑布","name":"明显有秘密的瀑布","tag":"暗港","summary":"水幕后留着一道窄缝。里面的人向你摊开了手。","fields":[["支付通行费","支付 70 金，获得重锤+"],["拾起短刃","获得愤怒"],["离开","返回地图"]],"links":["card-重锤","card-愤怒"]},{"group":"events","id":"event-落难瓦皮","name":"落难瓦皮","tag":"暗港","summary":"小兽的脚陷进淤泥。岸上的货筐里放着一小包物资。","fields":[["拉它上岸","失去 6 生命，获得遗物"],["取走物资","回复 9 生命"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-沉没雕像","name":"沉没雕像","tag":"各章共享","summary":"雕像的掌心攥着硬币，脚边压着一把生锈的大剑。","fields":[["潜下去取钱","失去 7 生命，获得 111 金"],["拔出大剑","获得重锤"],["离开","返回地图"]],"links":["card-重锤"]},{"group":"events","id":"event-滑脚木桥","name":"滑脚木桥","tag":"各章共享","summary":"绳桥突然倾斜。要保住行囊，你得用手攥住长满尖刺的护索。","fields":[["松开行囊","移除一张牌"],["抓稳护索","失去 4 生命，保留牌组"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-茶艺大师","name":"茶艺大师","tag":"各章共享","summary":"两只杯子在矮桌上冒着热气，茶师等你入座。","fields":[["喝骨茶","支付 50 金，升级一张牌"],["喝余烬茶","支付 150 金，获得燃烧+"],["离开","返回地图"]],"links":["card-燃烧"]},{"group":"events","id":"event-满屋芝士","name":"满屋芝士","tag":"各章共享","summary":"桌上摆着一轮巨大的干酪和给旅客准备的干粮。","fields":[["切下干酪","失去 14 生命，上限增加 10"],["收下干粮","回复 10 生命，获得铁斩波"],["离开","返回地图"]],"links":["card-铁斩波"]},{"group":"events","id":"event-这个还是那个？","name":"这个还是那个？","tag":"各章共享","summary":"两件礼物之间拉着一根细线。取走一件就会惊动另一件。","fields":[["取钱","失去 6 生命，获得 85 金"],["取遗物","获得遗物与贪婪"],["离开","返回地图"]],"links":["card-贪婪"]},{"group":"events","id":"event-脑蛭","name":"脑蛭","tag":"各章共享","summary":"寄生虫贴近你的太阳穴，一段陌生的战斗记忆正要浮现。","fields":[["记住招式","获得剑柄打击"],["循着记忆深挖","失去 5 生命，获得战斗专注+"],["离开","返回地图"]],"links":["card-剑柄打击","card-战斗专注"]},{"group":"events","id":"event-自助指南","name":"自助指南","tag":"各章共享","summary":"书脊彻底松散了。你只能选一页带走。","fields":[["研究招式","选择一张牌升级"],["读封底","获得双重打击+"],["离开","返回地图"]],"links":["card-双重打击"]},{"group":"events","id":"event-药水的未来？","name":"药水的未来？","tag":"各章共享","summary":"炼金师看中了你腰带上的药瓶，愿意拿一本武技手册来换。","fields":[["交出最后一瓶药水","交出药水栏末位药水，获得上勾拳+"],["买一瓶样品","支付 30 金，获得格挡药水"],["离开","返回地图"]],"links":["card-上勾拳","potion-格挡药水"]},{"group":"events","id":"event-传说是真的","name":"传说是真的","tag":"各章共享","summary":"海盗的箱子陷在石缝中。金币散在外面，药水在更深处。","fields":[["探入石缝","失去 8 生命，获得力量药水"],["捡起散钱","获得 25 金"],["离开","返回地图"]],"links":["potion-力量药水"]},{"group":"events","id":"event-商人？？？","name":"商人？？？","tag":"各章共享","summary":"商人摊开三件廉价仿品。每件 50 金，只能挑一件。","fields":[["出现条件","第 2 章起，至少 100 金"],["锚？？？","50 金 · 开战获得 4 格挡"],["芒果？？？","50 金 · 增加 3 生命上限"],["奥利哈钢？？？","50 金 · 回合结束时若无格挡，获得 3 格挡"],["离开","返回地图"]],"links":["relic-锚？？？","relic-芒果？？？","relic-奥利哈钢？？？"]},{"group":"events","id":"event-熔合者","name":"熔合者","tag":"巢穴","summary":"锻炉有两道槽，正好容下两张同类基础牌。","fields":[["熔合打击","两张打击换究极打击"],["熔合防御","两张防御换究极防御"],["离开","返回地图"]],"links":["card-打击","card-究极打击","card-防御","card-究极防御"]},{"group":"events","id":"event-害虫杀手","name":"害虫杀手","tag":"巢穴","summary":"猎人愿意把追猎虫群的招式教给你。","fields":[["横扫虫群","获得杀灭"],["瞄准弱点","获得压扁"],["离开","返回地图"]],"links":["card-杀灭","card-压扁"]},{"group":"events","id":"event-色彩哲学家","name":"色彩哲学家","tag":"巢穴","summary":"选择一位老师留下的笔记。","fields":[["学习铁甲战技","获得三张随机职业牌"],["研究无色招式","获得妙计和亮剑"],["离开","返回地图"]],"links":["card-妙计","card-亮剑"]},{"group":"events","id":"event-巨大花卉","name":"巨大花卉","tag":"巢穴","summary":"花瓣深处有更多花蜜，每深入一层都要付出生命。","fields":[["出现条件","至少 19 生命"],["采集花蜜","获得 35 金"],["深入花心","失去 5 生命，打开下一层"],["离开","返回地图"],["深入花心 / 取走花蜜","获得 75 金"],["深入花心 / 继续深入","失去 6 生命"],["深入花心 / 离开","返回地图"],["深入花心 / 继续深入 / 取走花蜜","获得 125 金"],["深入花心 / 继续深入 / 摘取花芯","失去 7 生命，获得遗物"],["深入花心 / 继续深入 / 离开","返回地图"]],"links":[]},{"group":"events","id":"event-人形洞穴之地","name":"人形洞穴之地","tag":"巢穴","summary":"洞口恰好容得下你和随身的一切。","fields":[["挣脱洞穴","删两张牌，获得凡庸"],["接受雕塑","选择一张牌升级"],["离开","返回地图"]],"links":["card-凡庸"]},{"group":"events","id":"event-被寄生的自动机械","name":"被寄生的自动机械","tag":"巢穴","summary":"残破的自动机还保存着两份程序。","fields":[["研究能力","获得随机能力牌"],["触碰核心","获得一张随机零费牌"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-迷失鬼火","name":"迷失鬼火","tag":"巢穴","summary":"鬼火指向遗落的钱袋，又转向阴影中的护符。","fields":[["寻找钱袋","获得 45 至 75 金"],["认领护符","获得迷失鬼火和腐朽"],["离开","返回地图"]],"links":["relic-迷失鬼火","card-腐朽"]},{"group":"events","id":"event-灵魂嫁接者","name":"灵魂嫁接者","tag":"巢穴","summary":"古老的医师请你伸出手臂。","fields":[["接受嫁接","回复 25 生命，获得羽化"],["拒绝","失去 10 生命，升级一张牌"],["离开","返回地图"]],"links":["card-羽化"]},{"group":"events","id":"event-灯火钥匙","name":"灯火钥匙","tag":"巢穴","summary":"一把冰凉的钥匙正从灯座里滑落。","fields":[["归还钥匙","获得 100 金"],["守住钥匙","挑战精英并领取奖励"],["离开","返回地图"]],"links":[]},{"group":"events","id":"event-修禅织网者","name":"修禅织网者","tag":"巢穴","summary":"织网者出售专注与忘却的技巧。","fields":[["出现条件","至少 125 金"],["调息","支付 50 金，获得两张开悟"],["断舍离","支付 250 金，移除两张牌"],["忘却","支付 125 金，移除一张牌"],["离开","返回地图"]],"links":["card-开悟"]},{"group":"events","id":"event-战痕累累的训练假人","name":"战痕累累的训练假人","tag":"荣耀","summary":"三档训练共用三回合限时。击破目标才领取训练奖励。","fields":[["基础训练","75 生命，奖励一瓶药水"],["进阶训练","150 生命，随机升级两张牌"],["极限训练","300 生命，奖励一件遗物"],["离开","返回地图"]],"links":["enemy-BIG_DUMMY"]},{"group":"events","id":"event-遗忘之墓","name":"遗忘之墓","tag":"荣耀","summary":"在无名墓碑上，一缕影子等待回应。","fields":[["迎向回忆","获得受伤，升级一张牌"],["接纳灵魂","获得遗物"],["离开","返回地图"]],"links":["card-受伤"]},{"group":"events","id":"event-蘑菇饥渴","name":"蘑菇饥渴","tag":"荣耀","summary":"两种菌菇的气味孑然不同。","fields":[["吃大香菇","增加 20 生命上限，每场开战少抽两张牌"],["挑选香菇","获得芳香蘑菇，失去 15 生命并随机升级两张"],["离开","返回地图"]],"links":["relic-大蘑菇","relic-芳香蘑菇"]},{"group":"events","id":"event-镜中倒影  影倒中镜","name":"镜中倒影  影倒中镜","tag":"荣耀","summary":"镜中人将你的招式倒演了一遍。","fields":[["触碰镜面","随机降级两张牌，再随机升级四张"],["击碎镜子","复制整个牌组，加入霉运"],["离开","返回地图"]],"links":["card-霉运"]},{"group":"events","id":"event-圆桌茶会","name":"圆桌茶会","tag":"荣耀","summary":"与会者给你空出一个座位。","fields":[["出现条件","至少 12 生命"],["喝下茶水","回满生命，获得王室猛毒"],["挑起争端","失去 11 生命，获得遗物"],["离开","返回地图"]],"links":["relic-王室猛毒"]},{"group":"events","id":"event-审判","name":"审判","tag":"荣耀","summary":"法官把卷宗递给你，等待你的判决。","fields":[["接受案卷","听取证词后宣判"],["离开","返回地图"],["接受案卷 / 判为有罪","获得 50 金"],["接受案卷 / 宣告无罪","随机升级一张牌"],["接受案卷 / 离开","返回地图"]],"links":[]},{"group":"events","id":"event-打造时间","name":"打造时间","tag":"荣耀","summary":"选择一张毛坯，再决定怎样加工。","fields":[["打造攻击牌","挑选攻击部件"],["打造格挡牌","挑选防守部件"],["离开","返回地图"],["打造攻击牌 / 减重加工","获得愤怒+"],["打造攻击牌 / 加固加工","获得究极打击+"],["打造攻击牌 / 离开","返回地图"],["打造格挡牌 / 减重加工","获得妙计+"],["打造格挡牌 / 加固加工","获得究极防御+"],["打造格挡牌 / 离开","返回地图"]],"links":["card-愤怒","card-究极打击","card-妙计","card-究极防御"]},{"group":"events","id":"event-战将神龛","name":"战将神龛","tag":"荣耀","summary":"神龛前陈列着三件遗物。","fields":[["取盾","获得岿然不动"],["取武器","获得究极打击"],["取翼","获得一件遗物和贪婪"],["离开","返回地图"]],"links":["card-岿然不动","card-究极打击","card-贪婪"]},{"group":"events","id":"event-诺奴佩普的浴场","name":"诺奴佩普的浴场","tag":"荣耀","summary":"雾气遮住浴池，侍者递来价目单。","fields":[["温泉浴","支付 50 金，回复 25 生命"],["饮下池水","失去 7 生命，获得遗物与贪婪"],["离开","返回地图"]],"links":["card-贪婪"]},{"group":"training","id":"training-traveler","name":"旅人","tag":"训练角色","summary":"12 生命 · 每回合 2 能量","fields":[["起手","每回合抽 3 张。"]],"links":["training-vial"]},{"group":"training","id":"training-guard","name":"守卫","tag":"训练敌人","summary":"18 生命。身上有中毒时准备防御 4，否则准备攻击 5。","fields":[["毒发","结束玩家回合后先毒发，再确认守卫行动。"]],"links":[]},{"group":"training","id":"training-vial","name":"试剂瓶","tag":"训练遗物","summary":"施毒后，旅人获得 1 护盾。","fields":[],"links":[]},{"group":"training","id":"training-card-打击","name":"打击","tag":"训练卡牌","summary":"造成 4 点伤害","fields":[["费用","1"],["目标","守卫"]],"links":["training-traveler"]},{"group":"training","id":"training-card-防御","name":"防御","tag":"训练卡牌","summary":"获得 4 点护盾","fields":[["费用","1"],["目标","旅人"]],"links":["training-traveler"]},{"group":"training","id":"training-card-施毒","name":"施毒","tag":"训练卡牌","summary":"施加 3 层中毒","fields":[["费用","1"],["目标","守卫"]],"links":["training-traveler"]},{"group":"rules","id":"turn","name":"回合行动结算顺序","tag":"战斗","summary":"结束回合时，先处理手牌中的伤害，再触发奥利哈钢；已有的易伤会影响这一轮敌方攻击。","fields":[["玩家行动","打牌先检查目标、能量、魂缚和出牌限制，再扣费、记录本回合出牌次数并将牌移出手牌。按牌面顺序执行效果，处理迷失鬼火，再按牌的去向弃置或移出本场循环，最后判定胜负。饮药单独结算，不消耗能量或出牌次数。"],["回合末的手牌","先递减沙坑，降到 0 时生命归零。随后按手牌顺序处理瓦解、腐朽与霉运。前两种消耗格挡，霉运直接失去 13 点生命。"],["弃牌与回合末格挡","清除魂缚和本回合费用，剩余手牌进入弃牌堆。此刻格挡为 0 才触发奥利哈钢或仿品，然后用现有格挡抵挡缠绕伤害。例：手中有瓦解且当前 0 格挡，会先受 6 点伤害，再获得奥利哈钢的格挡。"],["状态递减","玩家的虚弱、脆弱、缠绕加费、烟雾限制各递减一层，重置鸣响限制。记住此时是否已有易伤，把这次易伤递减留到敌方行动后。"],["敌方行动","按敌人在队列中的顺序逐个行动，每个敌人行动后都判定胜负。多段攻击逐段扣格挡、生命并触发反伤。之后处理其招式的格挡、回复与附加效果；睡眠、晕眩、死亡和转阶段可以改写后续动作。"],["进入下一回合","递减原先已有的易伤并再判定胜负。战斗继续才增加回合数：玩家格挡改为自成型黏土存下的值，重置临时反伤和出牌计数，能量回到 3；再结算开心小花、恶魔形态，解除抽牌锁并抽 5 张。"]],"links":["opening","damage","rewards","card-瓦解","relic-奥利哈钢"]},{"group":"rules","id":"opening","name":"开战、抽牌与洗牌","tag":"战斗","summary":"通常起手 5 张、3 点能量，抽牌堆耗尽时才将弃牌堆洗回。","fields":[["进入战斗","小血瓶先回血，复制携带的遗物、药水及开心小花的跨战计数，结算小花。洗混当前牌组，按遭遇的每个位置抽取敌种，再生成各敌人的生命和初始状态。"],["起手","弹珠袋给敌人施加易伤；金刚杵、锚、仿品锚和灯笼依次影响力量、格挡和能量。之后抽起手牌：准备背包多抽 2，大蘑菇少抽 2。王室猛毒在起手之后扣 4 生命。"],["补牌","手牌上限 10 张。需要抽牌而抽牌堆已空时，打乱弃牌堆形成新抽牌堆；两堆均空就停止。本次打出的牌在自身抽牌效果之后才进入弃牌堆。"]],"links":["turn","ironclad"]},{"group":"rules","id":"events-order","name":"问号房与事件生成顺序","tag":"探索","summary":"先决定问号是什么房间，命中事件后才按地区、是否见过和出现条件选择具体事件。","fields":[["进入问号","生成一个 0–99 的随机整数，按普通战、宝箱、商店的顺序与各自当前权重比较；前一项未命中时，将它的权重从随机数中减去，再判断下一项。剩余区间进入事件流程。"],["更新权重","每章开始时三个权重为 10、2、3，首次问号剩余 85% 为事件。命中的类型恢复初值，其余各自加上初值。若首次是事件，下一次三项变为 20、4、6，剩余 70% 为事件。累积超过 100 时靠前的类型先占区间。"],["筛事件池","保留当前地区或跨章共享事件，排除本局已见事件。巨大花卉要求至少 19 生命，圆桌茶会要求至少 12 生命，修禅织网者要求至少 125 金，假商人要求第二章起且至少 100 金。"],["选定并记入已见","在合格事件中等概率选一个，立刻记入本局已见并打开首页。即使直接离开，本局也已见过该事件。若没有合格事件，改进普通战。跨章重置问号权重，保留已见记录。"],["处理选择","页面按当前生命、金币、牌组、药水栏等判断选项能否执行。有效选项按其效果排列顺序结算；需要选牌时进入选择页，需要深入时跳转到后续事件页。"]],"links":["maps","event-巨大花卉","event-商人？？？"]},{"group":"rules","id":"maps","name":"地图、遭遇与跨章","tag":"探索","summary":"第一章可选密林或暗港，第二章为巢穴，第三章为荣耀。首领分别位于第 17、33、48 层。","fields":[["铺设路线","每章在七列地图上铺设七条逐层向前的路线，相邻两层只允许同列或相邻列相连，排除交叉连线。首行是普通战，距末行六行的位置是宝箱，末行是营火。"],["填入房间","打乱剩余可分配节点，依次尝试放精英、营火、商店和问号，其余保留普通战。连接的同类精英、营火或商店节点会受相邻限制。"],["生成遭遇","所在章首领在章初已选定。进普通战时，第一章的前 3 次、其余章的前 2 次取初期遭遇，以后取常规遭遇。优先本地区同难度尚未出现的编队。编队每个位置独立抽取一只允许的敌种。"],["通过首领","前两章选取或跳过首领奖励后才换章。重新生成地图、首领和古神，回满生命，携带牌组、金币、药水、遗物和累计删牌次数。第三章击败首领直接通关。"]],"links":["events-order","rewards"]},{"group":"rules","id":"rewards","name":"战后奖励与金卡概率","tag":"成长","summary":"普通战金卡基础率 3%，修正从 −5 个百分点起算。连续三张未出金意味着修正已经累加三次。","fields":[["先结算胜利","普通战斗先记胜并通过燃烧之血回复最多 6 生命。普通战给 10–20 金；精英战给 35–45 金并额外获得一件遗物。随后判定药水，最后生成三张互异的奖励牌。事件中的计时训练假人按自己的三回合规则发奖。"],["逐张抽稀有度","普通战、精英战金卡基础率分别为 3%、10%，罕见区间宽度为 37%、40%。先判断金卡，再判断罕见区间，其余普通。金卡基础率加修正后若为负，会挤占罕见区间。"],["累计与重置","每生成一张非金卡，修正加 1 个百分点，最多 +40；生成金卡立即回到 −5。初次普通战三张金卡率均为 0%。如果接着仍是普通战且持续未出金，随后三张分别为 1%、2%、3%。取牌和跳过发生在生成之后。"],["升级和首领","非金卡奖励在第一、二、三章自然升级概率为 0%、25%、50%。前两章首领给 100 金和三张金色候选，每张都重置修正。"],["药水","初始掉率 40%，精英额外加 12.5 个百分点。判定掉落后基础概率减 10 个百分点，未掉则加 10。药水槽已满仍会做掉落判定并更新概率。"]],"links":["shop","turn"]},{"group":"rules","id":"shop","name":"商店、营火与宝箱","tag":"成长","summary":"货架在进入商店时生成，购买后该货位售出。会员卡对同一次到访的后续购买也生效。","fields":[["商店出货","先抽一个职业牌半价位，再按两攻击、两技能、一能力依次进货。职业牌以 9% 金卡基础率读取当前修正，不推进修正。另有一罕见、一稀有无色牌，两件常规遗物、一件商店专属和三种药水。"],["标价与删牌","普通、罕见、稀有职业牌基础价为 50、75、150 金，上下浮动 5%；无色牌加价 15%。遗物标价上下浮动 15%，本版六种药水以 50 金为基础。删牌基础价为 75 + 25 × 本局已使用次数，每店限一次。会员卡折半，奇数向上取整。"],["营火","在回复最大生命 30%（向下取整）和选择一张牌升级之间选一项。"],["宝箱","领取时同时拿到预先生成的遗物和 42–52 金。常规遗物按普通、罕见、稀有 50%、33%、17% 抽档，抽中的档位已耗尽时用其余可用物品补位。"]],"links":["rewards","relic-会员卡"]},{"group":"rules","id":"damage","name":"伤害、格挡与胜负判定","tag":"战斗","summary":"每段攻击独立计算，格挡在伤害结算时消耗。直接失去生命的效果绕过格挡。","fields":[["攻击修正","普通攻击先把基础伤害与力量相加，最低为 0；虚弱乘 3/4 向下取整，再按目标易伤乘 3/2 向下取整。部分首领招式和防御能力有专门结算。"],["格挡","打格挡牌先加敏捷，最低为 0，脆弱时再乘 3/4 向下取整。回合结束后余下的格挡可用于抵挡这一轮敌攻。"],["胜负","击倒敌人后会先处理随从撤退、孵化、复活、首领变形等特殊效果，再检查玩家生命和场上存活敌人。玩家生命归零判负；玩家存活且场上没有存活敌人时判胜。"]],"links":["turn","enemy-TEST_SUBJECT"]},{"group":"rules","id":"training-rules","name":"单场训练结算","tag":"训练","summary":"主菜单的单场训练使用独立规则。旅人与守卫对战，种子 42 可复现固定开局。","fields":[["玩家回合","每回合 2 能量、抽 3 张，打击、防御、施毒各耗 1 能量。施毒触发试剂瓶，敌人有中毒时显示防御意图，否则显示攻击意图。"],["结束与预览","弃掉剩余手牌；从第二回合起清除守卫旧护盾，再按中毒层数直接扣敌方生命并减少一层。若毒发击倒守卫，立即获胜；否则重新计算意图，进入敌方预览。"],["执行敌方行动","确认后守卫攻击 5 或获得 4 护盾。玩家存活则进入下一回合，清除玩家剩余护盾、恢复能量并抽牌。"]],"links":["training-guard","training-vial"]}]</script>
+<script id="hero-art" type="application/json">{"rows":["....3....33..........6","....33..343.........66","....2344432........66.","....2454422.......66..",".....213512......66...","....155551......66....","..344555221....66.....",".34443322121..66......","344321223221.44.......","3422112243533344......",".22133323313..44......",".12222322122..........","1223322221122.........","1222244421112.........","122421122211..........",".12111..1221..........","11111....221..........","11111...11122........."],"colors":["#000000","#30242c","#643d41","#a4514e","#d38b63","#e3d4b4","#d9e5d4"]}</script>
+<script>
+'use strict';
+const catalog = JSON.parse(document.querySelector('#catalog').textContent);
+const byId = new Map(catalog.map(e => [e.id, e]));
+const groups = {
+  cards: ['卡牌', '▤', '费用、效果与升级'],
+  people: ['角色与古神', '♜', '开局与章节赠礼'],
+  enemies: ['敌人', '♞', '生命、招式与阶段'],
+  encounters: ['遭遇', '⚔', '地区与敌方编队'],
+  events: ['事件', '◇', '条件、代价与分支'],
+  relics: ['遗物', '◈', '获取途径与效果'],
+  potions: ['药水', '⚗', '战斗中的消耗品'],
+  rules: ['游戏机制', '≋', '行动与生成顺序'],
+  training: ['单场训练', '◎', '旅人与守卫的独立规则']
+};
+const index =
+    Object.fromEntries(Object.keys(groups).map(k => [k, catalog.filter(e => e.group === k)]));
+const reverse = new Map(catalog.map(e => [e.id, []]));
+for (const item of catalog)
+  for (const to of item.links) reverse.get(to).push(item.id);
+const textIndex =
+    catalog.map(e => [e.name, e.tag, e.summary, e.id, ...e.fields.flat()].join(' ').toLowerCase());
+const main = document.querySelector('#main'), nav = document.querySelector('#nav');
+const find = document.querySelector('#find'), menu = document.querySelector('#menu'),
+      side = document.querySelector('#side');
+const safe = text => String(text).replace(
+    /[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;'}[c]));
+const url = (kind, id, filter) =>
+    '#' + [kind, id, filter].filter(s => s !== undefined).map(encodeURIComponent).join('/');
+const entryUrl = id => safe(url('entry', id));
+const groupUrl = (key, filter) => safe(url('group', key, filter));
+const navLink = (href, icon, name, n) => '<a class="navlink" href="' + href +
+    '"><i aria-hidden="true">' + icon + '</i>' + safe(name) +
+    (n === undefined ? '' : '<small>' + n + '</small>') + '</a>';
+function makeNav() {
+  const entry = k => navLink(groupUrl(k), groups[k][1], groups[k][0], index[k].length);
+  nav.innerHTML = navLink('#home', '⌂', '档案总览') + '<div class="navlabel">图鉴</div>' +
+      ['cards', 'people', 'enemies', 'encounters', 'events', 'relics', 'potions'].map(entry).join(
+          '') +
+      '<div class="navlabel">规则与训练</div>' + entry('rules') + entry('training');
+}
+function landscape() {
+  const canvas = document.querySelector('#landscape');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width, h = canvas.height;
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#465657');
+  grad.addColorStop(.66, '#a58c71');
+  grad.addColorStop(1, '#596e5d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  function rect(x, y, a, b, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, a, b);
+  }
+  for (let i = 0; i < 55; i++) rect((i * 71 + 31) % w, (i * 17 + 9) % 53, 1, 1, '#bcb59c');
+  for (let dy = -14; dy < 15; dy++) {
+    const half = Math.floor(Math.sqrt(210 - dy * dy));
+    rect(335 - half, 34 + dy, half * 2, 1, '#e1c68f');
+  }
+  function ridge(base, amp, step, color, phase) {
+    for (let x = 0; x < w; x += step) {
+      const peak = Math.abs(Math.sin(x * .017 + phase) * .61 + Math.sin(x * .048 + phase) * .39);
+      const y = base - Math.round(peak * amp);
+      rect(x, y, step, h - y, color);
+    }
+  }
+  ridge(89, 52, 3, '#687977', .5);
+  ridge(99, 33, 2, '#4c6861', 1.3);
+  const tower = '#435853';
+  rect(284, 60, 18, 42, tower);
+  rect(282, 57, 22, 7, tower);
+  rect(284, 52, 3, 7, tower);
+  rect(291, 51, 3, 7, tower);
+  rect(299, 53, 3, 7, tower);
+  rect(303, 76, 10, 25, tower);
+  rect(289, 66, 2, 6, '#b09b72');
+  for (let layer = 0; layer < 2; layer++) {
+    const color = layer ? '#263f37' : '#38544b';
+    const base = layer ? 112 : 103;
+    for (let n = 0; n < 33; n++) {
+      const x = (n * 37 + layer * 19) % w, ht = 9 + ((n * 19) % 25);
+      for (let y = 0; y < ht; y += 2) {
+        const half = Math.floor(y * .22) + (y % 8 === 0 ? 1 : 0);
+        rect(x - half, base - ht + y, 2 * half + 1, 2, color);
+      }
+    }
+  }
+  ridge(119, 10, 2, '#263b30', .4);
+  rect(0, 120, w, 8, '#1d3028');
+  const art = JSON.parse(document.querySelector('#hero-art').textContent);
+  art.rows.forEach((row, y) => [...row].forEach((v, x) => {
+    if (v !== '.') rect(307 + x * 2, 78 + y * 2, 2, 2, art.colors[Number(v)]);
+  }));
+}
+function cover() {
+  return '<section class="hero"><canvas aria-hidden="true" width="400" height="128" id="landscape"></canvas><div><span class="eyebrow">铁甲战士 · 三章冒险</span><h1>登塔档案</h1><p>查阅牌面、追踪敌人招式，了解每一步如何结算。</p><a class="action" href="' +
+      groupUrl('cards') + '">查阅卡牌</a><a class="action secondary" href="' + entryUrl('turn') +
+      '">回合结算</a></div></section>';
+}
+function tile(k) {
+  const [name, symbol, desc] = groups[k];
+  return '<a class="tile" href="' + groupUrl(k) + '"><span aria-hidden="true" class="badge t-' + k +
+      '">' + symbol + '</span><span><strong>' + name + '</strong><small>' + desc +
+      '</small></span><span class="count">' + index[k].length + '</span></a>';
+}
+function ruleTile(id) {
+  const e = byId.get(id);
+  return '<a class="rulelink" href="' + entryUrl(id) + '"><strong>' + safe(e.name) +
+      '</strong><small>' + safe(e.summary) + '</small></a>';
+}
+function home() {
+  main.innerHTML = cover() +
+      '<section class="sect"><div class="sectionhead"><h2>游戏图鉴</h2><small>按类别查阅</small></div><div class="catalog">' +
+      ['cards', 'people', 'enemies', 'encounters', 'events', 'relics', 'potions', 'training']
+          .map(tile)
+          .join('') +
+      '</div></section><section class="sect"><div class="sectionhead"><h2>机制手册</h2><a href="' +
+      groupUrl('rules') + '">全部机制</a></div><div class="rulegrid">' +
+      ['turn', 'events-order', 'rewards', 'maps'].map(ruleTile).join('') + '</div></section>';
+  landscape();
+}
+function results(list) {
+  return list.length ? '<div class="results">' +
+          list.map(
+                  e => '<a class="result" data-tag="' + safe(e.tag) + '" href="' + entryUrl(e.id) +
+                      '"><span class="tag">' + safe(e.tag) + '</span><strong>' + safe(e.name) +
+                      '</strong><small>' + safe(e.summary) + '</small></a>')
+              .join('') +
+          '</div>' :
+                       '<p class="empty">没有匹配的条目。可以换一个名称、效果或招式再查。</p>';
+}
+function category(k, tag) {
+  const all = index[k], matched = tag ? all.filter(e => e.tag === tag) : all;
+  const chips = ['', ...new Set(all.map(e => e.tag))]
+                    .map(
+                        t => '<a class="' + ((tag || '') === t ? 'active' : '') + '" href="' +
+                            groupUrl(k, t || undefined) + '">' + safe(t || '全部') + '</a>')
+                    .join('');
+  main.innerHTML = '<header class="heading"><h1>' + groups[k][0] + '</h1><p>' + groups[k][2] +
+      ' · ' + matched.length + ' 个条目</p></header><div class="filter" aria-label="按标签筛选">' +
+      chips + '</div>' + results(matched);
+}
+function detail(e) {
+  const related = [...new Set([...e.links, ...reverse.get(e.id)])];
+  let facts;
+  if (e.group === 'rules')
+    facts = '<ol class="sequence">' +
+        e.fields.map(([k, v]) => '<li><strong>' + safe(k) + '</strong><p>' + safe(v) + '</p></li>')
+            .join('') +
+        '</ol>';
+  else
+    facts = '<dl class="facts">' +
+        e.fields.map(([k, v]) => '<div><dt>' + safe(k) + '</dt><dd>' + safe(v) + '</dd></div>')
+            .join('') +
+        '</dl>';
+  const links =
+      related.map(id => '<a href="' + entryUrl(id) + '">' + safe(byId.get(id).name) + '</a>')
+          .join('');
+  const note = e.group === 'enemies' ?
+      '<p class="meta">招式列出模型的基础数值和标记。实际伤害、特殊效果与行动顺序以当前战斗意图为准。</p>' :
+      '';
+  main.innerHTML = '<a class="back" href="' + groupUrl(e.group) + '">全部' + groups[e.group][0] +
+      '</a><article class="detail"><span class="tag">' + safe(e.tag) + '</span><h1>' +
+      safe(e.name) + '</h1><p>' + safe(e.summary) + '</p>' + facts + note +
+      (links ? '<h2>关联条目</h2><div class="relations">' + links + '</div>' : '') + '</article>';
+}
+function parsed() {
+  try {
+    return location.hash.slice(1).split('/').map(decodeURIComponent);
+  } catch {
+    return ['invalid'];
+  }
+}
+function render() {
+  const [kind, key, tag] = parsed();
+  let active = '#home', title = '总览';
+  if (kind !== 'search') find.value = '';
+  if (kind === 'group' && Object.hasOwn(groups, key)) {
+    category(key, tag);
+    title = groups[key][0];
+    active = groupUrl(key);
+  } else if (kind === 'entry' && byId.has(key)) {
+    const e = byId.get(key);
+    detail(e);
+    title = e.name;
+    active = groupUrl(e.group);
+  } else if (kind === 'search') {
+    const q = (key || '').trim();
+    find.value = key || '';
+    const parts = q.toLowerCase().split(/\s+/);
+    const list = q ? catalog.filter((_, i) => parts.every(p => textIndex[i].includes(p))) : [];
+    list.sort(
+        (a, b) => Number(b.name === q) - Number(a.name === q) ||
+            Number(b.name.includes(q)) - Number(a.name.includes(q)));
+    main.innerHTML = '<header class="heading"><h1>搜索结果</h1><p role="status">' + safe(q) +
+        ' · ' + list.length + ' 个匹配条目</p></header>' + results(list);
+    title = '检索';
+    active = '';
+  } else if (!kind || kind === 'home')
+    home();
+  else {
+    main.innerHTML = '<h1>未找到这个条目</h1><a href="#home">返回档案总览</a>';
+    title = '条目不存在';
+  }
+  document.title = title === '总览' ? '登塔档案 · 游戏 Wiki' : title + ' · 登塔档案';
+  document.querySelector('#crumb').textContent = '游戏档案 / ' + title;
+  for (const a of nav.querySelectorAll('a')) {
+    const current = a.getAttribute('href') === active;
+    a.classList.toggle('active', current);
+    if (current)
+      a.setAttribute('aria-current', 'page');
+    else
+      a.removeAttribute('aria-current');
+  }
+  side.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+}
+let origin = '';
+function search() {
+  const q = find.value, onSearch = parsed()[0] === 'search';
+  if (!q) {
+    if (onSearch) {
+      history.replaceState(null, '', origin || '#home');
+      render();
+    }
+    return;
+  }
+  if (!onSearch) origin = location.hash || '#home';
+  history[onSearch ? 'replaceState' : 'pushState'](null, '', url('search', q));
+  render();
+  window.scrollTo(0, 0);
+}
+find.addEventListener('input', e => {
+  if (!e.isComposing) search();
+});
+find.addEventListener('compositionend', search);
+menu.onclick = () => {
+  const open = side.classList.toggle('open');
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) side.querySelector('nav a').focus();
+};
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    find.focus();
+    find.select();
+  }
+  if (e.key === 'Escape' && document.activeElement === find) {
+    find.value = '';
+    search();
+    find.blur();
+  }
+});
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+  main.focus({preventScroll: true});
+});
+makeNav();
+render();
+</script>
+</body>
+</html>

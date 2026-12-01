@@ -74,7 +74,8 @@ enum class Card {
   Normality,
   BadLuck,
   Metamorphosis,
-  Enlightenment
+  Enlightenment,
+  Count
 };
 struct Copy {
   Card kind;
@@ -124,11 +125,12 @@ enum class Relic {
   BigMushroom,
   FragrantMushroom,
   RoyalPoison,
-  LostWisp
+  LostWisp,
+  Count
 };
 const char* Name(Relic);
 const char* Description(Relic);
-enum class Potion { Fire, Block, Strength, Energy, Explosive, Swift };
+enum class Potion { Fire, Block, Strength, Energy, Explosive, Swift, Count };
 const char* Name(Potion);
 const char* Description(Potion);
 inline constexpr int kPotionSlots = 3;
@@ -165,6 +167,8 @@ struct Encounter {
 };
 const vector<Monster>& Bestiary();
 const vector<Encounter>& Encounters();
+const char* MonsterTip(const string& id);
+const char* AncientName(int stage, int index);
 const Monster& Species(const string& id);
 
 struct Enemy {
@@ -250,11 +254,15 @@ struct Choice {
   string title, detail;
   vector<Change> changes;
 };
+struct EventRequirements {
+  int hp = 0, gold = 0, stage = 1;
+};
 struct Event {
   Region region;
   string name, story;
   vector<Choice> choices;
   bool shared = false;
+  EventRequirements requires_entry{};
 };
 const vector<Event>& Events();
 

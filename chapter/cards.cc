@@ -1,6 +1,10 @@
 #include "chapter/model.h"
 
 namespace act {
+const char* AncientName(int stage, int index) {
+  static const char* names[]{"欧洛巴斯", "佩尔", "特兹卡塔拉", "诺奴佩普", "坦克斯", "瓦库"};
+  return stage == 1 ? "涅奥" : names[(stage - 2) * 3 + index];
+}
 int Rows(Region r) { return r == Region::Hive ? 14 : r == Region::Glory ? 13 : 15; }
 const char* Name(Region r) {
   static const char* names[]{"密林", "暗港", "巢穴", "荣耀"};
@@ -110,6 +114,7 @@ const CardDef& Def(Card c) {
       {"羽化", 2, A::None, "将 3 张本战免费攻击洗入抽牌堆，消耗", "改为生成 5 张，消耗"},
       {"开悟", 0, A::None, "手中超过 1 费的牌本回合降到 1，消耗", "降费持续本场战斗，消耗"},
   };
+  static_assert(std::size(cards) == int(Card::Count));
   return cards[static_cast<int>(c)];
 }
 string Name(Copy c) { return string(Def(c.kind).name) + (c.plus ? "+" : ""); }
@@ -127,6 +132,7 @@ const char* Name(Relic r) {
       "草莓",           "灯笼",   "奥利哈钢", "自成型黏土", "开心小花", "小血瓶",
       "会员卡",         "梨",     "芒果",     "李家华夫饼", "锚？？？", "芒果？？？",
       "奥利哈钢？？？", "大蘑菇", "芳香蘑菇", "王室猛毒",   "迷失鬼火"};
+  static_assert(std::size(names) == int(Relic::Count));
   return names[int(r)];
 }
 const char* Description(Relic r) {
@@ -153,17 +159,20 @@ const char* Description(Relic r) {
                             "拾取时失去 15 生命，随机升级两张牌",
                             "开战失去 4 生命",
                             "每打出一张能力牌，对所有敌人造成 8 伤害"};
+  static_assert(std::size(text) == int(Relic::Count));
   return text[int(r)];
 }
 const char* Name(Potion p) {
   static const char* names[]{"火焰药水", "格挡药水", "力量药水",
                              "能量药水", "爆炸药水", "迅捷药水"};
+  static_assert(std::size(names) == int(Potion::Count));
   return names[int(p)];
 }
 const char* Description(Potion p) {
   static const char* desc[]{"对一个目标造成 20 伤害", "获得 12 格挡",
                             "本场获得 2 力量",        "获得 2 能量",
                             "对全体造成 10 伤害",     "抽 3 张牌"};
+  static_assert(std::size(desc) == int(Potion::Count));
   return desc[int(p)];
 }
 }  // namespace act

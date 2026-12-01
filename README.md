@@ -2,6 +2,16 @@
 
 铁甲从密林或暗港出发，第 17 层击败首领后进入巢穴，第 33 层进入荣耀，第 48 层决战。同一副牌贯穿整局。可以全程自己玩，也可以观看 Solver 从相同开局算出的胜线。
 
+## 游戏档案
+
+[打开离线游戏 Wiki](docs/wiki.html)。可按分类、稀有度或地区查找条目，也可用搜索框输入牌名、效果、招式或敌人标识。条目之间可以直接跳转。机制手册列出回合结算、问号房生成、战后奖励和跨章规则。便携包内的同一份档案位于 `docs/wiki.html`。
+
+### 更新档案
+
+在配置好 Python 3 的 CMake 构建目录中运行 `cmake --build 构建目录 --target update_wiki --config Release`，将新生成的单文件 HTML 更新到 `docs/wiki.html` 后随游戏改动一同提交。常规构建会在构建目录生成最新的 `wiki.html`，打包取用这一份。测试 `wiki_is_current` 会检查仓库内的 HTML 与构建产物是否一致。
+
+卡牌、敌人、编队、事件选项、遗物和药水由 `tools/wiki_catalog.cc` 直接读取游戏规则库。连续事件页根据实际可跳转的分支展开。修改结算或抽取规则时也要核对 `tools/wiki/rules.json` 中的中文解释；页面样式和交互在 `tools/wiki/` 内维护。
+
 ## 开始游戏
 
 解压整个 Windows 便携包，双击 `deck_game.exe`。源码工作区里的本版入口是 `dist/campaign/windows/deck_game.exe`。主菜单默认是密林、种子 42。窗口可拖拽调整大小或最大化。

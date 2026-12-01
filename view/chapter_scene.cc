@@ -527,10 +527,7 @@ class ChapterScene final : public cocos2d::Scene {
     Room icon = run_.actual;
     switch (run_.screen) {
       case Screen::Neow: {
-        static const char* ancients[]{"欧洛巴斯", "佩尔",   "特兹卡塔拉",
-                                      "诺奴佩普", "坦克斯", "瓦库"};
-        title = run_.stage == 1 ? "涅奥的赠礼"
-                                : string(ancients[(run_.stage - 2) * 3 + run_.ancient]) + "的赠礼";
+        title = string(AncientName(run_.stage, run_.ancient)) + "的赠礼";
         story = "选择一项祝福，带它走进" + string(Name(run_.region)) + "。";
         icon = Room::Unknown;
         break;
@@ -771,43 +768,10 @@ class ChapterScene final : public cocos2d::Scene {
       ChapterLandscape(canvas_, 16, 87, 210, 172, run_.region);
       MonsterArt(canvas_, model, 120, 107, 6);
       T(model.name, 247, 243, 20, gold);
-      string hint =
-          "敌人头顶显示下一次行动。攻击意图中的乘号表示连续攻击次数。格挡会在新回合开始时清空。";
-      auto id = model.id;
-      if (id == "QUEEN")
-        hint = "女王用魂缚标记每回合先抽的三张牌，每回合只能打出其中一张。击倒女王即可结束战斗。";
-      if (id == "CRUSHER" || id == "ROCKET")
-        hint = "帝皇蟹的两侧分别行动。击倒一侧后，另一侧获得 6 力量和 99 格挡。";
-      if (id == "THE_INSATIABLE")
-        hint = "沙坑从 4 开始倒数。拼命逃脱能争取一回合，同一张逃脱每次打出会变贵。";
-      if (id == "KNOWLEDGE_DEMON")
-        hint = "恶魔会把瓦解加入弃牌堆。瓦解留在手中会在回合末造成伤害，可以用格挡吸收。";
-      if (id == "AEONGLASS")
-        hint = "沙漏带有三层人工制品，能抵消减益。它会积累力量，要提防成长后的连击。";
-      if (id == "TEST_SUBJECT")
-        hint = "实验体会以 200 和 300 生命复活。第二形态的攻击如果穿透格挡会塞入受伤。";
-      if (id == "VANTOM")
-        hint = "滑溜会把前 8 次生命损失压到 1。多段攻击可以连续消耗层数。留意蓄力后的重击。";
-      if (id == "CEREMONIAL_BEAST")
+      string hint = MonsterTip(model.id);
+      if (hint.empty())
         hint =
-            "冲撞会不断叠加力量。生命降到 150 时它会晕眩并失去力量。咆哮后的回合只能打出一张牌。";
-      if (id == "KIN_PRIEST" || id == "KIN_FOLLOWER")
-        hint =
-            "祭司与随从分别行动。击败祭司即可结束战斗。可以集中打祭司，也可以先解决随从以减少反击"
-            "。";
-      if (id == "WATERFALL_GIANT")
-        hint = "巨兽在行动时积蓄蒸汽。击倒后会先泄压预警，下一回合结束时爆炸。爆炸前可以打出格挡。";
-      if (id == "LAGAVULIN_MATRIARCH")
-        hint = "族母有 12 格挡并沉睡。失去生命或睡满三回合才会醒来。可以用这段时间打能力牌。";
-      if (id == "SOUL_FYSH")
-        hint = "呼唤会把受伤塞进弃牌堆。无实体期间每段伤害最多扣 1 血，尖啸会施加易伤。";
-      if (id == "PHROG_PARASITE") hint = "宿主死亡会孵出四只扭动虫。群体攻击可以同时打到它们。";
-      if (id == "SKULKING_COLONY")
-        hint = "硬壳把每个回合的生命损失限制在 20。达到上限后可以把能量留给防守。";
-      if (id == "PHANTASMAL_GARDENER")
-        hint = "每只幽灵鳗当回合首次挨打后获得 6 格挡。注意每只的行动顺序。";
-      if (id == "TERROR_EEL")
-        hint = "生命降到一半时会晕眩，随后施加持续易伤。观察意图安排攻击和格挡。";
+            "敌人头顶显示下一次行动。攻击意图中的乘号表示连续攻击次数。格挡会在新回合开始时清空。";
       Lines(hint, 247, 203, 367, 13, white, 5);
       T("下一步可能见到的行动", 247, 112, 11, muted);
       string moves;
