@@ -192,6 +192,7 @@ struct Fight {
   bool bound_played = false;
   bool draw_locked = false;
   vector<Copy> hand, draw, discard;
+  bool last_play_discarded = false;  // Presentation of the most recently resolved play.
   vector<Enemy> foes;
   vector<Relic> relics;
   vector<Potion> potions;
@@ -266,7 +267,13 @@ struct Event {
 };
 const vector<Event>& Events();
 
+struct BattleLoot {
+  int gold = 0, healed = 0;
+  Relic relic = Relic::Count;
+  Potion potion = Potion::Count;
+};
 struct Run {
+  BattleLoot loot;
   std::uint64_t seed = 0;
   Region region = Region::Grove, origin = Region::Grove;
   int stage = 1, ancient = 0, rare_offset = -5, potion_odds = 40;

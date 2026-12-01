@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
 
 #include "view/adventure_art.h"
@@ -23,6 +24,32 @@ inline void Back(DrawNode* c, int x, int y, int w, int h) {
   c->drawLine(mid - a, mid - b, gold);
   c->drawLine(mid - b, mid + a, gold);
 }
+// The hit area stays in the resting fan while the visible face moves above it.
+constexpr int kPoseAction = 7812;
+inline void Pose(Node* face, Vec2 position, float angle, float scale, bool animate) {
+  face->stopActionByTag(kPoseAction);
+  if (!animate) {
+    face->setPosition(position);
+    face->setScale(scale);
+    face->setRotation(angle);
+    return;
+  }
+  auto* action = Spawn::create(EaseSineOut::create(MoveTo::create(.13f, position)),
+                               EaseSineOut::create(ScaleTo::create(.13f, scale)),
+                               EaseSineOut::create(RotateTo::create(.13f, angle)), nullptr);
+  action->setTag(kPoseAction);
+  face->runAction(action);
+}
+inline void Fan(Node* face, Vec2 origin, int slot, int count, int focus, bool animate) {
+  float offset = (slot - (count - 1) * .5f) * (count > 5 ? 4.f / (count - 1) : 1.f);
+  bool raised = slot == focus;
+  float shift = focus < 0 || raised
+                    ? 0.f
+                    : (slot < focus ? -1.f : 1.f) * (std::abs(slot - focus) == 1 ? 15.f : 6.f);
+  face->setLocalZOrder(raised ? 18 : 2 + slot);
+  Pose(face, origin + Vec2(shift, raised ? 32.f : -1.7f * offset * offset),
+       raised ? 0.f : offset * 4.f, raised ? 1.23f : 1.f, animate);
+}
 inline void Deal(Node* face, Vec2 deck, int order, float pause = 0) {
   const auto size = face->getContentSize();
   auto* back = DrawNode::create();
@@ -32,52 +59,43 @@ inline void Deal(Node* face, Vec2 deck, int order, float pause = 0) {
   back->runAction(Sequence::create(DelayTime::create(delay + .08f), ScaleTo::create(.10f, 0, 1),
                                    RemoveSelf::create(), nullptr));
   Vec2 finish = face->getPosition();
+  float angle = face->getRotation();
   face->setPosition(deck);
   face->setScale(.18f);
   face->setRotation(-16);
-  face->runAction(Sequence::create(DelayTime::create(delay),
-                                   Spawn::create(EaseSineOut::create(MoveTo::create(.25f, finish)),
-                                                 EaseBackOut::create(ScaleTo::create(.25f, 1.f)),
-                                                 RotateTo::create(.23f, 0), nullptr),
-                                   nullptr));
-}
-inline void Lift(Node* face) {
-  face->setLocalZOrder(4);
-  face->runAction(Spawn::create(EaseSineOut::create(MoveBy::create(.13f, {0, 9})),
-                                ScaleTo::create(.13f, 1.05f), nullptr));
+  auto* travel = Sequence::create(DelayTime::create(delay),
+                                  Spawn::create(EaseSineOut::create(MoveTo::create(.25f, finish)),
+                                                EaseBackOut::create(ScaleTo::create(.25f, 1.f)),
+                                                RotateTo::create(.23f, angle), nullptr),
+                                  nullptr);
+  travel->setTag(kPoseAction);
+  face->runAction(travel);
 }
 inline void Aim(DrawNode* pen, Vec2 from, Vec2 to, float time, bool locked) {
   pen->clear();
-  Color4F tint = locked ? Color4F(1.f, .51f, .28f, 1) : Color4F(1.f, .87f, .58f, 1);
-  const Color4F shadow(.13f, .08f, .10f, .95f);
-  Vec2 control = (from + to) * .5f + Vec2(0, 48);
-  float drift = std::fmod(time * 1.4f, 1.f);
-  for (int i = 0; i < 15; ++i) {
-    float t = (i + drift) / 15, u = 1 - t;
+  if ((to - from).lengthSquared() < 36) return;
+  const Color4F shadow(.19f, .055f, .075f, .98f);
+  const Color4F fill = locked ? Color4F(.98f, .29f, .19f, 1) : Color4F(.83f, .23f, .21f, 1);
+  const Color4F light = locked ? Color4F(1, .68f, .39f, 1) : Color4F(.99f, .46f, .32f, 1);
+  Vec2 control(from.x + (to.x - from.x) * .16f, std::max(from.y, to.y) + 24.f);
+  float drift = std::fmod(time * 1.5f, 1.f);
+  int count = std::clamp(int((to - from).length() / 8.f), 6, 26);
+  for (int i = 0; i < count; ++i) {
+    float t = (i + drift) / count, u = 1.f - t;
     Vec2 p = from * (u * u) + control * (2 * u * t) + to * (t * t);
-    pen->drawSolidCircle(p, 2.8f, 0, 7, shadow);
-    pen->drawSolidCircle(p, 1.9f, 0, 7, tint);
+    Vec2 d = ((control - from) * u + (to - control) * t).getNormalized(), n(-d.y, d.x);
+    float w = 2.6f + 3.8f * t;
+    Vec2 left = p - d * 3 + n * w, right = p - d * 3 - n * w, nose = p + d * 3;
+    pen->drawTriangle(left, nose + d * 2, right, shadow);
+    pen->drawTriangle(left, nose, right, fill);
+    pen->drawSegment(left, nose, .6f, light);
   }
   Vec2 d = (to - control).getNormalized(), n(-d.y, d.x);
-  pen->drawTriangle(to + d * 2, to - d * 13 + n * 6, to - d * 13 - n * 6, shadow);
-  pen->drawTriangle(to, to - d * 11 + n * 4, to - d * 11 - n * 4, tint);
-  if (locked) {
-    float r = 16 + 2 * std::sin(time * 6);
-    for (int i = 0; i < 4; ++i) {
-      float angle = i * 1.5707963f;
-      Vec2 v(std::cos(angle), std::sin(angle));
-      pen->drawSegment(to + v * r, to + v * (r + 6), 1.3f, tint);
-    }
-    for (int sx : {-1, 1})
-      for (int sy : {-1, 1}) {
-        Vec2 corner = to + Vec2(sx * (r + 11), sy * (r + 8));
-        Vec2 h = corner - Vec2(8 * sx, 0), v = corner - Vec2(0, 8 * sy);
-        pen->drawSegment(corner, h, 2.25f, shadow);
-        pen->drawSegment(corner, v, 2.25f, shadow);
-        pen->drawSegment(corner, h, 1.15f, tint);
-        pen->drawSegment(corner, v, 1.15f, tint);
-      }
-  }
+  float size = locked ? 14.f + std::sin(time * 6.f) : 12.f;
+  pen->drawTriangle(to + d * 3, to - d * size + n * size * .78f, to - d * size - n * size * .78f,
+                    shadow);
+  pen->drawTriangle(to, to - d * size + n * size * .66f, to - d * size - n * size * .66f, fill);
+  pen->drawSegment(to - d * size + n * size * .66f, to, .85f, light);
 }
 inline void Impact(Node* scene, Vec2 pos) {
   auto* flash = DrawNode::create();
@@ -94,25 +112,39 @@ inline void Impact(Node* scene, Vec2 pos) {
       Sequence::create(Spawn::create(ScaleTo::create(.22f, 1.6f), FadeOut::create(.22f), nullptr),
                        RemoveSelf::create(), nullptr));
 }
-inline void Cast(Node* scene, int picture, Vec2 from, Vec2 to, const std::vector<Vec2>& hits = {}) {
-  auto* card = Face(scene, 0, 0, 52, 65);
-  card->setLocalZOrder(34);
+inline void Cast(Node* scene, int picture, Vec2 from, Vec2 to, const std::vector<Vec2>& hits = {},
+                 Node* face = nullptr, Vec2 discard = {449, 120}) {
+  auto* card = face;
+  if (card) {
+    card->retain();
+    card->stopAllActions();
+    card->removeFromParent();
+    scene->addChild(card);
+    card->release();
+  } else {
+    card = Face(scene, 0, 0, 52, 65);
+    auto* frame = DrawNode::create();
+    card->addChild(frame);
+    ui::Panel(frame, 0, 0, 52, 65, 0x352b2c, 0xe7be79);
+    CardPicture(frame, picture, 3, 6, 46, 54);
+  }
   card->setPosition(from);
+  card->setLocalZOrder(34);
   card->setCascadeOpacityEnabled(true);
-  auto* frame = DrawNode::create();
-  card->addChild(frame);
-  ui::Panel(frame, 0, 0, 52, 65, 0x352b2c, 0xe7be79);
-  CardPicture(frame, picture, 3, 6, 46, 54);
+  Vec2 played(245, 185);
+  ccBezierConfig arc{{played.x + 76, played.y + 28}, {discard.x - 32, discard.y + 50}, discard};
   card->runAction(Sequence::create(
-      Spawn::create(MoveBy::create(.085f, {0, 13}), ScaleTo::create(.085f, 1.12f), nullptr),
-      Spawn::create(EaseSineIn::create(MoveTo::create(.18f, to)), ScaleTo::create(.18f, .32f),
-                    RotateTo::create(.18f, 12), FadeTo::create(.18f, 150), nullptr),
+      Spawn::create(EaseSineOut::create(MoveTo::create(.13f, played)),
+                    ScaleTo::create(.13f, face ? .84f : 1.2f), RotateTo::create(.13f, 0), nullptr),
       CallFunc::create([scene, to, hits] {
         if (hits.empty())
           Impact(scene, to);
         else
           for (auto p : hits) Impact(scene, p);
       }),
+      DelayTime::create(.06f),
+      Spawn::create(EaseSineIn::create(BezierTo::create(.23f, arc)), ScaleTo::create(.23f, .12f),
+                    RotateTo::create(.23f, 22), FadeTo::create(.23f, 100), nullptr),
       RemoveSelf::create(), nullptr));
 }
 }  // namespace arena::motion

@@ -643,6 +643,7 @@ bool Apply(Fight& f, Action a) {
   if (Has(f, Relic::LostWisp) && (card.kind == Card::DemonForm || card.kind == Card::Inflame))
     for (auto& e : f.foes)
       if (e.Alive()) DamageEnemy(e, 8);
+  f.last_play_discarded = discard;
   if (discard) f.discard.push_back(card);
   Result(f);
   f.last =

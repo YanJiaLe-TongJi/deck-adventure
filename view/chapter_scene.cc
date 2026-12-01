@@ -85,10 +85,57 @@ class ChapterScene final : public cocos2d::Scene {
       seed_ = to_string(run_.seed);
     }
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
-    touch->onTouchBegan = [this](cocos2d::Touch*, cocos2d::Event*) { return !PageTurning(this); };
+    touch->onTouchBegan = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      if (PageTurning(this) || ending_fight_ || reward_flying_) return false;
+      press_ = t->getLocation();
+      pressed_card_ = !menu_ && !inventory_ && !replaying_ && run_.screen == Screen::Fight
+                          ? HandAt(press_)
+                          : -1;
+      dragging_ = false;
+      return true;
+    };
+    touch->onTouchMoved = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      if (pressed_card_ < 0 || PageTurning(this)) return;
+      auto pos = t->getLocation();
+      if (!dragging_ && pos.y > press_.y + 12) {
+        dragging_ = true;
+        selected_ = pressed_card_;
+        ApplyFocus(selected_);
+        DrawAim();
+      }
+      if (dragging_) {
+        pointer_ = pos;
+        pointing_at_ = EnemyAt(pos);
+        if (Def(run_.fight.hand[selected_].kind).aim != Aim::Enemy) {
+          hand_faces_[selected_]->stopActionByTag(motion::kPoseAction);
+          hand_faces_[selected_]->setPosition(pos);
+        }
+      }
+    };
+    touch->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*) {
+      pressed_card_ = -1;
+      if (dragging_) CancelAim();
+      dragging_ = false;
+    };
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
       if (PageTurning(this)) return;
       auto pos = t->getLocation();
+      int pressed = pressed_card_;
+      pressed_card_ = -1;
+      if (dragging_) {
+        dragging_ = false;
+        if (selected_ < 0) return;
+        int target = EnemyAt(pos);
+        if (Def(run_.fight.hand[selected_].kind).aim == Aim::Enemy ? target >= 0 : pos.y > 155)
+          Do({Input::Cast, selected_, target >= 0 ? target : target_});
+        else
+          CancelAim();
+        return;
+      }
+      if (pressed >= 0 && HandAt(pos) == pressed && (selected_ < 0 || EnemyAt(pos) < 0)) {
+        SelectCard(pressed);
+        return;
+      }
       for (auto i = hits_.rbegin(); i != hits_.rend(); ++i)
         if (i->box.containsPoint(pos)) {
           auto fn = i->fn;
@@ -101,7 +148,10 @@ class ChapterScene final : public cocos2d::Scene {
     mouse->onMouseMove = [this](cocos2d::EventMouse* event) {
       if (PageTurning(this)) return;
       Vec2 pos(event->getCursorX(), event->getCursorY());
+      cursor_ = pos;
       if (!menu_) {
+        if (!inventory_ && run_.screen == Screen::Reward && reward_cards_ && !reward_flying_)
+          RewardHover(pos);
         if (!inventory_ && run_.screen == Screen::Fight) {
           if (selected_ >= 0) {
             pointer_ = pos;
@@ -109,7 +159,7 @@ class ChapterScene final : public cocos2d::Scene {
           } else
             HandPreview(pos);
         }
-        if (!inventory_ && run_.screen == Screen::Shop) ShopPreview(pos);
+        if (!reward_receipt_ && !inventory_ && run_.screen == Screen::Shop) ShopPreview(pos);
         if (inventory_ && tab_ <= 1) InventoryPreview(pos);
         return;
       }
@@ -144,13 +194,14 @@ class ChapterScene final : public cocos2d::Scene {
     return true;
   }
   void update(float dt) override {
-    if (aim_ && !PageTurning(this)) {
+    if (aim_ && !ending_fight_ && !PageTurning(this)) {
       aim_time_ += dt;
-      motion::Aim(aim_, CardCenter(selected_),
+      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68),
                   pointing_at_ >= 0 ? EnemyCenter(pointing_at_) : pointer_, aim_time_,
                   pointing_at_ >= 0);
     }
-    if (PageTurning(this) || !replaying_ || !autoplay_ || inventory_ || replay_pos_ >= line_.size())
+    if (ending_fight_ || PageTurning(this) || !replaying_ || !autoplay_ || inventory_ ||
+        replay_pos_ >= line_.size())
       return;
     elapsed_ += dt;
     if (elapsed_ >= (prefs_.fast ? 0.20f : 0.55f)) {
@@ -248,6 +299,7 @@ class ChapterScene final : public cocos2d::Scene {
     Render();
   }
   void MainMenu() {
+    reward_cards_ = reward_receipt_ = false;
     if (replaying_) {
       replaying_ = autoplay_ = false;
       line_.clear();
@@ -277,6 +329,7 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void Resume() {
     EnsureTarget();
+    if (run_.screen == Screen::Reward) BeginRewards();
     menu_ = editing_ = false;
     region_ = run_.origin;
     seed_ = to_string(run_.seed);
@@ -306,6 +359,7 @@ class ChapterScene final : public cocos2d::Scene {
     Render();
   }
   void Do(Input a, bool playback_step = false) {
+    if (reward_flying_ || ending_fight_) return;
     hovered_card_ = -1;
     if (replaying_ && !playback_step) return;
     auto prev = run_.screen;
@@ -328,12 +382,18 @@ class ChapterScene final : public cocos2d::Scene {
         if (!impacts.empty()) destination = center * (1.f / impacts.size());
       }
     }
+    Vec2 cast_from = cast && a.index < int(hand_faces_.size()) ? hand_faces_[a.index]->getPosition()
+                                                               : CardCenter(a.index);
     selected_ = -1;
     if (!Execute(run_, a)) {
       notice_ =
           prev == Screen::Fight ? "无法打出这张牌，请查看费用、目标或回合限制" : "当前无法选择此项";
     } else {
-      if (cast) motion::Cast(this, picture, CardCenter(a.index), destination, impacts);
+      if (run_.screen == Screen::Reward && prev != Screen::Reward) BeginRewards();
+      if (cast)
+        motion::Cast(this, picture, cast_from, destination, impacts,
+                     a.index < int(hand_faces_.size()) ? hand_faces_[a.index] : nullptr,
+                     run_.fight.last_play_discarded ? Vec2(602, 135) : Vec2(245, 212));
       if (run_.screen == Screen::Fight) {
         deal_after_entry_ = prev != Screen::Fight;
         deal_count_ = prev != Screen::Fight || turn != run_.fight.turn
@@ -343,14 +403,27 @@ class ChapterScene final : public cocos2d::Scene {
       notice_ = replaying_ || save_.Record(a, run_) ? "" : "本局无法写入存档";
       if (prev != run_.screen || a.type == Input::Option) {
         page_num_ = 0;
-        hand_page_ = 0;
       }
       if (run_.screen == Screen::Fight) {
         if (prev != Screen::Fight) target_ = 0;
         EnsureTarget();
-        const auto& f = run_.fight;
-        if (hand_page_ * 5 >= int(f.hand.size())) hand_page_ = 0;
       }
+    }
+    if (prev == Screen::Fight && run_.screen == Screen::Reward) {
+      if (aim_) {
+        aim_->removeFromParent();
+        aim_ = nullptr;
+      }
+      ending_fight_ = true;
+      runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(.40f),
+                                          cocos2d::CallFunc::create([this] {
+                                            ending_fight_ = false;
+                                            fade_reward_ = true;
+                                            Render();
+                                            fade_reward_ = false;
+                                          }),
+                                          nullptr));
+      return;
     }
     Render();
   }
@@ -393,7 +466,38 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Key(K k) {
-    if (PageTurning(this)) return;
+    if (PageTurning(this) || ending_fight_ || reward_flying_) return;
+    if (!menu_ && !inventory_ && !replaying_ &&
+        (reward_receipt_ || run_.screen == Screen::Reward)) {
+      if (k == K::KEY_ESCAPE && reward_cards_) {
+        OpenRewardCards(false);
+        return;
+      }
+      if (reward_receipt_ && (k == K::KEY_ENTER || k == K::KEY_SPACE)) {
+        LeaveRewards();
+        return;
+      }
+      if (!reward_receipt_ && (k == K::KEY_ENTER || k == K::KEY_SPACE) && !reward_cards_) {
+        OpenRewardCards(true);
+        return;
+      }
+      if (k >= K::KEY_1 && k <= K::KEY_9) {
+        int index = int(k) - int(K::KEY_1);
+        if (!reward_receipt_ && reward_cards_ && index <= int(run_.offer.size()))
+          TakeReward(index);
+        else if (!reward_receipt_ && !reward_cards_ && index == 0)
+          OpenRewardCards(true);
+        return;
+      }
+      if (k == K::KEY_H && !reward_receipt_) {
+        if (!reward_cards_)
+          OpenRewardCards(true);
+        else
+          TakeReward(Recommend(run_).index);
+        return;
+      }
+      if (reward_receipt_ && k != K::KEY_ESCAPE) return;
+    }
     if (selected_ >= 0 && k == K::KEY_ESCAPE) {
       CancelAim();
       return;
@@ -507,8 +611,11 @@ class ChapterScene final : public cocos2d::Scene {
     Box(canvas_, 0, 325, 640, 35, 0x28252a);
     Box(canvas_, 0, 326, 640, 1, 0xb18f59);
     Box(canvas_, 0, 325, 640, 1, edge);
-    T(("第 " + to_string(run_.stage) + " 章 / ") + Name(run_.region), 12, 344, 16, gold);
-    T("第 " + to_string(Floor(run_)) + " 层", 132, 342, 11, muted);
+    T(("第 " + to_string(reward_receipt_ ? reward_stage_ : run_.stage) + " 章 / ") +
+          Name(reward_receipt_ ? reward_region_ : run_.region),
+      12, 344, 16, gold);
+    T("第 " + to_string(reward_receipt_ ? reward_floor_ : Floor(run_)) + " 层", 132, 342, 11,
+      muted);
     Box(canvas_, 200, 343, 4, 4, 0xdd8a78);
     Box(canvas_, 205, 343, 4, 4, 0xdd8a78);
     Box(canvas_, 201, 340, 7, 4, 0xc57569);
@@ -517,7 +624,10 @@ class ChapterScene final : public cocos2d::Scene {
     Box(canvas_, 319, 340, 4, 7, 0xf0c477);
     T("生命 " + to_string(run_.player.hp) + " / " + to_string(run_.player.max_hp), 212, 342, 12,
       red);
-    T("金币 " + to_string(run_.player.gold), 328, 342, 12, gold);
+    bool settling =
+        !inventory_ && !replaying_ && (run_.screen == Screen::Reward || reward_receipt_);
+    int displayed_gold = run_.player.gold - (settling && !collected_[0] ? loot_.gold : 0);
+    T("金币 " + to_string(displayed_gold), 328, 342, 12, gold);
     Btn(429, 331, 102, 23, "行囊  D", [this] { Inventory(); });
     Btn(539, 331, 88, 23, "主菜单  Esc", [this] { MainMenu(); });
   }
@@ -998,7 +1108,10 @@ class ChapterScene final : public cocos2d::Scene {
     const unsigned rim = active ? RarityInk(Grade(card.kind)) : 0x706967;
     const bool compact = h < 140;
     const int titleHeight = compact ? 18 : 25, footer = compact ? 13 : 18;
-    const int artHeight = compact ? 39 : 76;
+    const int artHeight = compact ? 37 : 47;
+    if (compact && active) {
+      paint->drawRect({-1, -1}, {float(w + 1), float(h + 1)}, {.29f, .85f, .76f, .78f});
+    }
     Panel(paint, x, y, w, h, active ? 0x302a2c : 0x27262b, rim);
     Box(paint, x + 2, y + 2, w - 4, footer, 0x222128);
     int imgTop = y + h - titleHeight - 1;
@@ -1011,7 +1124,7 @@ class ChapterScene final : public cocos2d::Scene {
     Text(face, cost, x + 11, y + h - titleHeight / 2, compact ? 10 : 12, gold, Align::kCenter);
     Text(face, Name(card), x + 21, y + h - titleHeight / 2, compact ? 10 : 13,
          active ? white : muted);
-    int size = compact ? 9 : 11;
+    int size = compact ? 9 : 10;
     auto lines = Wrapped(Description(card), w - 10, size);
     for (int i = 0; i < std::min(int(lines.size()), compact ? 3 : 4); ++i)
       Text(face, lines[i], x + 5, imgTop - artHeight - 9 - i * (size + 4), size,
@@ -1021,23 +1134,224 @@ class ChapterScene final : public cocos2d::Scene {
          compact ? 9 : 10, rim, Align::kRight);
     return face;
   }
-  void RewardView(const string& story) {
-    Landscape(canvas_, Illustration::Reward, 0, 26, 640, 298);
-    canvas_->drawSolidRect({0, 26}, {640, 324}, {.055f, .06f, .085f, .82f});
-    DisplayText("战斗胜利", 320, 302, 23, gold);
-    Lines(story, 22, 279, 590, 10, white, 2);
+  void BeginRewards() {
+    reward_cards_ = reward_receipt_ = false;
+    reward_region_ = run_.region;
+    reward_stage_ = run_.stage;
+    reward_floor_ = Floor(run_);
+    loot_ = run_.loot;
+    collected_.fill(false);
+  }
+  void OpenRewardCards(bool open) {
+    if (replaying_ || reward_flying_) return;
+    reward_cards_ = open;
+    Paint();
+    UpdateTitle();
+  }
+  void LeaveRewards() {
+    if (replaying_ || reward_flying_) return;
+    if (reward_receipt_) {
+      reward_receipt_ = false;
+      Render();
+    } else {
+      Do({Input::Option, int(run_.offer.size())});
+    }
+  }
+  void TakeReward(int index) {
+    if (replaying_ || reward_flying_ || reward_receipt_ || opening_cards_) return;
+    const bool take = index < int(run_.offer.size());
+    reward_result_ = take ? "已加入牌组  ·  " + Name(Copy{run_.offer[index], run_.upgrades[index]})
+                          : "已跳过卡牌";
+    // Save the same decision as the Solver before the decorative flight starts.
+    Input choice{Input::Option, index};
+    if (!Execute(run_, choice)) return;
+    notice_ = save_.Record(choice, run_) ? "" : "本局无法写入存档";
+    reward_cards_ = false;
+    reward_receipt_ = true;
+    page_num_ = 0;
+    if (!take || index >= int(reward_faces_.size())) {
+      Paint();
+      UpdateTitle();
+      return;
+    }
+    reward_flying_ = true;
+    for (int i = 0; i < int(reward_faces_.size()); ++i) {
+      auto* face = reward_faces_[i];
+      face->stopAllActions();
+      if (i != index) {
+        face->runAction(cocos2d::Spawn::create(cocos2d::ScaleTo::create(.18f, .81f),
+                                               cocos2d::FadeOut::create(.18f), nullptr));
+        continue;
+      }
+      face->setLocalZOrder(25);
+      auto start = face->getPosition();
+      cocos2d::ccBezierConfig arc{{start.x, start.y + 64}, {414, 339}, {478, 342}};
+      face->runAction(cocos2d::Sequence::create(
+          cocos2d::Spawn::create(
+              cocos2d::EaseSineInOut::create(cocos2d::BezierTo::create(.36f, arc)),
+              cocos2d::ScaleTo::create(.36f, .08f), cocos2d::RotateTo::create(.36f, 14), nullptr),
+          cocos2d::CallFunc::create([this] {
+            reward_flying_ = false;
+            Paint();
+            motion::Impact(this, {478, 342});
+            UpdateTitle();
+          }),
+          nullptr));
+    }
+  }
+  void RewardHover(Vec2 pos) {
+    int focus = -1;
+    for (int i = 0; i < int(reward_faces_.size()); ++i)
+      if (Rect(139 + 124 * i, 88, 114, 143).containsPoint(pos)) focus = i;
+    if (focus < 0 && reward_hover_ >= 0 &&
+        reward_faces_[reward_hover_]->getBoundingBox().containsPoint(pos))
+      focus = reward_hover_;
+    if (reward_hover_ == focus) return;
+    reward_hover_ = focus;
+    for (int i = 0; i < int(reward_faces_.size()); ++i) {
+      auto* face = reward_faces_[i];
+      face->setLocalZOrder(i == focus ? 18 : 3);
+      // Hover only changes scale; the opening spread can finish under the cursor.
+      face->stopActionByTag(motion::kPoseAction);
+      auto* scale =
+          cocos2d::EaseSineOut::create(cocos2d::ScaleTo::create(.12f, i == focus ? 1.23f : 1.f));
+      scale->setTag(motion::kPoseAction);
+      face->runAction(scale);
+    }
+  }
+  int LootPicture(int row) const {
+    if (row == 1) return int(loot_.relic);
+    return int(Relic::Count) + int(loot_.potion);
+  }
+  void LootIcon(DrawNode* pen, int row, int x, int y) {
+    if (row != 0) {
+      ItemPicture(pen, LootPicture(row), x - 7, y - 7, 15);
+      return;
+    }
+    for (int dx : {-2, 2}) {
+      Vec2 center(float(x + dx), float(y + dx / 2));
+      pen->drawSolidCircle(center, 4.5f, 0, 8, {.73f, .49f, .18f, 1});
+      pen->drawCircle(center, 3.2f, 0, 8, false, {1, .83f, .41f, 1});
+    }
+  }
+  void CollectLoot(int row, Vec2 from) {
+    if (replaying_ || collected_[row]) return;
+    collected_[row] = true;
+    removed_row_ = row;
+    Paint();
+    removed_row_ = -1;
+    auto* icon = DrawNode::create();
+    addChild(icon, 30);
+    LootIcon(icon, row, 0, 0);
+    icon->setPosition(from);
+    Vec2 dest(row == 0 ? 321.f : 478.f, 343);
+    cocos2d::ccBezierConfig arc{{from.x + 20, from.y + 65}, {dest.x - 36, 350}, dest};
+    icon->runAction(cocos2d::Sequence::create(
+        cocos2d::EaseSineInOut::create(cocos2d::BezierTo::create(.32f, arc)),
+        cocos2d::CallFunc::create([this, dest] { motion::Impact(this, dest); }),
+        cocos2d::RemoveSelf::create(), nullptr));
+    UpdateTitle();
+  }
+  DrawNode* LootRow(DrawNode* panel, int row) {
+    auto* strip = DrawNode::create();
+    panel->addChild(strip, 1);
+    if (removed_row_ >= 0 && row > removed_row_) {
+      strip->setPositionY(-29);
+      strip->runAction(cocos2d::EaseSineOut::create(cocos2d::MoveTo::create(.16f, Vec2::ZERO)));
+    }
+    return strip;
+  }
+  void RewardView() {
+    Landscape(canvas_, Illustration(reward_region_), 0, 26, 640, 299);
+    HeroArt(canvas_, 77, 170, 105, 111);
+    auto* shade = cocos2d::LayerColor::create({7, 9, 13, 212}, 640, 299);
+    shade->setPosition(0, 26);
+    page_->addChild(shade);
+    if (fade_reward_) {
+      shade->setOpacity(0);
+      shade->runAction(cocos2d::FadeTo::create(.22f, 212));
+    }
+    auto* panel = DrawNode::create();
+    page_->addChild(panel, 2);
+    if (!reward_cards_) {
+      Panel(panel, 226, 69, 188, 169, 0x344349, 0x5b7072);
+      Panel(panel, 232, 75, 176, 154, 0x192429, 0x202e32);
+    }
+    const int banner = reward_cards_ ? 268 : 246;
+    for (int x : {205, 402}) {
+      Panel(panel, x, banner - 15, 33, 21, 0x987652, 0x4a392d);
+      Box(panel, x + 3, banner - 13, 26, 2, 0xb99465);
+    }
+    Panel(panel, 224, banner - 9, 192, 29, 0xba996d, 0x65503b);
+    Box(panel, 227, banner + 17, 186, 2, 0xe2bf8e);
+    Text(panel, reward_cards_ ? "选择一张牌" : "战利品", 320, banner + 6, 18, 0x322921,
+         Align::kCenter);
+    if (removed_row_ < 0) {
+      panel->setPositionY(-9);
+      panel->runAction(cocos2d::EaseSineOut::create(cocos2d::MoveTo::create(.18f, Vec2::ZERO)));
+    }
+    if (!reward_cards_) {
+      int y = 206;
+      for (int row = 0; row < 3; ++row) {
+        if (collected_[row] || (row == 0 && loot_.gold == 0) ||
+            (row == 1 && loot_.relic == Relic::Count) ||
+            (row == 2 && loot_.potion == Potion::Count))
+          continue;
+        auto label = row == 0 ? to_string(loot_.gold) + " 金币"
+                              : string(row == 1 ? Name(loot_.relic) : Name(loot_.potion));
+        auto* strip = LootRow(panel, row);
+        Panel(strip, 239, y - 11, 162, 24, 0x355659, 0x668f8e);
+        LootIcon(strip, row, 251, y);
+        Text(strip, label, 266, y, 11, white);
+        ClickBox(239, y - 11, 162, 24, [this, row, y] { CollectLoot(row, {251.f, float(y)}); });
+        y -= 29;
+      }
+      int card_y = y;
+      reward_card_y_ = y;
+      Rect row(239, card_y - 11, 162, 24);
+      auto* card_row = LootRow(panel, 3);
+      Button(card_row, card_row, row, reward_receipt_ ? reward_result_ : "将一张牌添加到牌组",
+             reward_receipt_ ? 0x303c39 : 0x385e60, reward_receipt_ ? 0x52665d : 0x74a6a1, white);
+      if (!reward_receipt_) motion::Back(card_row, 245, card_y - 6, 10, 14);
+      if (!reward_receipt_) ClickBox(239, card_y - 11, 162, 24, [this] { OpenRewardCards(true); });
+      Btn(
+          516, 64, 97, 29, reward_receipt_ ? "前进   >" : "跳过选牌", [this] { LeaveRewards(); },
+          true);
+      if (loot_.healed > 0)
+        Text(panel, "燃烧之血  ·  回复 " + to_string(loot_.healed) + " 生命", 320, 87, 9, muted,
+             Align::kCenter);
+      Footer("点击战利品收取  ·  离开时自动收取剩余金币与物品", false);
+      return;
+    }
     for (int i = 0; i < int(run_.offer.size()); ++i) {
       Copy card{run_.offer[i], run_.upgrades[i]};
-      const auto& def = Def(card.kind);
-      int x = 77 + 166 * i;
-      CardFace(card, x, 73, 154, 178, def.cost < 0 ? "X" : to_string(def.cost), to_string(i + 1),
-               true);
-      ClickBox(x, 73, 154, 178, [this, i] { Do({Input::Option, i}); });
+      auto& def = Def(card.kind);
+      int x = 139 + 124 * i;
+      auto* face = CardFace(card, x, 88, 114, 143, def.cost < 0 ? "X" : to_string(def.cost),
+                            to_string(i + 1), true);
+      reward_faces_.push_back(face);
+      auto finish = face->getPosition();
+      face->setCascadeOpacityEnabled(true);
+      face->setOpacity(75);
+      face->setPosition(320, finish.y - 5);
+      face->runAction(cocos2d::Spawn::create(
+          cocos2d::EaseCubicActionOut::create(cocos2d::MoveTo::create(.48f, finish)),
+          cocos2d::FadeIn::create(.42f), nullptr));
     }
-    int skip = int(run_.offer.size());
-    Btn(256, 35, 128, 27, "跳过奖励   " + to_string(skip + 1),
-        [this, skip] { Do({Input::Option, skip}); });
-    Footer("选择一张牌加入牌组，或跳过本次奖励");
+    opening_cards_ = true;
+    panel->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(.28f),
+                                               cocos2d::CallFunc::create([this] {
+                                                 opening_cards_ = false;
+                                                 UpdateTitle();
+                                               }),
+                                               nullptr));
+    RewardHover(cursor_);
+    ClickBox(119, 69, 404, 176, [this] {
+      RewardHover(press_);
+      if (reward_hover_ >= 0) TakeReward(reward_hover_);
+    });
+    Btn(270, 40, 100, 24, "跳过", [this] { TakeReward(int(run_.offer.size())); });
+    Footer("选择一张牌加入牌组  ·  Esc 返回战利品", false);
   }
   void ShopItem(int i, int j, const Choice& item, bool available) {
     const int x = 245 + (j % 2) * 192, y = 204 - (j / 2) * 75;
@@ -1117,10 +1431,7 @@ class ChapterScene final : public cocos2d::Scene {
       default:
         break;
     }
-    if (run_.screen == Screen::Reward) {
-      RewardView(story);
-      return;
-    }
+
     DisplayText(title, 122, 301, title.size() > 26 ? 15 : 20, gold);
     T(select ? "你的牌组" : run_.screen == Screen::Shop ? "货架" : "可选行动", 247, 300, 14, white);
     Illustration picture = Illustration::Shrine;
@@ -1249,7 +1560,11 @@ class ChapterScene final : public cocos2d::Scene {
     for (int k = 0; k < int(lines.size()) && k < 4; ++k)
       Text(overlay, lines[k], 21, 169 - k * 14, 11, white);
   }
-  Vec2 CardCenter(int index) const { return {float(62 + (index % 5) * 102), 98}; }
+  Vec2 CardCenter(int index) const {
+    int count = int(run_.fight.hand.size());
+    float spacing = std::min(87.f, 394.f / std::max(1, count - 1));
+    return {267.f + (index - (count - 1) * .5f) * spacing, 98.f};
+  }
   Vec2 EnemyCenter(int i) const {
     int n = int(run_.fight.foes.size());
     if (!n) return {500, 225};
@@ -1266,10 +1581,46 @@ class ChapterScene final : public cocos2d::Scene {
         return i;
     return -1;
   }
+  void ApplyFocus(int index) {
+    int focus = index;
+    for (int j = 0; j < int(hand_faces_.size()); ++j)
+      motion::Fan(hand_faces_[j], CardCenter(j), j, int(hand_faces_.size()), focus, true);
+  }
+  int HandAt(Vec2 pos) const {
+    int best = -1;
+    float distance = 51.f;
+    if (pos.y >= 28 && pos.y <= 158)
+      for (int j = 0; j < int(hand_faces_.size()); ++j) {
+        float dx = std::abs(pos.x - CardCenter(j).x);
+        if (dx < distance) {
+          distance = dx;
+          best = j;
+        }
+      }
+    if (best < 0 && hovered_card_ >= 0 && hovered_card_ < int(hand_faces_.size()) &&
+        hand_faces_[hovered_card_]->getBoundingBox().containsPoint(pos))
+      return hovered_card_;
+    return best;
+  }
+  void DrawAim() {
+    if (selected_ < 0 || Def(run_.fight.hand[selected_].kind).aim != Aim::Enemy) return;
+    if (!aim_) {
+      aim_ = DrawNode::create();
+      page_->addChild(aim_, 22);
+    }
+    pointer_ = CardCenter(selected_) + Vec2(0, 97);
+    pointing_at_ = -1;
+  }
   void CancelAim() {
-    selected_ = -1;
+    selected_ = pressed_card_ = hovered_card_ = -1;
+    dragging_ = false;
+    if (aim_) {
+      aim_->removeFromParent();
+      aim_ = nullptr;
+    }
+    ApplyFocus(-1);
     notice_.clear();
-    Render();
+    UpdateTitle();
   }
   void SelectCard(int i) {
     if (replaying_) return;
@@ -1283,40 +1634,27 @@ class ChapterScene final : public cocos2d::Scene {
       return;
     }
     selected_ = i;
-    pointing_at_ = -1;
-    pointer_ = CardCenter(i) + Vec2(0, 60);
-    notice_.clear();
-    Render();
+    ApplyFocus(i);
+    DrawAim();
+    UpdateTitle();
   }
   void HandPreview(Vec2 pos) {
-    int index = -1;
-    for (int j = 0; j < 5 && hand_page_ * 5 + j < int(run_.fight.hand.size()); ++j)
-      if (Rect(13 + j * 102, 30, 98, 119).containsPoint(pos)) index = hand_page_ * 5 + j;
+    int index = HandAt(pos);
     if (index == hovered_card_) return;
     hovered_card_ = index;
-    page_->removeChildByName("card-preview");
-    if (index < 0) return;
-    auto card = run_.fight.hand[index];
-    auto* panel = DrawNode::create();
-    page_->addChild(panel, 8, "card-preview");
-    int x = std::min(13 + (index % 5) * 102, 410);
-    auto lines = Wrapped(Description(card), 211, 11);
-    int h = 33 + int(lines.size()) * 15;
-    Panel(panel, x, 149, 222, h, 0x24232b, RarityInk(Grade(card.kind)));
-    Text(panel, Name(card), x + 8, 149 + h - 12, 12, gold);
-    for (int k = 0; k < int(lines.size()); ++k)
-      Text(panel, lines[k], x + 8, 149 + h - 30 - k * 15, 11, white);
+    ApplyFocus(index);
   }
   void FightView() {
     const auto& f = run_.fight;
+    Landscape(canvas_, Illustration(run_.region), 0, 26, 640, 299);
+    canvas_->drawSolidRect({0, 293}, {640, 325}, {.05f, .065f, .08f, .76f});
+    canvas_->drawSolidRect({0, 26}, {640, 168}, {.05f, .065f, .08f, .65f});
     T(run_.encounter->name, 13, 306, 17, gold);
     T("回合 " + to_string(f.turn), 252, 305, 12, white);
     int total = 0;
     for (const auto& e : f.foes) total += Threat(f, e);
     T("敌方预计攻击 " + to_string(total), 380, 305, 12, red);
     Btn(548, 295, 79, 20, "敌情  I", [this] { Intel(); });
-    Panel(canvas_, 9, 168, 622, 126, paper, 0x876943);
-    Landscape(canvas_, Illustration(run_.region), 11, 170, 618, 122);
     HeroArt(canvas_, 77, 170, 105, 111);
     Panel(canvas_, 16, 270, 104, 19, dark, edge);
     T("铁甲战士  盾 " + to_string(f.block), 23, 280, 10, blue);
@@ -1370,10 +1708,12 @@ class ChapterScene final : public cocos2d::Scene {
     }
     motion::Back(canvas_, 538, 123, 15, 21);
     motion::Back(canvas_, 541, 125, 15, 21);
-    T("抽牌堆 " + to_string(f.draw.size()), 565, 136, 11, gold);
-    const int start_card = hand_page_ * 5, n = std::min(5, int(f.hand.size()) - start_card);
+    T(to_string(f.draw.size()), 562, 136, 11, gold);
+    motion::Back(canvas_, 593, 124, 15, 21);
+    T(to_string(f.discard.size()), 614, 136, 11, muted);
+    const int n = int(f.hand.size());
     for (int j = 0; j < n; ++j) {
-      int i = start_card + j, x = 13 + j * 102;
+      int i = j, x = int(CardCenter(i).x) - 49;
       auto card = f.hand[i];
       bool ok = Legal(f, {Action::Play, i, target_});
       int cost = Cost(f, card);
@@ -1382,42 +1722,21 @@ class ChapterScene final : public cocos2d::Scene {
                             : cost < 0 ? "X"
                                        : to_string(cost),
                             to_string((i + 1) % 10), ok);
-      if (i == selected_)
-        motion::Lift(face);
-      else if (deal_count_ && i >= int(f.hand.size()) - deal_count_)
+      hand_faces_.push_back(face);
+      motion::Fan(face, CardCenter(i), j, n, selected_, false);
+      if (deal_count_ && i >= int(f.hand.size()) - deal_count_)
         motion::Deal(face, {549, 135}, i - std::max(0, int(f.hand.size()) - deal_count_),
                      deal_after_entry_ ? .15f : 0.f);
-      ClickBox(x, 30, 98, 119, [this, i] { SelectCard(i); });
-    }
-    for (int i = std::max(0, int(f.hand.size()) - deal_count_); i < int(f.hand.size()); ++i) {
-      if (i >= start_card && i < start_card + n) continue;
-      auto* travel = motion::Face(page_, 0, 0, 17, 22);
-      auto* back = DrawNode::create();
-      travel->addChild(back);
-      motion::Back(back, 0, 0, 17, 22);
-      travel->setPosition(549, 135);
-      float wait =
-          (i - int(f.hand.size()) + deal_count_) * .045f + (deal_after_entry_ ? .15f : 0.f);
-      travel->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(wait),
-                                                  cocos2d::MoveTo::create(.23f, {576, 63}),
-                                                  cocos2d::RemoveSelf::create(), nullptr));
     }
     deal_count_ = 0;
     if (selected_ >= 0) {
       aim_ = DrawNode::create();
-      page_->addChild(aim_, 9);
-      motion::Aim(aim_, CardCenter(selected_),
+      page_->addChild(aim_, 22);
+      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68),
                   pointing_at_ >= 0 ? EnemyCenter(pointing_at_) : pointer_, 0, pointing_at_ >= 0);
     }
     Btn(527, 83, 100, 36, "结束回合", [this] { Do({Input::EndTurn}); }, true);
-    if (f.hand.size() > 5)
-      Btn(527, 51, 100, 24, hand_page_ ? "前五张" : "其余手牌", [this] {
-        selected_ = -1;
-        hand_page_ = 1 - hand_page_;
-        Render();
-      });
-    else if (count > 1)
-      Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });
+    if (count > 1) Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });
     Btn(
         527, 29, 100, 19, "药水 " + to_string(f.potions.size()) + "  Q",
         [this] {
@@ -1428,7 +1747,7 @@ class ChapterScene final : public cocos2d::Scene {
         },
         false, !f.potions.empty());
     Footer(selected_ >= 0 ? "点击敌人出牌 · 右键或 Esc 取消 · Tab 切换目标，Enter 确认"
-                          : f.last + "   ·   数字出牌 / 空格结束回合");
+                          : f.last + "   ·   拖向敌人或点牌后点目标");
   }
   void Finish() {
     const bool won = run_.screen == Screen::Won;
@@ -1578,6 +1897,8 @@ class ChapterScene final : public cocos2d::Scene {
   }
   using ViewKey = std::tuple<int, int, int>;
   ViewKey CurrentView() const {
+    if ((reward_receipt_ || run_.screen == Screen::Reward) && !menu_ && !inventory_)
+      return {int(Screen::Reward), 0, 0};
     if (menu_) return {-1, int(menu_page_), menu_page_ == MenuPage::Settings ? settings_tab_ : 0};
     if (inventory_) return {-2, tab_, 0};
     return {int(run_.screen), run_.stage, run_.screen == Screen::Event ? run_.event_page : 0};
@@ -1587,7 +1908,9 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void Render() {
     if (PageTurning(this)) return;
-    if (isRunning() && painted_ && *painted_ != CurrentView()) {
+    bool combat_reward = painted_ && std::get<0>(*painted_) == int(Screen::Fight) &&
+                         run_.screen == Screen::Reward && !menu_ && !inventory_;
+    if (!combat_reward && isRunning() && painted_ && *painted_ != CurrentView()) {
       Shutter(this, false, [this] {
         Paint();
         Reveal();
@@ -1598,7 +1921,12 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Paint() {
-    hovered_card_ = -1;
+    hovered_card_ = reward_hover_ = -1;
+    hand_faces_.clear();
+    reward_faces_.clear();
+    opening_cards_ = false;
+    pressed_card_ = -1;
+    dragging_ = false;
     aim_ = nullptr;
     if (menu_ || inventory_ || run_.screen != Screen::Fight) {
       selected_ = -1;
@@ -1619,6 +1947,8 @@ class ChapterScene final : public cocos2d::Scene {
       Top();
       if (inventory_)
         Collection();
+      else if (reward_receipt_ || run_.screen == Screen::Reward)
+        RewardView();
       else if (run_.screen == Screen::Map)
         MapView();
       else if (run_.screen == Screen::Fight)
@@ -1648,6 +1978,13 @@ class ChapterScene final : public cocos2d::Scene {
                      " turn=" + to_string(run_.fight.turn) + " target=" + to_string(target_) +
                      " tick=" + to_string(++tick_);
       if (menu_) title += " page=" + to_string(int(menu_page_));
+      if (!menu_ && !inventory_ && (reward_receipt_ || run_.screen == Screen::Reward))
+        title += reward_receipt_  ? " reward=done"
+                 : opening_cards_ ? " reward=opening"
+                 : reward_cards_  ? " reward=cards"
+                                  : " reward=list";
+      if (!menu_ && !inventory_ && run_.screen == Screen::Reward && !reward_cards_)
+        title += " cardY=" + to_string(reward_card_y_);
       if (selected_ >= 0) title += " selected=" + to_string(selected_);
       if (replaying_) title += " replay=" + to_string(replay_pos_) + "/" + to_string(line_.size());
       SetWindowTextA(hwnd_, title.c_str());
@@ -1661,7 +1998,17 @@ class ChapterScene final : public cocos2d::Scene {
   float aim_time_ = 0;
   Vec2 pointer_{};
   DrawNode* aim_ = nullptr;
-  int hovered_card_ = -1;
+  int hovered_card_ = -1, pressed_card_ = -1, reward_hover_ = -1;
+  bool dragging_ = false, reward_cards_ = false, reward_receipt_ = false, reward_flying_ = false;
+  bool opening_cards_ = false, ending_fight_ = false, fade_reward_ = false;
+  int reward_stage_ = 1, reward_floor_ = 1;
+  Region reward_region_ = Region::Grove;
+  BattleLoot loot_;
+  std::array<bool, 3> collected_{};
+  int reward_card_y_ = 0, removed_row_ = -1;
+  string reward_result_;
+  Vec2 press_{}, cursor_{-100, -100};
+  vector<cocos2d::Node*> hand_faces_, reward_faces_;
   std::optional<ViewKey> painted_;
   cocos2d::Node* page_ = nullptr;
   DrawNode* canvas_ = nullptr;
@@ -1675,7 +2022,7 @@ class ChapterScene final : public cocos2d::Scene {
   float elapsed_ = 0;
   Region region_ = Region::Grove;
   bool menu_ = true, editing_ = false, have_run_ = false, inventory_ = false;
-  int page_num_ = 0, tab_ = 0, target_ = 0, hand_page_ = 0, tick_ = 0;
+  int page_num_ = 0, tab_ = 0, target_ = 0, tick_ = 0;
   string seed_ = "42", old_seed_ = "42", notice_;
   HWND hwnd_ = nullptr;
 };

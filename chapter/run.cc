@@ -326,8 +326,11 @@ bool CombatAction(Run& r, Action action) {
   if (r.fight.outcome != Outcome::Won) return true;
   ++r.battles;
   const int healed = std::min(6, r.player.max_hp - r.player.hp);
+  r.loot = {};
+  r.loot.healed = healed;
   r.player.hp += healed;
   if (r.encounter->rank == Rank::Boss && r.stage < 3) {
+    r.loot.gold = 100;
     r.player.gold += 100;
     r.last = "首领已击败，获得 100 金。选牌后前往下一章。";
     Draft(r, Source::Boss);
@@ -341,12 +344,17 @@ bool CombatAction(Run& r, Action action) {
   }
   const bool elite = r.encounter->rank == Rank::Elite;
   const int gold = elite ? 35 + r.rng.Below(11) : 10 + r.rng.Below(11);
+  r.loot.gold = gold;
   r.player.gold += gold;
   r.last =
       "获得 " + std::to_string(gold) + " 金  ·  燃烧之血回复 " + std::to_string(healed) + " 生命";
   if (elite) {
     ++r.elites;
     const auto relic = RollRelic(r);
+    if (r.player.Has(relic))
+      r.loot.gold += 30;
+    else
+      r.loot.relic = relic;
     Give(r, relic);
     r.last += string("  ·  ") + (relic == Relic::Blood ? "额外 30 金" : Name(relic));
   }
@@ -354,6 +362,7 @@ bool CombatAction(Run& r, Action action) {
   r.potion_odds += drop ? -10 : 10;
   if (drop && r.player.potions.size() < kPotionSlots) {
     auto p = Potion(r.rng.Below(6));
+    r.loot.potion = p;
     r.player.potions.push_back(p);
     r.last += string(" · ") + Name(p);
   }

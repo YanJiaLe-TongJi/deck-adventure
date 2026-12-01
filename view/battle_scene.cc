@@ -48,6 +48,7 @@ const Rect kLogOlder(574, 294, 21, 15);
 const Rect kLogNewer(600, 294, 21, 15);
 
 struct HandSlot {
+  Node* face;
   Rect bounds;
   int card;
 };
@@ -93,14 +94,82 @@ class ArenaScene final : public cocos2d::Scene {
     page_ = Node::create();
     addChild(page_);
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
-    touch->onTouchBegan = [this](cocos2d::Touch*, cocos2d::Event*) { return !ui::PageTurning(this); };
+    touch->onTouchBegan = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      if (ui::PageTurning(this)) return false;
+      press_ = t->getLocation();
+      pressed_ = -1;
+      if (!replay_ && !search_.valid() && state_.phase == deck::Phase::kPlayer)
+        for (auto& slot : hand_slots_)
+          if (slot.bounds.containsPoint(press_)) pressed_ = slot.card;
+      dragging_ = false;
+      return true;
+    };
+    touch->onTouchMoved = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      if (pressed_ < 0) return;
+      pointer_ = t->getLocation();
+      if (!dragging_ && pointer_.y > press_.y + 12) {
+        dragging_ = true;
+        auto card = std::find_if(state_.hand.begin(), state_.hand.end(),
+                                 [this](auto& item) { return item.id == pressed_; });
+        if (card == state_.hand.end()) {
+          pressed_ = -1;
+          return;
+        }
+        drag_enemy_ = deck::CardTarget(card->kind) == deck::kEnemyId;
+        if (drag_enemy_) {
+          armed_ = pressed_;
+          origin_ = {press_.x, 132};
+          Redraw();
+        }
+      }
+      if (dragging_ && !drag_enemy_)
+        for (auto& slot : hand_slots_)
+          if (slot.card == pressed_) {
+            motion::Pose(slot.face, pointer_, 0, 1.18f, false);
+            slot.face->setLocalZOrder(18);
+          }
+    };
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
-      if (!ui::PageTurning(this)) Click(t->getLocation());
+      if (ui::PageTurning(this)) return;
+      auto pos = t->getLocation();
+      if (dragging_) {
+        int card = pressed_;
+        dragging_ = false;
+        pressed_ = -1;
+        if (card >= 0 && (drag_enemy_ ? enemy_box_.containsPoint(pos) : pos.y > 135))
+          Play(card);
+        else
+          CancelAim();
+      } else {
+        pressed_ = -1;
+        Click(pos);
+      }
+    };
+    touch->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*) {
+      pressed_ = -1;
+      if (dragging_) CancelAim();
+      dragging_ = false;
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     auto* mouse = cocos2d::EventListenerMouse::create();
     mouse->onMouseMove = [this](cocos2d::EventMouse* e) {
       pointer_ = {e->getCursorX(), e->getCursorY()};
+      if (armed_ < 0 && !dragging_) {
+        int focus = -1;
+        for (int i = 0; i < int(hand_slots_.size()); ++i)
+          if (hand_slots_[i].bounds.containsPoint(pointer_)) focus = i;
+        if (focus < 0 && hovered_slot_ >= 0 &&
+            hand_slots_[hovered_slot_].face->getBoundingBox().containsPoint(pointer_))
+          focus = hovered_slot_;
+        if (focus != hovered_slot_) {
+          hovered_slot_ = focus;
+          for (int i = 0; i < int(hand_slots_.size()); ++i) {
+            auto& slot = hand_slots_[i];
+            motion::Fan(slot.face, {slot.bounds.getMidX(), slot.bounds.getMidY()}, i,
+                        int(hand_slots_.size()), focus, true);
+          }
+        }
+      }
     };
     mouse->onMouseUp = [this](cocos2d::EventMouse* e) {
       if (armed_ >= 0 && e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT)
@@ -194,12 +263,14 @@ class ArenaScene final : public cocos2d::Scene {
   bool Commit(deck::Action action) {
     int turn = state_.turn, picture = -1;
     Vec2 from, to;
+    Node* played_face = nullptr;
     if (action.kind == Kind::kPlay) {
       for (size_t i = 0; i < state_.hand.size() && i < hand_slots_.size(); ++i)
         if (state_.hand[i].id == action.card_id) {
           auto kind = state_.hand[i].kind;
           picture = TrainingPicture(kind);
-          from = {hand_slots_[i].bounds.getMidX(), hand_slots_[i].bounds.getMidY()};
+          played_face = hand_slots_[i].face;
+          from = played_face->getPosition();
           to = action.target == deck::kEnemyId ? Vec2(350, 213) : Vec2(99, 214);
         }
     }
@@ -210,7 +281,7 @@ class ArenaScene final : public cocos2d::Scene {
       return false;
     }
     armed_ = -1;
-    if (picture >= 0) motion::Cast(this, picture, from, to);
+    if (picture >= 0) motion::Cast(this, picture, from, to, {}, played_face);
     if (state_.turn != turn) dealing_ = true;
     notice_ = result.events.empty() ? "行动已结算" : result.events.back();
     for (const auto& event : result.events) AddLog(event);
@@ -282,7 +353,10 @@ class ArenaScene final : public cocos2d::Scene {
     if (kSolver.containsPoint(point)) { RequestSolve(); return; }
     if (kPrimary.containsPoint(point)) { Primary(); return; }
     for (const auto slot : hand_slots_) {
-      if (!slot.bounds.containsPoint(point)) continue;
+      if (!slot.bounds.containsPoint(point) &&
+          !(hovered_slot_ >= 0 && slot.card == hand_slots_[hovered_slot_].card &&
+            slot.face->getBoundingBox().containsPoint(point)))
+        continue;
       if (replay_ || state_.phase != deck::Phase::kPlayer) return;
       if (armed_ == slot.card) {
         CancelAim();
@@ -385,6 +459,7 @@ class ArenaScene final : public cocos2d::Scene {
 
   void DrawHand(DrawNode*& c) {
     const int count = static_cast<int>(state_.hand.size());
+    hovered_slot_ = -1;
     hand_slots_.clear();
     Text(page_, "手牌", 14, 121, 14, kWhite);
     Text(page_, "能量", 67, 121, 11, kMute);
@@ -409,10 +484,9 @@ class ArenaScene final : public cocos2d::Scene {
       auto* face = motion::Face(page_, x, 17, card_width, 83);
       auto* paint = DrawNode::create();
       face->addChild(paint);
+      motion::Fan(face, face->getPosition(), i, count, armed_ == card.id ? i : -1, false);
       if (dealing_)
         motion::Deal(face, {324, 121}, i, isRunning() ? 0.f : .15f);
-      else if (armed_ == card.id)
-        motion::Lift(face);
       const auto color = CardTint(card.kind);
       const int cost = deck::CardCost(card.kind);
       const bool active = state_.phase == deck::Phase::kPlayer && state_.energy >= cost;
@@ -430,8 +504,8 @@ class ArenaScene final : public cocos2d::Scene {
           Text(face, "下一步", 8, 10, 10, kGreen);
       }
       Text(face, std::to_string(i + 1), card_width - 12, 10, 10, color, Align::kCenter);
-      hand_slots_.push_back({Rect(static_cast<float>(x), 17,
-                                  static_cast<float>(card_width), 83), card.id});
+      hand_slots_.push_back(
+          {face, Rect(static_cast<float>(x), 17, static_cast<float>(card_width), 83), card.id});
     }
   }
 
@@ -456,7 +530,7 @@ class ArenaScene final : public cocos2d::Scene {
     dealing_ = false;
     if (armed_ >= 0) {
       aim_ = DrawNode::create();
-      page_->addChild(aim_, 9);
+      page_->addChild(aim_, 22);
       motion::Aim(aim_, origin_, pointer_, 0, false);
     }
     string primary;
@@ -509,12 +583,15 @@ class ArenaScene final : public cocos2d::Scene {
     return kind == deck::CardKind::kStrike ? 0 : kind == deck::CardKind::kGuard ? 1 : 39;
   }
   void CancelAim() {
-    armed_ = -1;
+    pressed_ = armed_ = -1;
+    dragging_ = false;
     notice_.clear();
     Redraw();
   }
   const Rect enemy_box_{265, 164, 193, 115};
-  int armed_ = -1;
+  int armed_ = -1, hovered_slot_ = -1, pressed_ = -1;
+  Vec2 press_{};
+  bool dragging_ = false, drag_enemy_ = false;
   Vec2 pointer_{}, origin_{};
   float aim_time_ = 0;
   bool dealing_ = false;

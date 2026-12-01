@@ -104,7 +104,7 @@ def run(game, region, seed, evidence):
             w.click(320, 146)
             w.observe(["ACT1 FIGHT", "floor=2"])
             captured = set()
-            later_save = None
+            later_save = after_reward = None
             for step, (kind, index, target, _) in enumerate(steps[2:], start=3):
                 state = w.read()
                 screen = state.split("ACT1 ")[1].split()[0]
@@ -124,10 +124,24 @@ def run(game, region, seed, evidence):
                         for _ in range(index // 6):
                             w.click(415, 40)
                     if screen == "REWARD":
+                        if "checked_reward" not in captured:
+                            w.click(320, 206)
+                            card_y = int(re.search(r"cardY=(\d+)", w.read())[1])
+                            w.click(320, card_y)
+                            w.observe(["reward=cards"])
+                            w.key(27)
+                            w.observe(["reward=list"])
+                            captured.add("checked_reward")
+                        w.key(13)
+                        w.observe(["reward=cards"])
                         if index < 3:
-                            w.click(154 + 166 * index, 160)
+                            w.click(196 + 124 * index, 160)
                         else:
-                            w.click(320, 48)
+                            w.click(320, 52)
+                        w.observe(["reward=done"])
+                        if after_reward is None:
+                            after_reward = save.read_bytes()
+                        w.click(566, 78)
                     elif screen == "SHOP":
                         slot = index % 6
                         w.click(320 + slot % 2 * 192, 238 - slot // 2 * 75)
@@ -141,7 +155,7 @@ def run(game, region, seed, evidence):
                             w.key(9)
                         assert f"target={target} " in w.read(), (step, w.read())
                     if step == 3 and index < 5:
-                        after = w.click(45 + index * 102, 75)
+                        after = w.click(93 + index * 87, 75)
                         if "selected=" in after:
                             assert save.read_text().splitlines()[-2] == control[step - 1]
                             w.key(13)
@@ -161,6 +175,13 @@ def run(game, region, seed, evidence):
                 assert actual[-1] == control[step].split()[-1], (step, actual, control[step], w.read())
             w.observe(["ACT1 WON", "floor=48"])
             w.screenshot("victory")
+        assert after_reward is not None
+        save.write_bytes(after_reward)
+        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+            w.observe(["ACT1 MENU"])
+            w.key(ord("C"))
+            w.observe(["ACT1 MAP"])
+            assert save.read_bytes() == after_reward, "A collected reward changed on reload"
         assert later_save is not None
         save.write_bytes(later_save[0])
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
