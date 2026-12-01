@@ -82,6 +82,16 @@ def run(game, region, seed, evidence):
             w.observe(["ACT1 FIGHT"])
             assert save.read_text().splitlines()[-2] == control[2]
             w.screenshot("battle")
+            saved_before_piles = save.read_bytes()
+            w.click(549, 135)
+            w.observe(["pile=draw count=5" if seed == 42 else "pile=draw count="])
+            w.screenshot("draw-pile")
+            w.click(220, 308)
+            w.observe(["pile=discard count=0"])
+            w.key(32)
+            w.observe(["pile=discard count=0", "turn=1"])
+            w.key(27)
+            assert "pile=" not in w.read() and save.read_bytes() == saved_before_piles
             w.key(ord("I"))
             w.observe(["ACT1 DECK"])
             w.key(ord("I"))

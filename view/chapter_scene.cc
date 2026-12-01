@@ -21,6 +21,7 @@
 #include "view/chapter_save.h"
 #include "view/menu_preferences.h"
 #include "view/page_transition.h"
+#include "view/pile_browser.h"
 #include "view/ui.h"
 
 namespace arena {
@@ -88,6 +89,7 @@ class ChapterScene final : public cocos2d::Scene {
     touch->onTouchBegan = [this](cocos2d::Touch* t, cocos2d::Event*) {
       if (PageTurning(this) || ending_fight_ || reward_flying_) return false;
       press_ = t->getLocation();
+      if (piles_.Visible()) return true;
       pressed_card_ = !menu_ && !inventory_ && !replaying_ && run_.screen == Screen::Fight
                           ? HandAt(press_)
                           : -1;
@@ -95,7 +97,7 @@ class ChapterScene final : public cocos2d::Scene {
       return true;
     };
     touch->onTouchMoved = [this](cocos2d::Touch* t, cocos2d::Event*) {
-      if (pressed_card_ < 0 || PageTurning(this)) return;
+      if (piles_.Visible() || pressed_card_ < 0 || PageTurning(this)) return;
       auto pos = t->getLocation();
       if (!dragging_ && pos.y > press_.y + 12) {
         dragging_ = true;
@@ -120,6 +122,11 @@ class ChapterScene final : public cocos2d::Scene {
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
       if (PageTurning(this)) return;
       auto pos = t->getLocation();
+      if (piles_.Visible()) {
+        piles_.Click(pos);
+        UpdateTitle();
+        return;
+      }
       int pressed = pressed_card_;
       pressed_card_ = -1;
       if (dragging_) {
@@ -149,6 +156,7 @@ class ChapterScene final : public cocos2d::Scene {
       if (PageTurning(this)) return;
       Vec2 pos(event->getCursorX(), event->getCursorY());
       cursor_ = pos;
+      if (piles_.Visible()) return;
       if (!menu_) {
         if (!inventory_ && run_.screen == Screen::Reward && reward_cards_ && !reward_flying_)
           RewardHover(pos);
@@ -181,7 +189,7 @@ class ChapterScene final : public cocos2d::Scene {
       }
     };
     mouse->onMouseUp = [this](cocos2d::EventMouse* e) {
-      if (e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT && selected_ >= 0 &&
+      if (!piles_.Visible() && e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT && selected_ >= 0 &&
           !PageTurning(this))
         CancelAim();
     };
@@ -194,6 +202,7 @@ class ChapterScene final : public cocos2d::Scene {
     return true;
   }
   void update(float dt) override {
+    if (piles_.Visible()) return;
     if (aim_ && !ending_fight_ && !PageTurning(this)) {
       aim_time_ += dt;
       PaintAim();
@@ -477,6 +486,11 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Key(K k) {
+    if (piles_.Visible()) {
+      piles_.Key(k);
+      UpdateTitle();
+      return;
+    }
     if (PageTurning(this) || ending_fight_ || reward_flying_) return;
     if (!menu_ && !inventory_ && !replaying_ &&
         (reward_receipt_ || run_.screen == Screen::Reward)) {
@@ -1617,6 +1631,7 @@ class ChapterScene final : public cocos2d::Scene {
       motion::Fan(hand_faces_[j], CardCenter(j), j, int(hand_faces_.size()), focus, true);
   }
   int HandAt(Vec2 pos) const {
+    if (pos.x >= 523 && pos.y >= 122 && pos.y <= 147) return -1;
     int best = -1;
     float distance = 51.f;
     if (pos.y >= 28 && pos.y <= 158)
@@ -1690,6 +1705,13 @@ class ChapterScene final : public cocos2d::Scene {
     hovered_card_ = index;
     ApplyFocus(index);
   }
+  void OpenPile(Pile pile) {
+    const auto& f = run_.fight;
+    piles_.Open(this, pile, f.draw, f.discard, [&](Copy card) {
+      return PileFace{Name(card) + (card.bound ? "·魂缚" : ""), int(card.kind), Cost(f, card)};
+    });
+    UpdateTitle();
+  }
   void FightView() {
     const auto& f = run_.fight;
     Landscape(canvas_, Illustration(run_.region), 0, 26, 640, 299);
@@ -1755,11 +1777,8 @@ class ChapterScene final : public cocos2d::Scene {
       auto status = EnemyStatus(f.foes[target_]);
       T(status.empty() ? "" : status, 626, 159, 9, gold, Align::kRight);
     }
-    motion::Back(canvas_, 538, 123, 15, 21);
-    motion::Back(canvas_, 541, 125, 15, 21);
-    T(to_string(f.draw.size()), 562, 136, 11, gold);
-    motion::Back(canvas_, 593, 124, 15, 21);
-    T(to_string(f.discard.size()), 614, 136, 11, muted);
+    Btn(523, 122, 54, 24, "抽牌堆 " + to_string(f.draw.size()), [this] { OpenPile(Pile::Draw); });
+    Btn(579, 122, 55, 24, "弃牌堆 " + to_string(f.discard.size()), [this] { OpenPile(Pile::Discard); });
     const int n = int(f.hand.size());
     for (int j = 0; j < n; ++j) {
       int i = j, x = int(CardCenter(i).x) - 49;
@@ -2037,11 +2056,15 @@ class ChapterScene final : public cocos2d::Scene {
                                   : " reward=list";
       if (!menu_ && !inventory_ && run_.screen == Screen::Reward && !reward_cards_)
         title += " cardY=" + to_string(reward_card_y_);
+      if (piles_.Visible())
+        title += string(" pile=") + (piles_.ShowingDraw() ? "draw" : "discard") +
+                 " count=" + to_string(piles_.Total());
       if (selected_ >= 0) title += " selected=" + to_string(selected_);
       if (replaying_) title += " replay=" + to_string(replay_pos_) + "/" + to_string(line_.size());
       SetWindowTextA(hwnd_, title.c_str());
     }
   }
+  PileBrowser piles_;
   MenuPreferences prefs_;
   MenuPage menu_page_ = MenuPage::Home;
   int home_focus_ = 0, mode_ = 0, settings_tab_ = 0;

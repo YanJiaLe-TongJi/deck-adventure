@@ -19,6 +19,7 @@
 #include "view/adventure_art.h"
 #include "view/battle_motion.h"
 #include "view/page_transition.h"
+#include "view/pile_browser.h"
 #include "view/ui.h"
 
 namespace arena {
@@ -41,6 +42,7 @@ constexpr uint64_t kSeed = 42;
 
 using namespace ui;
 
+const Rect kDrawPile(310, 110, 74, 22), kDiscardPile(390, 110, 77, 22);
 const Rect kPrimary(483, 71, 144, 29);
 const Rect kSolver(483, 43, 144, 22);
 const Rect kRestart(483, 16, 144, 21);
@@ -98,6 +100,8 @@ class ArenaScene final : public cocos2d::Scene {
       if (ui::PageTurning(this)) return false;
       press_ = t->getLocation();
       pressed_ = -1;
+      if (piles_.Visible() || kDrawPile.containsPoint(press_) || kDiscardPile.containsPoint(press_))
+        return true;
       if (!replay_ && !search_.valid() && state_.phase == deck::Phase::kPlayer)
         for (auto& slot : hand_slots_)
           if (slot.bounds.containsPoint(press_)) pressed_ = slot.card;
@@ -153,6 +157,7 @@ class ArenaScene final : public cocos2d::Scene {
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     auto* mouse = cocos2d::EventListenerMouse::create();
     mouse->onMouseMove = [this](cocos2d::EventMouse* e) {
+      if (piles_.Visible()) return;
       pointer_ = {e->getCursorX(), e->getCursorY()};
       if (armed_ < 0 && !dragging_) {
         int focus = -1;
@@ -172,7 +177,7 @@ class ArenaScene final : public cocos2d::Scene {
       }
     };
     mouse->onMouseUp = [this](cocos2d::EventMouse* e) {
-      if (armed_ >= 0 && e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT)
+      if (!piles_.Visible() && armed_ >= 0 && e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT)
         CancelAim();
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
@@ -191,6 +196,7 @@ class ArenaScene final : public cocos2d::Scene {
   }
 
   void update(float dt) override {
+    if (piles_.Visible()) return;
     if (aim_ && !ui::PageTurning(this)) {
       aim_time_ += dt;
       PaintAim();
@@ -346,6 +352,20 @@ class ArenaScene final : public cocos2d::Scene {
   }
 
   void Click(Vec2 point) {
+    if (piles_.Visible()) {
+      piles_.Click(point);
+      UpdateTitle();
+      return;
+    }
+    if (kDrawPile.containsPoint(point) || kDiscardPile.containsPoint(point)) {
+      piles_.Open(this, kDrawPile.containsPoint(point) ? Pile::Draw : Pile::Discard,
+                  state_.draw, state_.discard, [](const deck::Card& card) {
+                    return PileFace{deck::CardName(card.kind), TrainingPicture(card.kind),
+                                    deck::CardCost(card.kind)};
+                  });
+      UpdateTitle();
+      return;
+    }
     if (armed_ >= 0 && enemy_box_.containsPoint(point)) {
       Play(armed_);
       return;
@@ -386,6 +406,11 @@ class ArenaScene final : public cocos2d::Scene {
   void Key(cocos2d::EventKeyboard::KeyCode key) {
     using K = cocos2d::EventKeyboard::KeyCode;
     if (ui::PageTurning(this)) return;
+    if (piles_.Visible()) {
+      piles_.Key(key);
+      UpdateTitle();
+      return;
+    }
     if (armed_ >= 0 && key == K::KEY_ESCAPE) {
       CancelAim();
       return;
@@ -472,9 +497,8 @@ class ArenaScene final : public cocos2d::Scene {
       Panel(c, x, 116, 9, 10, i < state_.energy ? 0xe5b577 : 0x32363c,
             i < state_.energy ? 0xf6d498 : 0x595549);
     }
-    motion::Back(c, 318, 112, 13, 18);
-    Text(page_, "抽牌 " + std::to_string(state_.draw.size()) + "   弃牌 " +
-        std::to_string(state_.discard.size()), 465, 121, 11, kMute, Align::kRight);
+    Button(page_, c, kDrawPile, "抽牌堆 " + std::to_string(state_.draw.size()), kPanel, kEdge, kAmber);
+    Button(page_, c, kDiscardPile, "弃牌堆 " + std::to_string(state_.discard.size()), kPanel, kEdge, kWhite);
     if (count == 0) {
       Panel(c, 13, 17, 455, 83, 0x19212a);
       Text(page_, Terminal() ? "战斗已结束" : "当前没有手牌", 241, 59, 13, kMute,
@@ -579,6 +603,9 @@ class ArenaScene final : public cocos2d::Scene {
         std::to_wstring(state_.enemy_hp) + L" / EN " +
         std::to_wstring(state_.energy) + L" | " + intent +
         std::to_wstring(state_.intent_value);
+    if (piles_.Visible())
+      title += std::wstring(piles_.ShowingDraw() ? L" · 抽牌堆 " : L" · 弃牌堆 ") +
+               std::to_wstring(piles_.Total());
     if (armed_ >= 0) title += L" · 选择目标";
     SetWindowTextW(window_, title.c_str());
   }
@@ -613,6 +640,7 @@ class ArenaScene final : public cocos2d::Scene {
   Vec2 pointer_{}, origin_{};
   float aim_time_ = 0;
   bool dealing_ = false;
+  PileBrowser piles_;
   DrawNode* aim_ = nullptr;
   HWND window_ = nullptr;
   Node* page_ = nullptr;

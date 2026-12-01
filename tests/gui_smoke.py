@@ -12,6 +12,13 @@ def run(executable, evidence):
         read, screenshot, trace = window.read, window.screenshot, window.trace
         initial = observe(["手动", "玩家行动", "T1 HP 12 / FOE 18 / EN 2", "攻击5"])
         screenshot("01-opening")
+        click(348, 121)
+        observe(["抽牌堆 3"])
+        screenshot("draw-pile")
+        click(221, 308)
+        observe(["弃牌堆 0"])
+        key(27)
+        assert read() == initial
         click(70, 62)
         observe(["选择目标", "FOE 18 / EN 2"])
         screenshot("aim")
@@ -21,6 +28,12 @@ def run(executable, evidence):
         click(350, 218)
         observe(["手动", "FOE 18 / EN 1", "防御4"])
         screenshot("02-poison-intent")
+        after_play = read()
+        click(428, 121)
+        observe(["弃牌堆 1"])
+        screenshot("discard-pile")
+        click(529, 308)
+        assert read() == after_play
         for code in ("2", " ", " ", "3", " ", " ", "2", " "):
             key(ord(code))
         observe(["手动", "胜利", "T3 HP 12 / FOE 0"])
