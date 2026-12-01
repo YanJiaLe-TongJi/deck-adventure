@@ -82,6 +82,12 @@ struct Copy {
   Card kind;
   bool plus = false, bound = false;
   int extra_cost = 0, combat_cost = -1, turn_cost = -1;
+  int acquired = 0;  // Display order only; replayed acquisitions reconstruct it for old saves.
+  Copy AsNew(int& last_acquired) const {
+    auto copy = *this;
+    copy.acquired = ++last_acquired;
+    return copy;
+  }
 };
 enum class Aim { None, Enemy, All };
 struct CardDef {
@@ -139,7 +145,9 @@ struct Player {
   int ascension = 0;
   int PotionSlots() const { return kPotionSlots - (ascension >= 4); }
   int hp = 80, max_hp = 80, gold = 99, flower_turns = 0;
+  int last_acquired = 0;
   vector<Copy> deck;
+  void AddCard(Copy card) { deck.push_back(card.AsNew(last_acquired)); }
   vector<Relic> relics{Relic::Blood};
   vector<Potion> potions;
   bool Has(Relic r) const { return std::find(relics.begin(), relics.end(), r) != relics.end(); }
@@ -198,6 +206,7 @@ struct Fight {
   int sand = 0, chains = 0, cards_drawn = 0;
   bool bound_played = false;
   bool draw_locked = false;
+  int last_acquired = 0;
   vector<Copy> hand, draw, discard;
   bool last_play_discarded = false;  // Presentation of the most recently resolved play.
   vector<Enemy> foes;

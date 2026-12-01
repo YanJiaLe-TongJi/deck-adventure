@@ -262,7 +262,8 @@ void EnemyTurn(Fight& f, Enemy& e, vector<int>* totals) {
     if (hit <= 0) break;
     const int dealt = Absorb(f.block, hit);
     HurtPlayer(f, dealt);
-    if (dealt > 0 && Is(e, "TEST_SUBJECT") && e.form == 1) f.discard.push_back({Card::Wound});
+    if (dealt > 0 && Is(e, "TEST_SUBJECT") && e.form == 1)
+      f.discard.push_back(Copy{Card::Wound}.AsNew(f.last_acquired));
     if (dealt > 0) e.strength += Innate(e, "SUCK");
     if (m.id == "SIPHON") e.hp = std::min(e.max_hp, e.hp + dealt);
     DamageEnemy(f, e, f.thorns + (Has(f, Relic::Scales) ? 3 : 0), totals);
@@ -275,11 +276,13 @@ void EnemyTurn(Fight& f, Enemy& e, vector<int>* totals) {
   if (m.id == "LIQUIFY_GROUND" && !f.sand) {
     f.sand = 4;
     for (int i = 0; i < 3; ++i)
-      f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1), {Card::Escape});
-    f.discard.insert(f.discard.end(), 3, {Card::Escape});
+      f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1),
+                    Copy{Card::Escape}.AsNew(f.last_acquired));
+    for (int i = 0; i < 3; ++i) f.discard.push_back(Copy{Card::Escape}.AsNew(f.last_acquired));
   }
   if (m.id == "PUPPET_STRINGS") f.chains = 3;
-  if (m.id == "CURSE_OF_KNOWLEDGE") f.discard.push_back({Card::Disintegrate});
+  if (m.id == "CURSE_OF_KNOWLEDGE")
+    f.discard.push_back(Copy{Card::Disintegrate}.AsNew(f.last_acquired));
   if (m.id == "INCREASING_INTENSITY") e.strength += 3;
   e.strength += Innate(e, "TERRITORIAL");
   e.block += m.block;
@@ -293,7 +296,7 @@ void EnemyTurn(Fight& f, Enemy& e, vector<int>* totals) {
   }
   if (m.id == "BECKON" || m.id == "DISMEMBER" || m.id == "STICKY_SHOT" || m.id == "INFECT" ||
       m.id == "DISEASE_BITE")
-    f.discard.push_back({Card::Wound});
+    f.discard.push_back(Copy{Card::Wound}.AsNew(f.last_acquired));
   if (was_asleep) {
     if (e.asleep > 0 && --e.asleep > 0) e.block = 12;
     e.cursor = 0;
@@ -370,6 +373,7 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   f.potions = p.potions;
   f.flower_turns = p.flower_turns;
   Flower(f);
+  f.last_acquired = p.last_acquired;
   f.draw = p.deck;
   f.rng.Shuffle(f.draw);
   for (const auto& slot : enc.formation) {
@@ -549,7 +553,8 @@ bool Apply(Fight& f, Action a, vector<int>* totals) {
       for (int j = 0; j < 3 + 2 * u; ++j) {
         Copy made{pool[f.rng.Below(int(pool.size()))]};
         made.combat_cost = 0;
-        f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1), made);
+        f.draw.insert(f.draw.begin() + f.rng.Below(int(f.draw.size()) + 1),
+                      made.AsNew(f.last_acquired));
       }
       discard = false;
       break;
@@ -583,7 +588,7 @@ bool Apply(Fight& f, Action a, vector<int>* totals) {
       break;
     case Card::Anger:
       hit(6 + 2 * u);
-      f.discard.push_back(card);
+      f.discard.push_back(card.AsNew(f.last_acquired));
       break;
     case Card::Pommel:
       hit(9 + u);

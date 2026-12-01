@@ -269,7 +269,7 @@ void Select(Run& r, int i) {
   if (r.selection == E::Transform) {
     auto pool = RewardPool();
     pool.erase(std::remove(pool.begin(), pool.end(), deck[i].kind), pool.end());
-    deck[i] = {pool[r.rng.Below(static_cast<int>(pool.size()))]};
+    deck[i] = Copy{pool[r.rng.Below(static_cast<int>(pool.size()))]}.AsNew(r.player.last_acquired);
     r.last = old + " 变化为 " + Name(deck[i]);
   }
   r.screen = --r.selections_left > 0 ? S::SelectCard : r.after_selection;
@@ -295,10 +295,10 @@ Run Start(std::uint64_t seed, Region region, int ascension) {
   r.map = GenerateMap(map_rng, kRows, ascension);
   r.rng.state = map_rng.Next();
   r.boss = PickEncounter(r, Rank::Boss);
-  r.player.deck.insert(r.player.deck.end(), 5, {Card::Strike});
-  r.player.deck.insert(r.player.deck.end(), 4, {Card::Defend});
-  r.player.deck.push_back({Card::Bash});
-  if (ascension >= 5) r.player.deck.push_back({Card::AscendersBane});
+  for (int i = 0; i < 5; ++i) r.player.AddCard({Card::Strike});
+  for (int i = 0; i < 4; ++i) r.player.AddCard({Card::Defend});
+  r.player.AddCard({Card::Bash});
+  if (ascension >= 5) r.player.AddCard({Card::AscendersBane});
   r.prize = RollRelic(r);
   r.last = "铁甲战士抵达涅奥的居所";
   return r;
@@ -587,7 +587,7 @@ bool Choose(Run& r, int i) {
                                  [&](Copy k) { return int(k.kind) == c.n; });
           r.player.deck.erase(it);
         }
-        r.player.deck.push_back({c.n == 0 ? Card::UltimateStrike : Card::UltimateDefend});
+        r.player.AddCard({c.n == 0 ? Card::UltimateStrike : Card::UltimateDefend});
         break;
       }
       case E::RandomGold:
@@ -617,7 +617,7 @@ bool Choose(Run& r, int i) {
         }
         r.rng.Shuffle(pool);
         int n = c.type == E::RandomCard ? c.n : 1;
-        for (int j = 0; j < n; ++j) r.player.deck.push_back({pool[j]});
+        for (int j = 0; j < n; ++j) r.player.AddCard({pool[j]});
         break;
       }
       case E::Downgrade: {
@@ -629,7 +629,7 @@ bool Choose(Run& r, int i) {
       }
       case E::Duplicate: {
         auto copy = r.player.deck;
-        r.player.deck.insert(r.player.deck.end(), copy.begin(), copy.end());
+        for (auto card : copy) r.player.AddCard(card);
         break;
       }
       case E::HealFull:
@@ -645,7 +645,7 @@ bool Choose(Run& r, int i) {
         r.player.potions.pop_back();
         break;
       case E::Card:
-        r.player.deck.push_back({Card(c.n % 100), c.n >= 100});
+        r.player.AddCard({Card(c.n % 100), c.n >= 100});
         break;
       case E::SpecificRelic:
         Give(r, Relic(c.n));

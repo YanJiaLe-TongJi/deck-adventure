@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #include "view/pixel_art.h"
 
@@ -18,6 +19,28 @@ inline void Panel(DrawNode* c, int x, int y, int w, int h, unsigned int fill,
   Box(c, x + 1, y + 1, w - 2, h - 2, fill);
 }
 
+inline std::vector<string> Wrapped(const string& text, int limit, int size) {
+  std::vector<string> out;
+  string line;
+  int width = 0;
+  for (size_t i = 0; i < text.size();) {
+    unsigned char ch = text[i];
+    int len = ch < 128 ? 1 : ch < 224 ? 2 : ch < 240 ? 3 : 4;
+    int advance = ch < 128 ? (size + 1) / 2 + 1 : size + 1;
+    if (!line.empty() && (width + advance > limit || ch == '\n')) {
+      out.push_back(line);
+      line.clear();
+      width = 0;
+    }
+    if (ch != '\n') {
+      line.append(text, i, len);
+      width += advance;
+    }
+    i += len;
+  }
+  if (!line.empty()) out.push_back(line);
+  return out;
+}
 enum class Align { kLeft, kCenter, kRight };
 
 // Rasterize CJK glyphs at the native pixel count of the 2x window.

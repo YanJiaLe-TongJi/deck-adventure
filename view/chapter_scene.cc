@@ -39,28 +39,6 @@ const char* ScreenCode(Screen s) {
                       "SHOP", "TREASURE", "SELECT", "WON",    "LOST"};
   return names[int(s)];
 }
-vector<string> Wrapped(const string& text, int limit, int size) {
-  vector<string> out;
-  string line;
-  int width = 0;
-  for (size_t i = 0; i < text.size();) {
-    unsigned char ch = text[i];
-    int len = ch < 128 ? 1 : ch < 224 ? 2 : ch < 240 ? 3 : 4;
-    int advance = ch < 128 ? (size + 1) / 2 + 1 : size + 1;
-    if (!line.empty() && (width + advance > limit || ch == '\n')) {
-      out.push_back(line);
-      line.clear();
-      width = 0;
-    }
-    if (ch != '\n') {
-      line.append(text, i, len);
-      width += advance;
-    }
-    i += len;
-  }
-  if (!line.empty()) out.push_back(line);
-  return out;
-}
 unsigned Tint(Room room) {
   static const unsigned palette[]{0xd5a389, 0xadcabb, 0xe59a79, 0xdcb277,
                                   0xead498, 0xa8c7c8, 0xf4ca83};
@@ -1708,7 +1686,14 @@ class ChapterScene final : public cocos2d::Scene {
   void OpenPile(Pile pile) {
     const auto& f = run_.fight;
     piles_.Open(this, pile, f.draw, f.discard, [&](Copy card) {
-      return PileFace{Name(card) + (card.bound ? "·魂缚" : ""), int(card.kind), Cost(f, card)};
+      auto grade = Grade(card.kind);
+      string type = grade == Rarity::Curse || grade == Rarity::Status            ? Name(grade)
+                    : card.kind == Card::DemonForm || card.kind == Card::Inflame ? "能力"
+                    : Def(card.kind).aim == Aim::None                            ? "技能"
+                                                                                 : "攻击";
+      if (card.bound) type += "·魂缚";
+      return PileFace{card.acquired, int(card.kind),    Cost(f, card),   Name(card),
+                      type,          Description(card), RarityInk(grade)};
     });
     UpdateTitle();
   }

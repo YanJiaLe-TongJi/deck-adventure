@@ -360,8 +360,10 @@ class ArenaScene final : public cocos2d::Scene {
     if (kDrawPile.containsPoint(point) || kDiscardPile.containsPoint(point)) {
       piles_.Open(this, kDrawPile.containsPoint(point) ? Pile::Draw : Pile::Discard,
                   state_.draw, state_.discard, [](const deck::Card& card) {
-                    return PileFace{deck::CardName(card.kind), TrainingPicture(card.kind),
-                                    deck::CardCost(card.kind)};
+                    return PileFace{card.id, TrainingPicture(card.kind), deck::CardCost(card.kind),
+                                    deck::CardName(card.kind),
+                                    card.kind == deck::CardKind::kStrike ? "攻击" : "技能",
+                                    deck::CardText(card.kind), CardTint(card.kind)};
                   });
       UpdateTitle();
       return;

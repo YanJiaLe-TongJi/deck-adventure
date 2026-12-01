@@ -71,6 +71,27 @@ Fight Fixture(const char* encounter) {
     if (e.id == encounter) return BeginFight(p, e, 7);
   throw std::runtime_error("fixture missing");
 }
+void CardAcquisitionOrder() {
+  auto r = Start(42, Region::Grove);
+  for (int i = 0; i < int(r.player.deck.size()); ++i)
+    Check(r.player.deck[i].acquired == i + 1, "starter acquisition order");
+  r.screen = Screen::SelectCard;
+  r.selection = Effect::Transform;
+  r.selections_left = 1;
+  Check(Choose(r, 0) && r.player.deck.front().acquired == 11, "transform is a new acquisition");
+  r.player.AddCard({Card::Anger});
+  auto f = BeginFight(r.player, *r.boss, 7);
+  std::set<int> ids;
+  for (const auto* pile : {&f.draw, &f.hand})
+    for (auto card : *pile) ids.insert(card.acquired);
+  Check(ids.size() == 11 && *ids.begin() == 2 && *ids.rbegin() == 12, "shuffle retains card IDs");
+  f.hand = {r.player.deck.back(), r.player.deck[1]};
+  Check(Apply(f, {Action::Play, 0, 0}) && Apply(f, {Action::Play, 0, 0}), "play both cards");
+  Check(f.discard.size() == 3 && f.discard[0].acquired == 13 && f.discard[1].acquired == 12 &&
+            f.discard[2].acquired == 2,
+        "new copy and original retain their distinct identities in discard arrival order");
+}
+
 void SpecialMoves() {
   auto f = Fixture("CEREMONIAL_BEAST_BOSS");
   Apply(f, {Action::End});
@@ -472,6 +493,7 @@ void Victories() {
 int main() {
   try {
     Maps();
+    CardAcquisitionOrder();
     SpecialMoves();
     RoomsAndDeck();
     LaterBosses();
