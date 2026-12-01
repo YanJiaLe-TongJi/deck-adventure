@@ -13,6 +13,12 @@ def run(executable, evidence):
         initial = observe(["手动", "玩家行动", "T1 HP 12 / FOE 18 / EN 2", "攻击5"])
         screenshot("01-opening")
         click(70, 62)
+        observe(["选择目标", "FOE 18 / EN 2"])
+        screenshot("aim")
+        key(27)
+        assert read() == initial
+        click(70, 62)
+        click(350, 218)
         observe(["手动", "FOE 18 / EN 1", "防御4"])
         screenshot("02-poison-intent")
         for code in ("2", " ", " ", "3", " ", " ", "2", " "):

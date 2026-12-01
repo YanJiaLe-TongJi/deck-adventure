@@ -123,7 +123,16 @@ def run(game, region, seed, evidence):
                     if index >= 6:
                         for _ in range(index // 6):
                             w.click(415, 40)
-                    w.key(ord(str(index % 6 + 1)))
+                    if screen == "REWARD":
+                        if index < 3:
+                            w.click(154 + 166 * index, 160)
+                        else:
+                            w.click(320, 48)
+                    elif screen == "SHOP":
+                        slot = index % 6
+                        w.click(320 + slot % 2 * 192, 238 - slot // 2 * 75)
+                    else:
+                        w.key(ord(str(index % 6 + 1)))
                 elif kind == 2:
                     if target >= 0:
                         for _ in range(5):
@@ -132,7 +141,10 @@ def run(game, region, seed, evidence):
                             w.key(9)
                         assert f"target={target} " in w.read(), (step, w.read())
                     if step == 3 and index < 5:
-                        w.click(45 + index * 102, 75)
+                        after = w.click(45 + index * 102, 75)
+                        if "selected=" in after:
+                            assert save.read_text().splitlines()[-2] == control[step - 1]
+                            w.key(13)
                     else:
                         w.key(ord(str((index + 1) % 10)))
                 elif kind == 4:

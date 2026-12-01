@@ -55,6 +55,15 @@ inline void Button(Node* layer, DrawNode* c, const Rect& r, const string& name, 
                    unsigned int edge, unsigned int text_color) {
   Panel(c, static_cast<int>(r.origin.x), static_cast<int>(r.origin.y),
         static_cast<int>(r.size.width), static_cast<int>(r.size.height), fill, edge);
+  int x = int(r.origin.x), y = int(r.origin.y), w = int(r.size.width), h = int(r.size.height);
+  if (w >= 48 && h >= 18) {
+    Box(c, x + 3, y + h - 3, w - 6, 1, edge);
+    Box(c, x + 3, y + 2, w - 6, 1, 0x272127);
+    for (int end : {x + 2, x + w - 4}) {
+      Box(c, end, y + 2, 2, 2, edge);
+      Box(c, end, y + h - 4, 2, 2, edge);
+    }
+  }
   Text(layer, name, static_cast<int>(r.getMidX()), static_cast<int>(r.getMidY()), 11, text_color,
        Align::kCenter);
 }
