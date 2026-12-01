@@ -32,8 +32,6 @@ def game_window(executable, evidence=None, arguments=(), env=None):
 
         evidence.mkdir(parents=True, exist_ok=True)
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-    position = wintypes.POINT()
-    user.GetCursorPos(ctypes.byref(position))
     proc = subprocess.Popen([str(executable), *arguments], cwd=executable.parent, env=env)
     hwnd = None
     trace = []
@@ -93,11 +91,10 @@ def game_window(executable, evidence=None, arguments=(), env=None):
 
         def click(x, y):
             before = read()
-            left, top, w, h = bounds()
+            _, _, w, h = bounds()
             scale = min(w / 640, h / 360)
             cx = round((w - 640 * scale) / 2 + x * scale)
             cy = round((h - 360 * scale) / 2 + (360 - y) * scale)
-            user.SetCursorPos(left + cx, top + cy)
             packed = cx | (cy << 16)
             assert user.PostMessageW(hwnd, 0x0200, 0, packed)
             assert user.PostMessageW(hwnd, 0x0201, 1, packed)
@@ -110,7 +107,6 @@ def game_window(executable, evidence=None, arguments=(), env=None):
     finally:
         if hwnd and proc.poll() is None:
             user.PostMessageW(hwnd, 0x0010, 0, 0)
-        user.SetCursorPos(position.x, position.y)
         try:
             proc.wait(timeout=4)
         except subprocess.TimeoutExpired:

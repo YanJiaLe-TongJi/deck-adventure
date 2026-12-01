@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "view/ui.h"
+#include "view/page_transition.h"
 #include "core/battle.h"
 #include "solver/solver.h"
 
@@ -99,9 +100,9 @@ class ArenaScene final : public cocos2d::Scene {
     page_ = Node::create();
     addChild(page_);
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
-    touch->onTouchBegan = [](cocos2d::Touch*, cocos2d::Event*) { return true; };
+    touch->onTouchBegan = [this](cocos2d::Touch*, cocos2d::Event*) { return !ui::PageTurning(this); };
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
-      Click(t->getLocation());
+      if (!ui::PageTurning(this)) Click(t->getLocation());
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     auto* keyboard = cocos2d::EventListenerKeyboard::create();
@@ -115,7 +116,7 @@ class ArenaScene final : public cocos2d::Scene {
 
   void onEnterTransitionDidFinish() override {
     Scene::onEnterTransitionDidFinish();
-    UpdateTitle();
+    ui::Shutter(this, true, [this] { UpdateTitle(); });
   }
 
   void update(float) override {
@@ -257,7 +258,11 @@ class ArenaScene final : public cocos2d::Scene {
 
   void Key(cocos2d::EventKeyboard::KeyCode key) {
     using K = cocos2d::EventKeyboard::KeyCode;
-    if (key == K::KEY_ESCAPE) { cocos2d::Director::getInstance()->popScene(); return; }
+    if (ui::PageTurning(this)) return;
+    if (key == K::KEY_ESCAPE) {
+      ui::Shutter(this, false, [] { cocos2d::Director::getInstance()->popScene(); });
+      return;
+    }
     if (key == K::KEY_UP_ARROW) { Scroll(6); return; }
     if (key == K::KEY_DOWN_ARROW) { Scroll(-6); return; }
     if (search_.valid()) return;

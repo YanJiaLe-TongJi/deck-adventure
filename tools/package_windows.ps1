@@ -17,6 +17,9 @@ foreach ($program in 'deck_game.exe','deck_solver.exe','deck_act1.exe') {
   Copy-Item -LiteralPath (Join-Path $build $program) -Destination $Destination -Force
 }
 Get-ChildItem -Path "$build\*.dll","$($crt.FullName)\*.dll" -File | Copy-Item -Destination $Destination -Force
+$menuArt = Join-Path $Destination 'Resources/menu'
+New-Item -ItemType Directory -Path $menuArt -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $build 'Resources/menu/spire.png') -Destination $menuArt -Force
 foreach ($script in 'verify_solver.cmd','verify_chapter.cmd') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $Destination -Force
 }
@@ -25,7 +28,7 @@ $docs = Join-Path $Destination 'docs'
 $sources = Join-Path $Destination 'third_party'
 New-Item -ItemType Directory -Path $docs,$sources -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $build 'wiki.html') -Destination $docs -Force
-foreach ($file in 'battle.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md','campaign.md') {
+foreach ($file in 'battle.png','title-menu.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md','campaign.md') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\docs\$file") -Destination $docs -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\third_party\README.md') -Destination $sources -Force

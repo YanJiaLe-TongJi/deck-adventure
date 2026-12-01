@@ -8,12 +8,14 @@
 #include <optional>
 #include <sstream>
 #include <string_view>
+#include <tuple>
 #include <utility>
 
 #include "chapter/advisor.h"
 #include "view/battle_scene.h"
 #include "view/chapter_art.h"
 #include "view/chapter_save.h"
+#include "view/page_transition.h"
 #include "view/ui.h"
 
 namespace arena {
@@ -75,8 +77,9 @@ class ChapterScene final : public cocos2d::Scene {
       seed_ = to_string(run_.seed);
     }
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
-    touch->onTouchBegan = [](cocos2d::Touch*, cocos2d::Event*) { return true; };
+    touch->onTouchBegan = [this](cocos2d::Touch*, cocos2d::Event*) { return !PageTurning(this); };
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
+      if (PageTurning(this)) return;
       auto pos = t->getLocation();
       for (auto i = hits_.rbegin(); i != hits_.rend(); ++i)
         if (i->box.containsPoint(pos)) {
@@ -94,7 +97,8 @@ class ChapterScene final : public cocos2d::Scene {
     return true;
   }
   void update(float dt) override {
-    if (!replaying_ || !autoplay_ || inventory_ || replay_pos_ >= line_.size()) return;
+    if (PageTurning(this) || !replaying_ || !autoplay_ || inventory_ || replay_pos_ >= line_.size())
+      return;
     elapsed_ += dt;
     if (elapsed_ >= 0.55f) {
       elapsed_ = 0;
@@ -103,7 +107,8 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void onEnterTransitionDidFinish() override {
     Scene::onEnterTransitionDidFinish();
-    Render();
+    Paint();
+    Reveal();
   }
 
  private:
@@ -223,7 +228,9 @@ class ChapterScene final : public cocos2d::Scene {
     notice_.clear();
     Render();
   }
-  void Training() { cocos2d::Director::getInstance()->pushScene(NewBattleScene()); }
+  void Training() {
+    Shutter(this, false, [] { cocos2d::Director::getInstance()->pushScene(NewBattleScene()); });
+  }
   void Reroll() {
     Random rng{static_cast<std::uint64_t>(
         std::chrono::high_resolution_clock::now().time_since_epoch().count())};
@@ -301,6 +308,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Key(K k) {
+    if (PageTurning(this)) return;
     if (k >= K::KEY_0 && k <= K::KEY_9) {
       Digit(int(k) - int(K::KEY_0));
       return;
@@ -403,35 +411,78 @@ class ChapterScene final : public cocos2d::Scene {
     if (!lines.empty()) T(lines.front(), 12, 13, 10, notice_.empty() ? muted : red);
     if (hint) Btn(523, 3, 105, 19, "采用建议  H", [this] { Hint(); });
   }
+  void MenuButton(int x, int y, int w, int h, const string& label, std::function<void()> fn,
+                  bool selected = false, bool enabled = true, bool primary = false) {
+    const unsigned rim = primary ? 0xe0af69 : selected ? 0xc09963 : enabled ? 0x726251 : 0x493f38;
+    const unsigned fill = primary ? 0x863c30 : selected ? 0x46443a : enabled ? 0x292c2b : 0x242625;
+    Box(canvas_, x + 2, y - 2, w - 4, h, 0x101619);
+    Box(canvas_, x + 2, y, w - 4, h, rim);
+    Box(canvas_, x, y + 2, w, h - 4, rim);
+    Box(canvas_, x + 2, y + 1, w - 4, h - 2, fill);
+    Box(canvas_, x + 1, y + 3, w - 2, h - 6, fill);
+    if (primary) {
+      Box(canvas_, x + 5, y + h - 4, w - 10, 1, 0xb96844);
+      Box(canvas_, x + 5, y + 3, w - 10, 1, 0x643028);
+      for (int end : {x + 10, x + w - 12}) Box(canvas_, end, y + h / 2 - 1, 2, 2, 0xe6b67b);
+    } else if (selected) {
+      Box(canvas_, x + 4, y + 4, 2, h - 8, 0xd8a965);
+    }
+    T(label, x + w / 2, y + h / 2,
+      primary  ? 16
+      : h > 28 ? 13
+               : 11,
+      enabled ? (primary ? 0xffe6ad : white) : 0x8b897d, Align::kCenter);
+    if (enabled) ClickBox(x, y, w, h, std::move(fn));
+  }
   void Menu() {
     const bool forest = region_ == Region::Grove;
-    ChapterLandscape(canvas_, 0, 0, 350, 360, region_);
-    Box(canvas_, 350, 0, 290, 360, dark);
-    Box(canvas_, 350, 0, 2, 360, 0x6e725b);
-    T("铁甲战士", 22, 319, 16, gold);
-    T("登塔之旅", 20, 277, 46, white);
-    T(forest ? "密林" : "暗港", 23, 223, 22, green);
-    IroncladArt(canvas_, 212, 47, 6);
-    T("三章单人冒险", 22, 22, 12, muted);
-    T("准备出发", 374, 317, 22, white);
-    T("选择第一章地区", 375, 275, 11, muted);
-    Btn(
-        374, 230, 113, 33, "密林",
+    if (auto* art = cocos2d::Sprite::create("menu/spire.png")) {
+      art->getTexture()->setAliasTexParameters();
+      auto size = art->getContentSize();
+      art->setScale(std::max(640.f / size.width, 360.f / size.height));
+      art->setPosition(320, 180);
+      page_->addChild(art, -1);
+    } else {
+      ChapterLandscape(canvas_, 0, 0, 640, 360, region_);
+      IroncladArt(canvas_, 170, 32, 5);
+    }
+    // The scene remains visible between the stepped brass corners of the panel.
+    canvas_->drawSolidRect({362, 14}, {626, 344}, cocos2d::Color4F(.075f, .09f, .095f, .92f));
+    for (int x : {365, 622}) {
+      Box(canvas_, x, 17, 1, 324, 0x66584a);
+      for (int y : {17, 340}) {
+        Box(canvas_, x == 365 ? x : x - 12, y, 13, 1, 0xb99761);
+        Box(canvas_, x, y == 17 ? y : y - 8, 2, 9, 0xb99761);
+      }
+    }
+    for (int y : {18, 341}) Box(canvas_, 379, y, 230, 1, 0x5e5144);
+    Box(canvas_, 17, 307, 3, 17, 0xc76443);
+    Text(page_, "铁甲战士 · 三章冒险", 26, 314, 11, 0x182023);
+    Text(page_, "铁甲战士 · 三章冒险", 25, 315, 11, 0xf2cb8c);
+    Text(page_, "登塔之旅", 19, 273, 42, 0x172026, Align::kLeft, "SimSun");
+    Text(page_, "登塔之旅", 17, 276, 42, 0xffeac1, Align::kLeft, "SimSun");
+    Box(canvas_, 18, 247, 66, 1, 0xca9860);
+    Box(canvas_, 85, 246, 3, 3, 0xdfad70);
+    Text(page_, "冒险整备", 376, 317, 23, 0xf2d6a6, Align::kLeft, "SimSun");
+    Box(canvas_, 375, 295, 237, 1, 0x655448);
+    T("起始地区", 375, 277, 11, 0xc6b99e);
+    MenuButton(
+        374, 230, 114, 33, "密林",
         [this] {
           region_ = Region::Grove;
           Render();
         },
         forest);
-    Btn(
+    MenuButton(
         496, 230, 118, 33, "暗港",
         [this] {
           region_ = Region::Docks;
           Render();
         },
         !forest);
-    T("地图种子", 375, 205, 11, muted);
-    Btn(
-        374, 165, 162, 28, editing_ ? (seed_ + " |") : seed_,
+    T("地图种子", 375, 207, 11, 0xc6b99e);
+    MenuButton(
+        374, 165, 162, 28, editing_ ? seed_ + " |" : seed_,
         [this] {
           editing_ = true;
           if (!seed_.empty()) old_seed_ = seed_;
@@ -439,17 +490,16 @@ class ChapterScene final : public cocos2d::Scene {
           Render();
         },
         editing_);
-    Btn(544, 165, 70, 28, "随机", [this] { Reroll(); });
-    T(editing_ ? "输入数字，按 Enter 确认" : "同一地区和种子可以重玩同一张地图", 375, 150, 10,
-      muted);
-    Btn(374, 95, 240, 36, "开始新冒险  ↗", [this] { Fresh(); }, true);
-    Btn(
+    MenuButton(544, 165, 70, 28, "随机", [this] { Reroll(); });
+    T(editing_ ? "输入数字，按 Enter 确认" : "同一地区与种子可重玩同一路线", 375, 150, 10, muted);
+    MenuButton(374, 95, 240, 36, "开始新冒险", [this] { Fresh(); }, false, true, true);
+    MenuButton(
         374, 61, 240, 26,
-        CanContinue() ? "继续上次冒险 · 第 " + to_string(Floor(run_)) + " 层" : "继续上次冒险",
+        CanContinue() ? "继续冒险 · 第 " + to_string(Floor(run_)) + " 层" : "继续冒险",
         [this] { Resume(); }, false, CanContinue());
-    Btn(374, 22, 125, 24, "三章胜线回放  S", [this] { Fresh(true); });
-    Btn(505, 22, 109, 24, "单场训练  T", [this] { Training(); });
-    if (!notice_.empty()) T(notice_, 375, 11, 9, red);
+    MenuButton(374, 28, 125, 24, "胜线回放  S", [this] { Fresh(true); });
+    MenuButton(505, 28, 109, 24, "单场训练  T", [this] { Training(); });
+    if (!notice_.empty()) T(notice_, 374, 8, 10, 0xffb28a);
   }
   static int MapX(int c) { return 225 + c * 61; }
   static int MapY(int r) { return 43 + r * 16; }
@@ -856,13 +906,34 @@ class ChapterScene final : public cocos2d::Scene {
     }
     return TRUE;
   }
+  using ViewKey = std::tuple<int, int, int>;
+  ViewKey CurrentView() const {
+    if (menu_) return {-1, 0, 0};
+    if (inventory_) return {-2, tab_, 0};
+    return {int(run_.screen), run_.stage, run_.screen == Screen::Event ? run_.event_page : 0};
+  }
+  void Reveal() {
+    Shutter(this, true, [this] { UpdateTitle(); });
+  }
   void Render() {
-    if (!page_) return;
+    if (PageTurning(this)) return;
+    if (isRunning() && painted_ && *painted_ != CurrentView()) {
+      Shutter(this, false, [this] {
+        Paint();
+        Reveal();
+      });
+    } else {
+      Paint();
+      UpdateTitle();
+    }
+  }
+  void Paint() {
+    painted_ = CurrentView();
     hits_.clear();
     page_->removeAllChildren();
     canvas_ = DrawNode::create();
     page_->addChild(canvas_);
-    Box(canvas_, 0, 0, 640, 360, bg);
+    if (!menu_) Box(canvas_, 0, 0, 640, 360, bg);
     if (menu_)
       Menu();
     else {
@@ -878,6 +949,8 @@ class ChapterScene final : public cocos2d::Scene {
       else
         RoomView();
     }
+  }
+  void UpdateTitle() {
     if (!isRunning()) return;
     if (!hwnd_) EnumThreadWindows(GetCurrentThreadId(), FindGame, reinterpret_cast<LPARAM>(&hwnd_));
     if (hwnd_ &&
@@ -899,6 +972,7 @@ class ChapterScene final : public cocos2d::Scene {
       SetWindowTextA(hwnd_, title.c_str());
     }
   }
+  std::optional<ViewKey> painted_;
   cocos2d::Node* page_ = nullptr;
   DrawNode* canvas_ = nullptr;
   vector<Hit> hits_;

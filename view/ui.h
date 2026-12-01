@@ -21,10 +21,10 @@ enum class Align { kLeft, kCenter, kRight };
 
 // Rasterize CJK glyphs at the native pixel count of the 2x window.
 inline void Text(Node* layer, const string& text, int x, int y, int size, unsigned int color,
-                 Align align = Align::kLeft) {
+                 Align align = Align::kLeft, const char* family = "Microsoft YaHei") {
   if (text.empty()) return;
   cocos2d::FontDefinition font;
-  font._fontName = "Microsoft YaHei";
+  font._fontName = family;
   font._fontSize = size * 2;
   auto* texture = new cocos2d::Texture2D();
   if (!texture->initWithString(text.c_str(), font)) {
