@@ -6,7 +6,7 @@
 #include "view/ui.h"
 
 namespace arena {
-enum class Pile { Draw, Discard };
+enum class Pile { Draw, Discard, Deck };
 
 struct PileFace {
   int acquired, picture, cost;
@@ -35,14 +35,15 @@ class PileBrowser {
     Paint();
   }
   bool Visible() const { return layer_ != nullptr; }
+  bool ShowingDeck() const { return current_ == Pile::Deck; }
   bool ShowingDraw() const { return current_ == Pile::Draw; }
   int Total() const { return int(Current().size()); }
   void Click(cocos2d::Vec2 point) {
     if (back_.containsPoint(point))
       Close();
-    else if (draw_tab_.containsPoint(point))
+    else if (!ShowingDeck() && draw_tab_.containsPoint(point))
       Select(Pile::Draw);
-    else if (discard_tab_.containsPoint(point))
+    else if (!ShowingDeck() && discard_tab_.containsPoint(point))
       Select(Pile::Discard);
     else if (prev_.containsPoint(point))
       Turn(-1);
@@ -51,7 +52,7 @@ class PileBrowser {
   }
   void Key(cocos2d::EventKeyboard::KeyCode key) {
     using K = cocos2d::EventKeyboard::KeyCode;
-    if (key == K::KEY_ESCAPE)
+    if (key == K::KEY_ESCAPE || (ShowingDeck() && key == K::KEY_D))
       Close();
     else if (key == K::KEY_LEFT_ARROW)
       Turn(-1);
@@ -62,7 +63,7 @@ class PileBrowser {
  private:
   using List = std::vector<PileFace>;
   static constexpr int columns = 5, per_page = columns * 2;
-  const List& Current() const { return ShowingDraw() ? draw_ : discard_; }
+  const List& Current() const { return current_ == Pile::Discard ? discard_ : draw_; }
   int Pages() const { return std::max(1, (Total() + per_page - 1) / per_page); }
 
   void Card(cocos2d::DrawNode*& ink, const PileFace& face, int x, int y) {
@@ -120,8 +121,12 @@ class PileBrowser {
       Button(layer_, ink, rect, name, active ? 0x554433 : 0x2a3436, active ? 0xc19a62 : 0x576260,
              active ? 0xffdd99 : 0xd8d8c5);
     };
-    button(draw_tab_, "抽牌堆  " + std::to_string(draw_.size()), ShowingDraw());
-    button(discard_tab_, "弃牌堆  " + std::to_string(discard_.size()), !ShowingDraw());
+    if (ShowingDeck()) {
+      Text(layer_, "卡组  " + std::to_string(draw_.size()), 35, 312, 17, 0xffdd99);
+    } else {
+      button(draw_tab_, "抽牌堆  " + std::to_string(draw_.size()), ShowingDraw());
+      button(discard_tab_, "弃牌堆  " + std::to_string(discard_.size()), !ShowingDraw());
+    }
     button(back_, "返回战斗  Esc", false);
     const auto& faces = Current();
     for (int i = 0; i < per_page && page_ * per_page + i < Total(); ++i)

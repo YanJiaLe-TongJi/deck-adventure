@@ -12,10 +12,15 @@ class ChapterSave {
   bool Load(act::Run&);
   int Unlocked() const;
   bool Begin(const act::Run&);
+  bool Store() const;
+  bool SaveCheckpoint() const;
+  bool HasCheckpoint() const;
+  bool LoadCheckpoint(act::Run&);
+  bool Abandon();
   bool Record(act::Input, const act::Run&);
 
  private:
-  bool Store();
+  std::filesystem::path CheckpointPath() const;
   bool Credit(const act::Run&) const;
   std::filesystem::path path_;
   std::string log_;

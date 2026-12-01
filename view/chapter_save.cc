@@ -52,6 +52,10 @@ bool ChapterSave::Credit(const act::Run& r) const {
 bool ChapterSave::Begin(const act::Run& r) {
   log_ = act::RunHeader(r);
   count_ = 0;
+  std::error_code ec;
+  if (path_.empty()) return false;
+  std::filesystem::remove(CheckpointPath(), ec);
+  if (ec) return false;
   return Store();
 }
 bool ChapterSave::Record(act::Input a, const act::Run& r) {
@@ -60,7 +64,43 @@ bool ChapterSave::Record(act::Input a, const act::Run& r) {
   ++count_;
   return Store() && Credit(r);
 }
-bool ChapterSave::Store() {
+std::filesystem::path ChapterSave::CheckpointPath() const {
+  return path_.wstring() + L".checkpoint";
+}
+bool ChapterSave::HasCheckpoint() const {
+  std::error_code ec;
+  return !path_.empty() && std::filesystem::is_regular_file(CheckpointPath(), ec);
+}
+bool ChapterSave::SaveCheckpoint() const {
+  auto copy = *this;
+  if (path_.empty()) return false;
+  copy.path_ = CheckpointPath();
+  return copy.Store();
+}
+bool ChapterSave::LoadCheckpoint(act::Run& run) {
+  if (!HasCheckpoint()) return false;
+  auto copy = *this;
+  copy.path_ = CheckpointPath();
+  act::Run restored;
+  if (!copy.Load(restored) || restored.screen != act::Screen::Fight) return false;
+  copy.path_ = path_;
+  if (!copy.Store()) return false;
+  *this = std::move(copy);
+  run = std::move(restored);
+  return true;
+}
+bool ChapterSave::Abandon() {
+  if (path_.empty()) return false;
+  std::error_code ec;
+  std::filesystem::remove(CheckpointPath(), ec);
+  if (ec) return false;
+  std::filesystem::remove(path_, ec);
+  if (ec) return false;
+  log_.clear();
+  count_ = 0;
+  return true;
+}
+bool ChapterSave::Store() const {
   if (path_.empty()) return false;
   std::error_code ec;
   std::filesystem::create_directories(path_.parent_path(), ec);
