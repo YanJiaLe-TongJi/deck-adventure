@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <string>
 
@@ -51,6 +52,18 @@ inline void Meter(DrawNode* c, int x, int y, int w, int hp, int max_hp, unsigned
   if (max_hp > 0) Box(c, x, y + 1, (w * hp) / max_hp, 3, color);
 }
 
+inline void HealthBar(Node* layer, DrawNode* pen, int cx, int y, int w, int hp, int maximum) {
+  int x = cx - w / 2;
+  Panel(pen, x, y, w, 13, 0x302128, 0xae8162);
+  int fill = maximum > 0 ? (w - 4) * std::clamp(hp, 0, maximum) / maximum : 0;
+  if (fill > 0) {
+    Box(pen, x + 2, y + 2, fill, 9, 0xad383c);
+    Box(pen, x + 2, y + 9, fill, 2, 0xed7261);
+  }
+  auto label = std::to_string(hp) + "/" + std::to_string(maximum);
+  Text(layer, label, cx + 1, y + 6, 10, 0x27171a, Align::kCenter);
+  Text(layer, label, cx, y + 7, 10, 0xffefdb, Align::kCenter);
+}
 inline void Button(Node* layer, DrawNode* c, const Rect& r, const string& name, unsigned int fill,
                    unsigned int edge, unsigned int text_color) {
   Panel(c, static_cast<int>(r.origin.x), static_cast<int>(r.origin.y),

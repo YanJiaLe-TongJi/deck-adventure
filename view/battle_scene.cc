@@ -193,8 +193,7 @@ class ArenaScene final : public cocos2d::Scene {
   void update(float dt) override {
     if (aim_ && !ui::PageTurning(this)) {
       aim_time_ += dt;
-      bool lock = enemy_box_.containsPoint(pointer_);
-      motion::Aim(aim_, origin_, pointer_, aim_time_, lock);
+      PaintAim();
     }
     if (!search_.valid() ||
         search_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
@@ -274,6 +273,7 @@ class ArenaScene final : public cocos2d::Scene {
           to = action.target == deck::kEnemyId ? Vec2(350, 213) : Vec2(99, 214);
         }
     }
+    const int old_player = state_.player_hp, old_enemy = state_.enemy_hp;
     const auto result = deck::Apply(state_, action);
     if (!result.ok) {
       notice_ = result.error;
@@ -281,6 +281,10 @@ class ArenaScene final : public cocos2d::Scene {
       return false;
     }
     armed_ = -1;
+    if (old_player > state_.player_hp)
+      motion::DamageNumber(this, {103, 220}, old_player - state_.player_hp);
+    if (old_enemy > state_.enemy_hp)
+      motion::DamageNumber(this, {350, 220}, old_enemy - state_.enemy_hp);
     if (picture >= 0) motion::Cast(this, picture, from, to, {}, played_face);
     if (state_.turn != turn) dealing_ = true;
     notice_ = result.events.empty() ? "行动已结算" : result.events.back();
@@ -415,9 +419,9 @@ class ArenaScene final : public cocos2d::Scene {
          std::to_string(state_.player_max_hp), 174, 300, 12, kGreen, Align::kRight);
     Text(page_, std::to_string(state_.enemy_hp) + " / " +
          std::to_string(state_.enemy_max_hp), 456, 300, 12, kRed, Align::kRight);
-    Meter(c, 24, 282, 150, state_.player_hp, state_.player_max_hp, 0x81b79e);
     Meter(c, 295, 282, 161, state_.enemy_hp, state_.enemy_max_hp, 0xd48671);
-    HeroArt(c, 103, 159, 132, 120);
+    HeroArt(c, 103, 175, 132, 104);
+    ui::HealthBar(page_, c, 103, 161, 100, state_.player_hp, state_.player_max_hp);
     EnemyArt(c, act::Species("CUBEX_CONSTRUCT"), 350, 159, 132, 103);
     Panel(c, 299, 242, 122, 20, 0x28303a, 0x65554b);
     const bool attack = state_.intent == deck::Intent::kAttack;
@@ -531,7 +535,7 @@ class ArenaScene final : public cocos2d::Scene {
     if (armed_ >= 0) {
       aim_ = DrawNode::create();
       page_->addChild(aim_, 22);
-      motion::Aim(aim_, origin_, pointer_, 0, false);
+      PaintAim();
     }
     string primary;
     if (replay_) primary = replay_index_ == solution_.actions.size() ? "再看一次" :
@@ -581,6 +585,20 @@ class ArenaScene final : public cocos2d::Scene {
 
   static int TrainingPicture(deck::CardKind kind) {
     return kind == deck::CardKind::kStrike ? 0 : kind == deck::CardKind::kGuard ? 1 : 39;
+  }
+  void PaintAim() {
+    if (dragging_ && !drag_enemy_) {
+      aim_->clear();
+      aim_->removeAllChildren();
+      return;
+    }
+    auto target = enemy_box_.containsPoint(pointer_) ? enemy_box_ : Rect::ZERO;
+    motion::Aim(aim_, origin_, pointer_, aim_time_, target);
+    motion::DamagePreview(aim_, target, armed_, [this] {
+      auto preview = state_;
+      if (!deck::Apply(preview, {Kind::kPlay, armed_, deck::kEnemyId}).ok) return -1;
+      return state_.enemy_hp - preview.enemy_hp;
+    });
   }
   void CancelAim() {
     pressed_ = armed_ = -1;

@@ -172,18 +172,18 @@ Action Suggest(const Fight& f) {
   }
   return best;
 }
-bool Execute(Run& r, Input in) {
+bool Execute(Run& r, Input in, vector<int>* enemy_damage) {
   switch (in.type) {
     case Input::Route:
       return Travel(r, in.index);
     case Input::Option:
       return Choose(r, in.index);
     case Input::Cast:
-      return CombatAction(r, {Action::Play, in.index, in.target});
+      return CombatAction(r, {Action::Play, in.index, in.target}, enemy_damage);
     case Input::Drink:
-      return CombatAction(r, {Action::Drink, in.index, in.target});
+      return CombatAction(r, {Action::Drink, in.index, in.target}, enemy_damage);
     case Input::EndTurn:
-      return CombatAction(r, {Action::End});
+      return CombatAction(r, {Action::End}, enemy_damage);
   }
   return false;
 }

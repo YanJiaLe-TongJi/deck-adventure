@@ -92,7 +92,8 @@ int Absorb(int& block, int amount) {
   block -= used;
   return amount - used;
 }
-void DamageEnemy(Enemy& e, int amount) {
+void DamageEnemy(Fight& f, Enemy& e, int amount, vector<int>* totals) {
+  int before = e.hp;
   if (e.bursting || !e.Alive() || amount <= 0) return;
   if (e.intangible) amount = std::min(amount, 1);
   int damage = Absorb(e.block, amount);
@@ -124,6 +125,11 @@ void DamageEnemy(Enemy& e, int amount) {
     e.bursting = true;
     e.fuse = 2;
     e.hp = 1;
+  }
+  if (totals) {
+    auto slot = static_cast<size_t>(&e - f.foes.data());
+    if (totals->size() <= slot) totals->resize(slot + 1, -1);
+    (*totals)[slot] = std::max(0, (*totals)[slot]) + before - e.hp;
   }
 }
 void Result(Fight& f) {
@@ -191,12 +197,12 @@ void Debuff(Enemy& e, int& status, int amount) {
   else
     status += amount;
 }
-void Attack(Fight& f, int target, int base, int hits) {
+void Attack(Fight& f, int target, int base, int hits, vector<int>* totals) {
   Enemy& e = f.foes[target];
   for (int i = 0; i < hits && e.Alive() && !e.bursting && f.hp > 0; ++i) {
     int damage = Modified(base, f.strength, f.weak, e.vulnerable);
     if (Innate(e, "SLOW")) damage = damage * (10 + std::max(0, f.played - 1)) / 10;
-    DamageEnemy(e, damage);
+    DamageEnemy(f, e, damage, totals);
     HurtPlayer(f, Absorb(f.block, e.thorns));
   }
 }
@@ -235,7 +241,7 @@ void ApplyPower(Fight& f, Enemy& e, const Power& p) {
   else if (id == "SMOGGY")
     f.smoggy = std::max(1, p.amount);
 }
-void EnemyTurn(Fight& f, Enemy& e) {
+void EnemyTurn(Fight& f, Enemy& e, vector<int>* totals) {
   const auto& m = Intent(e);
   if (e.stunned) {
     --e.stunned;
@@ -259,7 +265,7 @@ void EnemyTurn(Fight& f, Enemy& e) {
     if (dealt > 0 && Is(e, "TEST_SUBJECT") && e.form == 1) f.discard.push_back({Card::Wound});
     if (dealt > 0) e.strength += Innate(e, "SUCK");
     if (m.id == "SIPHON") e.hp = std::min(e.max_hp, e.hp + dealt);
-    DamageEnemy(e, f.thorns + (Has(f, Relic::Scales) ? 3 : 0));
+    DamageEnemy(f, e, f.thorns + (Has(f, Relic::Scales) ? 3 : 0), totals);
   }
   if (!e.Alive()) return;
   if (m.id == "EXPLODE" || m.id == "FLEE") {
@@ -299,7 +305,7 @@ void Flower(Fight& f) {
   f.flower_turns = (f.flower_turns + 1) % 3;
   if (!f.flower_turns) ++f.energy;
 }
-void EndTurn(Fight& f) {
+void EndTurn(Fight& f, vector<int>* totals) {
   const int old_hp = f.hp;
   if (f.sand > 0 && --f.sand == 0) f.hp = 0;
   for (auto c : f.hand) {
@@ -332,7 +338,7 @@ void EndTurn(Fight& f) {
       if (Is(e, "EYE_WITH_TEETH") && f.foes.front().Alive()) e = CreateEnemy(f, e.model->id);
       continue;
     }
-    EnemyTurn(f, e);
+    EnemyTurn(f, e, totals);
     Result(f);
   }
   if (had_vulnerable) --f.vulnerable;
@@ -447,20 +453,21 @@ bool Legal(const Fight& f, Action a) {
   return d.aim != Aim::Enemy || (a.target >= 0 && a.target < static_cast<int>(f.foes.size()) &&
                                  f.foes[a.target].Alive() && !f.foes[a.target].bursting);
 }
-bool Apply(Fight& f, Action a) {
+bool Apply(Fight& f, Action a, vector<int>* totals) {
+  if (totals) totals->clear();
   if (!Legal(f, a)) return false;
   if (a.kind == Action::End) {
-    EndTurn(f);
+    EndTurn(f, totals);
     return true;
   }
   if (a.kind == Action::Drink) {
     const auto p = f.potions[a.index];
     switch (p) {
       case Potion::Fire:
-        DamageEnemy(f.foes[a.target], 20);
+        DamageEnemy(f, f.foes[a.target], 20, totals);
         break;
       case Potion::Explosive:
-        for (auto& foe : f.foes) DamageEnemy(foe, 10);
+        for (auto& foe : f.foes) DamageEnemy(f, foe, 10, totals);
         break;
       case Potion::Block:
         f.block += 12;
@@ -490,7 +497,7 @@ bool Apply(Fight& f, Action a) {
   f.hand.erase(f.hand.begin() + a.index);
   // A played card enters discard after its own draw/reshuffle has finished.
   bool discard = true;
-  auto hit = [&](int n, int count = 1) { Attack(f, a.target, n, count); };
+  auto hit = [&](int n, int count = 1) { Attack(f, a.target, n, count, totals); };
   switch (card.kind) {
     case Card::Impervious:
       Guard(f, 30 + 10 * u);
@@ -558,7 +565,7 @@ bool Apply(Fight& f, Action a) {
       Guard(f, 11 + 4 * u);
       break;
     case Card::Exterminate:
-      for (int i = 0; i < int(f.foes.size()); ++i) Attack(f, i, 3 + u, 4);
+      for (int i = 0; i < int(f.foes.size()); ++i) Attack(f, i, 3 + u, 4, totals);
       break;
     case Card::Squash:
       hit(10 + 2 * u);
@@ -599,11 +606,11 @@ bool Apply(Fight& f, Action a) {
       if (card.kind == Card::Breakthrough) HurtPlayer(f, 1);
       for (int i = 0; i < static_cast<int>(f.foes.size()); ++i)
         if (f.foes[i].Alive()) {
-          if (card.kind == Card::Breakthrough) Attack(f, i, 9 + 4 * u, 1);
+          if (card.kind == Card::Breakthrough) Attack(f, i, 9 + 4 * u, 1, totals);
           if (card.kind == Card::Whirlwind)
-            Attack(f, i, 5 + 3 * u, std::max(0, x - (f.tangled ? 1 : 0)));
+            Attack(f, i, 5 + 3 * u, std::max(0, x - (f.tangled ? 1 : 0)), totals);
           if (card.kind == Card::Thunderclap) {
-            Attack(f, i, 4 + 3 * u, 1);
+            Attack(f, i, 4 + 3 * u, 1, totals);
             Debuff(f.foes[i], f.foes[i].vulnerable, 1);
           }
         }
@@ -645,7 +652,7 @@ bool Apply(Fight& f, Action a) {
   }
   if (Has(f, Relic::LostWisp) && (card.kind == Card::DemonForm || card.kind == Card::Inflame))
     for (auto& e : f.foes)
-      if (e.Alive()) DamageEnemy(e, 8);
+      if (e.Alive()) DamageEnemy(f, e, 8, totals);
   f.last_play_discarded = discard;
   if (discard) f.discard.push_back(card);
   Result(f);

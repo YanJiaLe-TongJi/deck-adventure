@@ -196,8 +196,7 @@ class ChapterScene final : public cocos2d::Scene {
   void update(float dt) override {
     if (aim_ && !ending_fight_ && !PageTurning(this)) {
       aim_time_ += dt;
-      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68), pointer_, aim_time_,
-                  pointing_at_ >= 0);
+      PaintAim();
     }
     if (ending_fight_ || PageTurning(this) || !replaying_ || !autoplay_ || inventory_ ||
         replay_pos_ >= line_.size())
@@ -389,11 +388,18 @@ class ChapterScene final : public cocos2d::Scene {
     }
     Vec2 cast_from = cast && a.index < int(hand_faces_.size()) ? hand_faces_[a.index]->getPosition()
                                                                : CardCenter(a.index);
+    int old_hp = run_.fight.hp;
+    vector<int> damage;
     selected_ = -1;
-    if (!Execute(run_, a)) {
+    if (!Execute(run_, a, &damage)) {
       notice_ =
           prev == Screen::Fight ? "无法打出这张牌，请查看费用、目标或回合限制" : "当前无法选择此项";
     } else {
+      if (prev == Screen::Fight) {
+        for (int i = 0; i < int(damage.size()); ++i)
+          if (damage[i] >= 0) motion::DamageNumber(this, EnemyCenter(i) + Vec2(0, 12), damage[i]);
+        if (old_hp > run_.fight.hp) motion::DamageNumber(this, {77, 228}, old_hp - run_.fight.hp);
+      }
       if (run_.screen == Screen::Reward && prev != Screen::Reward) BeginRewards();
       if (cast)
         motion::Cast(this, picture, cast_from, destination, impacts,
@@ -1284,7 +1290,7 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void RewardView() {
     Landscape(canvas_, Illustration(reward_region_), 0, 26, 640, 299);
-    HeroArt(canvas_, 77, 170, 105, 111);
+    HeroArt(canvas_, 77, 181, 105, 100);
     auto* shade = cocos2d::LayerColor::create({7, 9, 13, 212}, 640, 299);
     shade->setPosition(0, 26);
     page_->addChild(shade);
@@ -1626,6 +1632,22 @@ class ChapterScene final : public cocos2d::Scene {
       return hovered_card_;
     return best;
   }
+  void PaintAim() {
+    if (Def(run_.fight.hand[selected_].kind).aim != Aim::Enemy) {
+      aim_->clear();
+      aim_->removeAllChildren();
+      return;
+    }
+    const Rect target = pointing_at_ >= 0 ? EnemyBounds(pointing_at_) : Rect::ZERO;
+    motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68), pointer_, aim_time_, target);
+    motion::DamagePreview(
+        aim_, target, selected_ * int(run_.fight.foes.size()) + pointing_at_, [this] {
+          auto preview = run_.fight;
+          vector<int> damage;
+          if (!Apply(preview, {Action::Play, selected_, pointing_at_}, &damage)) return -1;
+          return pointing_at_ < int(damage.size()) ? std::max(0, damage[pointing_at_]) : 0;
+        });
+  }
   void DrawAim() {
     if (selected_ < 0 || Def(run_.fight.hand[selected_].kind).aim != Aim::Enemy) return;
     if (!aim_) {
@@ -1679,7 +1701,8 @@ class ChapterScene final : public cocos2d::Scene {
     for (const auto& e : f.foes) total += Threat(f, e);
     T("敌方预计攻击 " + to_string(total), 380, 305, 12, red);
     Btn(548, 295, 79, 20, "敌情  I", [this] { Intel(); });
-    HeroArt(canvas_, 77, 170, 105, 111);
+    HeroArt(canvas_, 77, 181, 105, 100);
+    HealthBar(page_, canvas_, 77, 168, 96, f.hp, f.max_hp);
     Panel(canvas_, 16, 270, 104, 19, dark, edge);
     T("铁甲战士  盾 " + to_string(f.block), 23, 280, 10, blue);
     const int count = int(f.foes.size()), width = std::min(175, 474 / count);
@@ -1758,7 +1781,7 @@ class ChapterScene final : public cocos2d::Scene {
     if (selected_ >= 0) {
       aim_ = DrawNode::create();
       page_->addChild(aim_, 22);
-      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68), pointer_, 0, pointing_at_ >= 0);
+      PaintAim();
     }
     Btn(527, 83, 100, 36, "结束回合", [this] { Do({Input::EndTurn}); }, true);
     if (count > 1) Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });

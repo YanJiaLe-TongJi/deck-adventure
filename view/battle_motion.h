@@ -71,8 +71,27 @@ inline void Deal(Node* face, Vec2 deck, int order, float pause = 0) {
   travel->setTag(kPoseAction);
   face->runAction(travel);
 }
-inline void Aim(DrawNode* pen, Vec2 from, Vec2 to, float time, bool locked) {
+inline void TargetCorners(DrawNode* pen, const Rect& box) {
+  const Color4F outline(.20f, .12f, .06f, 1), gold(1.f, .79f, .27f, 1);
+  for (int sx : {-1, 1}) {
+    for (int sy : {-1, 1}) {
+      const Vec2 corner(sx > 0 ? box.getMinX() : box.getMaxX(),
+                        sy > 0 ? box.getMinY() : box.getMaxY());
+      Vec2 horizontal(float(sx), 0), vertical(0, float(sy));
+      auto bracket = [&](Vec2 origin, float length, float width, Color4F color) {
+        Vec2 joint = origin + (horizontal + vertical) * width;
+        pen->drawTriangle(origin, origin + horizontal * length, joint, color);
+        pen->drawTriangle(origin, joint, origin + vertical * length, color);
+      };
+      bracket(corner - (horizontal + vertical), 12.f, 4.f, outline);
+      bracket(corner, 10.f, 2.6f, gold);
+    }
+  }
+}
+inline void Aim(DrawNode* pen, Vec2 from, Vec2 to, float time, const Rect& target) {
   pen->clear();
+  const bool locked = target.size.width > 0;
+  if (locked) TargetCorners(pen, target);
   if ((to - from).lengthSquared() < 36) return;
   const Color4F shadow(.19f, .055f, .075f, .98f);
   const Color4F fill = locked ? Color4F(.98f, .29f, .19f, 1) : Color4F(.83f, .23f, .21f, 1);
@@ -96,6 +115,36 @@ inline void Aim(DrawNode* pen, Vec2 from, Vec2 to, float time, bool locked) {
                     shadow);
   pen->drawTriangle(to, to - d * size + n * size * .66f, to - d * size - n * size * .66f, fill);
   pen->drawSegment(to - d * size + n * size * .66f, to, .85f, light);
+}
+// Keep the preview until the card or target changes; resolving a copied fight can draw cards.
+template <class Estimate>
+inline void DamagePreview(DrawNode* aim, const Rect& target, int key, Estimate estimate) {
+  auto* old = aim->getChildByName("damage-preview");
+  if (old && old->getTag() == key && target.size.width > 0) return;
+  if (old) old->removeFromParent();
+  if (target.size.width <= 0) return;
+  auto* badge = DrawNode::create();
+  aim->addChild(badge, 1, "damage-preview");
+  badge->setTag(key);
+  int damage = estimate();
+  if (damage < 0) return;
+  badge->setPosition(target.getMidX(), target.getMaxY() - 9);
+  ui::Panel(badge, -27, -6, 54, 13, 0x39242b, 0xcb9972);
+  ui::Text(badge, "预计 " + std::to_string(damage), 0, 1, 10, 0xffdcad, ui::Align::kCenter);
+}
+inline void DamageNumber(Node* scene, Vec2 position, int damage) {
+  auto* number = Node::create();
+  number->setPosition(position);
+  number->setCascadeOpacityEnabled(true);
+  scene->addChild(number, 40);
+  auto text = damage ? "-" + std::to_string(damage) : std::string("0");
+  ui::Text(number, text, 1, -1, 19, 0x24171a, ui::Align::kCenter);
+  ui::Text(number, text, 0, 0, 19, damage ? 0xffa08a : 0xafccd6, ui::Align::kCenter);
+  number->runAction(Sequence::create(
+      Spawn::create(EaseSineOut::create(MoveBy::create(.52f, {0, 20})),
+                    Sequence::create(DelayTime::create(.30f), FadeOut::create(.22f), nullptr),
+                    nullptr),
+      RemoveSelf::create(), nullptr));
 }
 inline void Impact(Node* scene, Vec2 pos) {
   auto* flash = DrawNode::create();

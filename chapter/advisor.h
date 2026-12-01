@@ -8,7 +8,7 @@ struct Input {
   enum Type { Route, Option, Cast, EndTurn, Drink } type = EndTurn;
   int index = 0, target = -1;
 };
-bool Execute(Run&, Input);
+bool Execute(Run&, Input, vector<int>* enemy_damage = nullptr);
 Input Recommend(const Run&, int strategy = 0);
 std::uint64_t Fingerprint(const Run&);
 std::string RunHeader(const Run&);

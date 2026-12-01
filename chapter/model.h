@@ -213,7 +213,8 @@ struct Action {
 Fight BeginFight(const Player&, const Encounter&, std::uint64_t seed);
 int Cost(const Fight&, Copy);
 bool Legal(const Fight&, Action);
-bool Apply(Fight&, Action);
+// Optional damage totals by enemy slot; -1 marks a slot that was not hit.
+bool Apply(Fight&, Action, vector<int>* enemy_damage = nullptr);
 int Threat(const Fight&, const Enemy&);
 string IntentText(const Fight&, const Enemy&);
 string EnemyStatus(const Enemy&);
@@ -319,7 +320,7 @@ Run Start(std::uint64_t seed, int ascension = 0);
 Run Start(std::uint64_t, Region, int ascension = 0);
 vector<int> Reachable(const Run&);
 bool Travel(Run&, int column);
-bool CombatAction(Run&, Action);
+bool CombatAction(Run&, Action, vector<int>* enemy_damage = nullptr);
 vector<Choice> Choices(const Run&);
 bool Enabled(const Run&, int index);
 bool Choose(Run&, int index);

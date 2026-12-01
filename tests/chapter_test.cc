@@ -85,11 +85,18 @@ void SpecialMoves() {
   f = Fixture("VANTOM_BOSS");
   f.foes[0].block = 10;
   f.hand = {{Card::Strike}, {Card::Twin}};
-  Apply(f, {Action::Play, 0, 0});
-  Check(f.foes[0].slippery == 8 && f.foes[0].hp == 173, "block protects slippery charges");
+  vector<int> damage;
+  auto preview = f;
+  Check(Apply(preview, {Action::Play, 0, 0}, &damage) && damage == vector<int>{0} &&
+            f.foes[0].block == 10 && f.energy == 3,
+        "forecast absorbs the strike without spending live block or energy");
+  Apply(f, {Action::Play, 0, 0}, &damage);
+  Check(damage == vector<int>{0} && f.foes[0].slippery == 8 && f.foes[0].hp == 173,
+        "blocked attack reports zero and protects slippery charges");
   f.foes[0].block = 0;
-  Apply(f, {Action::Play, 0, 0});
-  Check(f.foes[0].slippery == 6 && f.foes[0].hp == 171, "slippery per strike");
+  Apply(f, {Action::Play, 0, 0}, &damage);
+  Check(damage == vector<int>{2} && f.foes[0].slippery == 6 && f.foes[0].hp == 171,
+        "damage feedback totals separate slippery strikes");
 
   f = Fixture("WATERFALL_GIANT_BOSS");
   f.foes[0].steam = 18;
@@ -117,8 +124,9 @@ void SpecialMoves() {
   f.hand = {{Card::Strike}};
   Check(f.foes.size() == 3 && !Apply(f, {Action::Play, 0, 4}) && f.energy == 3,
         "target validation");
-  Apply(f, {Action::Play, 0, 0});
-  Check(f.outcome == Outcome::Won, "followers retreat");
+  Apply(f, {Action::Play, 0, 0}, &damage);
+  Check(f.outcome == Outcome::Won && damage == vector<int>{1},
+        "overkill counts remaining health and excludes retreating followers");
 
   f = Fixture("PHROG_PARASITE_ELITE");
   f.foes[0].hp = 1;

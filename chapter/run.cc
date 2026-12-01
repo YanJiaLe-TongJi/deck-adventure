@@ -322,8 +322,8 @@ bool Travel(Run& r, int column) {
   Enter(r, r.row >= Rows(r.region) ? Room::Boss : r.map[r.row][column].room);
   return true;
 }
-bool CombatAction(Run& r, Action action) {
-  if (r.screen != S::Fight || !Apply(r.fight, action)) return false;
+bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
+  if (r.screen != S::Fight || !Apply(r.fight, action, enemy_damage)) return false;
   r.player.hp = r.fight.hp;
   r.player.flower_turns = r.fight.flower_turns;
   r.player.potions = r.fight.potions;
