@@ -40,6 +40,10 @@ struct Hash {
 std::uint64_t Fingerprint(const Run& r) {
   Hash h;
   h.Num(r.seed);
+  if (r.player.ascension) {
+    h.Num(r.player.ascension);
+    h.Text(r.second_boss ? r.second_boss->id : "");
+  }
   h.List({int(r.origin), r.stage, r.ancient, r.rare_offset, r.potion_odds, r.sale,
           r.selections_left, r.chest_gold, r.event_page, r.training});
   for (int n : r.unknown) h.Num(n);
@@ -101,13 +105,21 @@ std::uint64_t Fingerprint(const Run& r) {
   }
   return h.value;
 }
+string RunHeader(const Run& r) {
+  std::ostringstream out;
+  out << (r.player.ascension ? "CAMPAIGN 3 " : "CAMPAIGN 2 ") << r.seed << " " << int(r.origin)
+      << " ";
+  if (r.player.ascension) out << r.player.ascension << " ";
+  out << Fingerprint(r) << "\n";
+  return out.str();
+}
 bool WriteWinningRun(std::ostream& out, std::uint64_t seed, Region region, int attempts,
-                     string& result) {
+                     string& result, int ascension) {
   int reached = 1;
   for (int strategy = 0; strategy < attempts; ++strategy) {
-    auto r = Start(seed, region);
+    auto r = Start(seed, region, ascension);
     std::ostringstream log;
-    log << "CAMPAIGN 2 " << seed << " " << int(region) << " " << Fingerprint(r) << "\n";
+    log << RunHeader(r);
     int steps = 0;
     while (r.screen != Screen::Won && r.screen != Screen::Lost && steps < 2600) {
       auto input = Recommend(r, strategy);
@@ -136,14 +148,16 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
                     vector<Input>* actions) {
   vector<Input> verified;
   string token;
-  int version, region;
+  int version, region, ascension = 0;
   std::uint64_t seed, key;
-  if (!(in >> token >> version >> seed >> region >> key) || token != "CAMPAIGN" || version != 2 ||
-      region < 0 || region > 1) {
+  if (!(in >> token >> version >> seed >> region) || token != "CAMPAIGN" ||
+      (version != 2 && version != 3) ||
+      (version == 3 && (!(in >> ascension) || ascension < 1 || ascension > kMaxAscension)) ||
+      !(in >> key) || region < 0 || region > 1) {
     error = "Invalid replay header";
     return false;
   }
-  Run r = Start(seed, Region(region));
+  Run r = Start(seed, Region(region), ascension);
   if (key != Fingerprint(r)) {
     error = "Opening mismatch";
     return false;

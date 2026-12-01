@@ -34,11 +34,23 @@ bool ChapterSave::Load(act::Run& r) {
   std::istringstream tail(raw.substr(end + 6));
   tail >> count_;
   log_ = raw.substr(0, end + 1);
+  Credit(r);
   return true;
 }
+int ChapterSave::Unlocked() const {
+  if (path_.empty()) return 0;
+  int level = 0;
+  std::ifstream file(path_.wstring() + L".ascension");
+  return file >> level ? std::clamp(level, 0, act::kMaxAscension) : 0;
+}
+bool ChapterSave::Credit(const act::Run& r) const {
+  if (r.screen != act::Screen::Won || path_.empty()) return true;
+  int earned = std::min(act::kMaxAscension, r.player.ascension + 1);
+  return earned <= Unlocked() ||
+         deck::SaveRecording(path_.wstring() + L".ascension", std::to_string(earned));
+}
 bool ChapterSave::Begin(const act::Run& r) {
-  log_ = "CAMPAIGN 2 " + std::to_string(r.seed) + " " + std::to_string(int(r.region)) + " " +
-         std::to_string(act::Fingerprint(r)) + "\n";
+  log_ = act::RunHeader(r);
   count_ = 0;
   return Store();
 }
@@ -46,7 +58,7 @@ bool ChapterSave::Record(act::Input a, const act::Run& r) {
   log_ += std::to_string(int(a.type)) + " " + std::to_string(a.index) + " " +
           std::to_string(a.target) + " " + std::to_string(act::Fingerprint(r)) + "\n";
   ++count_;
-  return Store();
+  return Store() && Credit(r);
 }
 bool ChapterSave::Store() {
   if (path_.empty()) return false;

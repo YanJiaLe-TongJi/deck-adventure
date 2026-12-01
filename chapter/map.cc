@@ -1,7 +1,7 @@
 #include "chapter/model.h"
 
 namespace act {
-Map GenerateMap(Random& rng, int rows) {
+Map GenerateMap(Random& rng, int rows, int ascension) {
   Map map{};
   // Seven walks may merge or split at a node. Reject an edge that crosses one
   // already laid in this band. Every occupied node lies on a complete walk.
@@ -63,7 +63,7 @@ Map GenerateMap(Random& rng, int rows) {
       --desired;
     }
   };
-  place(Room::Elite, 5, 5);
+  place(Room::Elite, ascension >= 1 ? 8 : 5, 5);
   place(Room::Rest, 5 + rng.Below(2), 5);
   place(Room::Shop, 3, 1);
   place(Room::Unknown, std::max(6, static_cast<int>(free.size()) / 4), 1);

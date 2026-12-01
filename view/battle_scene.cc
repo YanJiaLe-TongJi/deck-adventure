@@ -194,7 +194,7 @@ class ArenaScene final : public cocos2d::Scene {
     if (aim_ && !ui::PageTurning(this)) {
       aim_time_ += dt;
       bool lock = enemy_box_.containsPoint(pointer_);
-      motion::Aim(aim_, origin_, lock ? Vec2(350, 213) : pointer_, aim_time_, lock);
+      motion::Aim(aim_, origin_, pointer_, aim_time_, lock);
     }
     if (!search_.valid() ||
         search_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
@@ -372,7 +372,7 @@ class ArenaScene final : public cocos2d::Scene {
       }
       armed_ = slot.card;
       origin_ = {slot.bounds.getMidX(), slot.bounds.getMaxY()};
-      pointer_ = point + Vec2(0, 35);
+      pointer_ = point;
       notice_ = "点击守卫出牌，右键或 Esc 取消";
       Redraw();
       return;
@@ -588,7 +588,7 @@ class ArenaScene final : public cocos2d::Scene {
     notice_.clear();
     Redraw();
   }
-  const Rect enemy_box_{265, 164, 193, 115};
+  const Rect enemy_box_{299, 159, 103, 103};
   int armed_ = -1, hovered_slot_ = -1, pressed_ = -1;
   Vec2 press_{};
   bool dragging_ = false, drag_enemy_ = false;

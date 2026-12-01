@@ -14,17 +14,28 @@ int main(int argc, char** argv) {
 #endif
   const std::vector<std::filesystem::path> args(argv, argv + argc);
   using namespace act;
-  if (argc == 5 && args[1] == "solve") {
+  if ((argc == 5 || argc == 6) && args[1] == "solve") {
     std::uint64_t seed = 0;
     string raw = args[2].u8string(), region = args[3].u8string();
     auto parsed = std::from_chars(raw.data(), raw.data() + raw.size(), seed);
     if (parsed.ec != std::errc() || parsed.ptr != raw.data() + raw.size() ||
-        (region != "grove" && region != "docks"))
+        (region != "grove" && region != "docks" && region != "auto"))
       return 2;
+    int level = 0;
+    if (argc == 6) {
+      auto raw_level = args[5].u8string();
+      auto read = std::from_chars(raw_level.data(), raw_level.data() + raw_level.size(), level);
+      if (read.ec != std::errc() || read.ptr != raw_level.data() + raw_level.size() || level < 0 ||
+          level > kMaxAscension)
+        return 2;
+    }
     std::ostringstream recording;
     string result;
-    bool ok = WriteWinningRun(recording, seed, region == "grove" ? Region::Grove : Region::Docks,
-                              32, result);
+    bool ok = WriteWinningRun(recording, seed,
+                              region == "auto"    ? StartingRegion(seed)
+                              : region == "grove" ? Region::Grove
+                                                  : Region::Docks,
+                              32, result, level);
     std::cout << result << "\n";
     if (!ok) return 1;
     if (!deck::SaveRecording(args[4], recording.str())) {
@@ -50,7 +61,7 @@ int main(int argc, char** argv) {
     std::cout << "\n";
     return 0;
   }
-  std::cout << "deck_act1 solve <seed> <grove|docks> <output.act1>\n"
+  std::cout << "deck_act1 solve <seed> <auto|grove|docks> <output.act1> [ascension 0-10]\n"
                "deck_act1 replay <output.act1>\n";
   return 2;
 }

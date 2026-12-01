@@ -15,8 +15,9 @@ def run(game, region, seed, evidence):
         env = dict(os.environ, LOCALAPPDATA=work)
         recording = base / "winning.act1"
         solver = game.with_name("deck_act1.exe")
-        subprocess.run([solver, "solve", str(seed), region, recording], check=True)
+        subprocess.run([solver, "solve", str(seed), "auto", recording], check=True)
         control = recording.read_text().splitlines()
+        assert int(control[0].split()[3]) == ["grove", "docks"].index(region), "Seed generates a different starting region"
         steps = [tuple(map(int, line.split())) for line in control[1:-1]]
         save = base / "DeckAdventure" / "campaign-v2.save"
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
@@ -52,15 +53,17 @@ def run(game, region, seed, evidence):
             w.observe(["page=1"])
             w.click(149, 203)
             w.observe(["page=2"])
-            if region == "docks":
-                w.click(550, 245)
+            w.click(263, 105)
+            w.observe(["page=2", "asc=1"])
+            w.click(50, 105)
+            w.observe(["page=2", "asc=0"])
             if seed != 42:
-                w.click(445, 177)
+                w.click(131, 330)
                 for digit in str(seed):
                     w.key(ord(digit))
                 w.key(13)
             w.screenshot("prepare")
-            w.click(466, 110)
+            w.click(550, 26)
             w.observe(["NEOW"])
             initial = save.read_text().splitlines()
             assert initial[0] == control[0], initial
@@ -175,6 +178,7 @@ def run(game, region, seed, evidence):
                 assert actual[-1] == control[step].split()[-1], (step, actual, control[step], w.read())
             w.observe(["ACT1 WON", "floor=48"])
             w.screenshot("victory")
+            assert (save.parent / (save.name + ".ascension")).read_text().strip() == "1"
         assert after_reward is not None
         save.write_bytes(after_reward)
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
@@ -196,7 +200,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     parser.add_argument("region", choices=["grove", "docks"])
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
-    run(args.game.resolve(), args.region, args.seed, args.evidence)
+    seed = args.seed if args.seed is not None else (42 if args.region == "grove" else 2)
+    run(args.game.resolve(), args.region, seed, args.evidence)

@@ -62,13 +62,32 @@ Card PickCard(Run& r, Rarity rarity, Slot slot) {
   }
   throw std::logic_error("Empty card slot");
 }
+// At A7 the offset is counted in basis points so half-percent pity is reproducible.
+Rarity RewardRarity(Run& r, Source source) {
+  if (r.player.ascension < 7) return RollRarity(source, r.rng.Below(100), r.rare_offset);
+  int roll = r.rng.Below(10000);
+  int rare = (source == Source::Elite      ? 500
+              : source == Source::Merchant ? 450
+                                           : 149) +
+             r.rare_offset;
+  int uncommon = source == Source::Elite ? 4000 : 3700;
+  Rarity result = source == Source::Boss || roll < rare ? Rarity::Rare
+                  : roll < rare + uncommon              ? Rarity::Uncommon
+                                                        : Rarity::Common;
+  if (source != Source::Merchant)
+    r.rare_offset = result == Rarity::Rare ? -500 : std::min(4000, r.rare_offset + 50);
+  return result;
+}
+int LootGold(const Run& r, int base) { return r.player.ascension >= 3 ? base * 3 / 4 : base; }
 void Draft(Run& r, Source src) {
   r.offer.clear();
   for (int i = 0; i < 3; ++i) {
-    auto grade = RollRarity(src, r.rng.Below(100), r.rare_offset);
+    auto grade = RewardRarity(r, src);
     auto c = PickCard(r, grade, Slot::Any);
     r.offer.push_back(c);
-    r.upgrades[i] = grade != Rarity::Rare && r.rng.Below(100) < 25 * (r.stage - 1);
+    r.upgrades[i] =
+        grade != Rarity::Rare &&
+        (r.player.ascension >= 7 ? r.rng.Below(200) : r.rng.Below(100)) < 25 * (r.stage - 1);
   }
 }
 int Price(Run& r, int base, int spread, int markup = 100, bool sale = false) {
@@ -83,7 +102,7 @@ void Stock(Run& r) {
   r.sold.fill(false);
   r.sale = r.rng.Below(5);
   for (auto slot : {Slot::Attack, Slot::Attack, Slot::Skill, Slot::Skill, Slot::Power}) {
-    auto grade = RollRarity(Source::Merchant, r.rng.Below(100), r.rare_offset);
+    auto grade = RewardRarity(r, Source::Merchant);
     r.offer.push_back(PickCard(r, grade, slot));
   }
   r.offer.push_back(r.rng.Below(2) ? Card::Finesse : Card::Flash);
@@ -111,7 +130,7 @@ void Stock(Run& r) {
     r.shelf_potions.push_back(bottles[i]);
     r.prices.push_back(Price(r, 50, 5));
   }
-  r.prices.push_back(75 + 25 * r.removals);
+  r.prices.push_back(r.player.ascension >= 6 ? 100 + 50 * r.removals : 75 + 25 * r.removals);
 }
 const Encounter* PickEncounter(Run& r, Rank rank) {
   vector<const Encounter*> pool, fresh;
@@ -193,7 +212,7 @@ void Enter(Run& r, Room room) {
       r.screen = S::Shop;
       break;
     case Room::Treasure:
-      r.chest_gold = 42 + r.rng.Below(11);
+      r.chest_gold = LootGold(r, 42 + r.rng.Below(11));
       r.prize = RollRelic(r);
       r.screen = S::Treasure;
       break;
@@ -221,10 +240,16 @@ void NextAct(Run& r) {
   r.normal_rooms = 0;
   r.encounter = nullptr;
   r.event = nullptr;
-  r.map = GenerateMap(r.rng, Rows(r.region));
+  r.map = GenerateMap(r.rng, Rows(r.region), r.player.ascension);
   r.boss = PickEncounter(r, Rank::Boss);
+  if (r.stage == 3 && r.player.ascension >= 10) {
+    vector<const Encounter*> candidates;
+    for (const auto& e : Encounters())
+      if (e.region == r.region && e.rank == Rank::Boss && &e != r.boss) candidates.push_back(&e);
+    r.second_boss = candidates.at(r.rng.Below(int(candidates.size())));
+  }
   r.ancient = r.rng.Below(3);
-  r.player.hp = r.player.max_hp;
+  r.player.hp += (r.player.max_hp - r.player.hp) * (r.player.ascension >= 2 ? 80 : 100) / 100;
   r.unknown = {10, 2, 3};
   r.actual = Room::Unknown;
   r.screen = S::Neow;
@@ -251,18 +276,29 @@ void Select(Run& r, int i) {
 }
 }  // namespace
 
-Run Start(std::uint64_t seed, Region region) {
+Region StartingRegion(std::uint64_t seed) {
+  Random region_rng{seed};
+  return region_rng.Below(2) ? Region::Grove : Region::Docks;
+}
+Run Start(std::uint64_t seed, int ascension) {
+  return Start(seed, StartingRegion(seed), ascension);
+}
+Run Start(std::uint64_t seed, Region region, int ascension) {
   Run r;
+  if (ascension < 0 || ascension > kMaxAscension) throw std::invalid_argument("Invalid ascension");
+  r.player.ascension = ascension;
+  if (ascension >= 7) r.rare_offset = -500;
   r.seed = seed;
   r.origin = r.region = region;
   // Changing choices inside a room cannot alter the map or the boss.
   Random map_rng{seed ^ (region == Region::Grove ? 0x7dbce165ULL : 0xa4bc109bULL)};
-  r.map = GenerateMap(map_rng);
+  r.map = GenerateMap(map_rng, kRows, ascension);
   r.rng.state = map_rng.Next();
   r.boss = PickEncounter(r, Rank::Boss);
   r.player.deck.insert(r.player.deck.end(), 5, {Card::Strike});
   r.player.deck.insert(r.player.deck.end(), 4, {Card::Defend});
   r.player.deck.push_back({Card::Bash});
+  if (ascension >= 5) r.player.deck.push_back({Card::AscendersBane});
   r.prize = RollRelic(r);
   r.last = "铁甲战士抵达涅奥的居所";
   return r;
@@ -270,7 +306,7 @@ Run Start(std::uint64_t seed, Region region) {
 int Floor(const Run& r) { return (r.stage == 1 ? 0 : r.stage == 2 ? 17 : 33) + r.row + 2; }
 vector<int> Reachable(const Run& r) {
   if (r.screen != S::Map) return {};
-  if (r.row == Rows(r.region) - 1) return {3};
+  if (r.row == Rows(r.region) - 1 || (r.second_boss && r.row == Rows(r.region))) return {3};
   if (r.row >= 0) return r.map[r.row][r.col].next;
   vector<int> options;
   for (int i = 0; i < kColumns; ++i)
@@ -283,7 +319,7 @@ bool Travel(Run& r, int column) {
   ++r.row;
   r.col = column;
   r.path.push_back(column);
-  Enter(r, r.row == Rows(r.region) ? Room::Boss : r.map[r.row][column].room);
+  Enter(r, r.row >= Rows(r.region) ? Room::Boss : r.map[r.row][column].room);
   return true;
 }
 bool CombatAction(Run& r, Action action) {
@@ -305,7 +341,7 @@ bool CombatAction(Run& r, Action action) {
           auto item = RollRelic(r);
           Give(r, item);
           r.last += " · " + string(Name(item));
-        } else if (r.training == 75 && r.player.potions.size() < kPotionSlots) {
+        } else if (r.training == 75 && r.player.potions.size() < r.player.PotionSlots()) {
           auto potion = Potion(r.rng.Below(6));
           r.player.potions.push_back(potion);
           r.last += " · " + string(Name(potion));
@@ -330,20 +366,27 @@ bool CombatAction(Run& r, Action action) {
   r.loot.healed = healed;
   r.player.hp += healed;
   if (r.encounter->rank == Rank::Boss && r.stage < 3) {
-    r.loot.gold = 100;
-    r.player.gold += 100;
-    r.last = "首领已击败，获得 100 金。选牌后前往下一章。";
+    r.loot.gold = LootGold(r, 100);
+    r.player.gold += r.loot.gold;
+    r.last = "首领已击败，获得 " + std::to_string(r.loot.gold) + " 金。选牌后前往下一章。";
     Draft(r, Source::Boss);
     r.screen = S::Reward;
     return true;
   }
   if (r.encounter->rank == Rank::Boss) {
+    if (r.second_boss && r.boss != r.second_boss) {
+      r.boss = r.second_boss;
+      r.screen = S::Map;
+      r.last = "第一位首领已击败，前往最后的首领。";
+      return true;
+    }
     r.screen = S::Won;
     r.last = "击败了" + r.boss->name;
     return true;
   }
   const bool elite = r.encounter->rank == Rank::Elite;
-  const int gold = elite ? 35 + r.rng.Below(11) : 10 + r.rng.Below(11);
+  int minimum = LootGold(r, elite ? 35 : 10), maximum = LootGold(r, elite ? 45 : 20);
+  const int gold = minimum + r.rng.Below(maximum - minimum + 1);
   r.loot.gold = gold;
   r.player.gold += gold;
   r.last =
@@ -360,7 +403,7 @@ bool CombatAction(Run& r, Action action) {
   }
   const bool drop = r.rng.Below(1000) < 10 * r.potion_odds + (elite ? 125 : 0);
   r.potion_odds += drop ? -10 : 10;
-  if (drop && r.player.potions.size() < kPotionSlots) {
+  if (drop && r.player.potions.size() < r.player.PotionSlots()) {
     auto p = Potion(r.rng.Below(6));
     r.loot.potion = p;
     r.player.potions.push_back(p);
@@ -473,13 +516,15 @@ bool Enabled(const Run& r, int i) {
   if (i < 0 || i >= static_cast<int>(choices.size())) return false;
   if (r.screen == S::SelectCard)
     return r.selection == E::Upgrade ? Upgradeable(r.player.deck[i])
-                                     : r.player.deck[i].kind != Card::BadLuck;
+                                     : r.player.deck[i].kind != Card::BadLuck &&
+                                           r.player.deck[i].kind != Card::AscendersBane;
   if (r.screen == S::Shop && i < int(r.sold.size()) && r.sold[i]) return false;
   for (auto c : choices[i].changes) {
     if (c.type == E::Remove || c.type == E::Transform) {
       int wanted = std::max(1, c.n);
-      int eligible = int(std::count_if(r.player.deck.begin(), r.player.deck.end(),
-                                       [](Copy k) { return k.kind != Card::BadLuck; }));
+      int eligible = int(std::count_if(r.player.deck.begin(), r.player.deck.end(), [](Copy k) {
+        return k.kind != Card::BadLuck && k.kind != Card::AscendersBane;
+      }));
       if (eligible < wanted || (c.type == E::Remove && int(r.player.deck.size()) <= wanted))
         return false;
     }
@@ -488,7 +533,7 @@ bool Enabled(const Run& r, int i) {
                                            [&](Copy card) { return card.kind == Card(c.n); }) < 2)
       return false;
     if (c.type == E::Gold && r.player.gold + c.n < 0) return false;
-    if (c.type == E::Potion && r.player.potions.size() >= kPotionSlots) return false;
+    if (c.type == E::Potion && r.player.potions.size() >= r.player.PotionSlots()) return false;
     if (c.type == E::SellPotion && r.player.potions.empty()) return false;
     if (c.type == E::Hp && r.player.hp + c.n <= 0) return false;
     if (c.type == E::MaxHp && r.player.max_hp + c.n < 1) return false;

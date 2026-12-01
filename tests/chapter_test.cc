@@ -349,6 +349,89 @@ void RewardRules() {
           }
     }
 }
+void Ascensions() {
+  std::set<Region> starts;
+  int base_elites = 0, extra_elites = 0;
+  for (unsigned seed = 0; seed < 64; ++seed) {
+    auto region = StartingRegion(seed);
+    starts.insert(region);
+    for (int level : {0, 1}) {
+      auto r = Start(seed, region, level);
+      for (auto& row : r.map)
+        for (auto& n : row)
+          if (n.exists && n.room == Room::Elite) ++(level ? extra_elites : base_elites);
+    }
+  }
+  Check(starts.size() == 2 && extra_elites > base_elites, "seeded regions and elite density");
+  for (int level = 0; level <= kMaxAscension; ++level) {
+    auto r = Start(42, StartingRegion(42), level);
+    Check(r.player.PotionSlots() == (level >= 4 ? 2 : 3) &&
+              (r.player.deck.back().kind == Card::AscendersBane) == (level >= 5),
+          "cumulative start modifiers");
+    std::istringstream log(RunHeader(r) + "SAVE 0\n");
+    Run copy;
+    string error;
+    Check(Restore(log, copy, error) && copy.player.ascension == level &&
+              Fingerprint(r) == Fingerprint(copy),
+          "level save round trip");
+  }
+  for (int level : {0, 6, 7}) {
+    auto r = Start(42, level);
+    r.screen = Screen::Map;
+    int col = Reachable(r).front();
+    r.map[0][col].room = Room::Shop;
+    r.removals = 1;
+    Check(Travel(r, col) && r.prices.back() == (level >= 6 ? 150 : 100), "shop service pricing");
+    r.screen = Screen::SelectCard;
+    r.selection = Effect::Remove;
+    if (level >= 5) Check(!Enabled(r, int(r.player.deck.size()) - 1), "eternal curse removal");
+  }
+  std::ostringstream high_log;
+  string reason;
+  Run completed;
+  Check(WriteWinningRun(high_log, 69, StartingRegion(69), 32, reason, 10), "A10 Solver victory");
+  std::istringstream high_input(high_log.str());
+  Check(Replay(high_input, completed, reason) && completed.screen == Screen::Won &&
+            Floor(completed) == 49 && completed.player.ascension == 10 &&
+            completed.boss == completed.second_boss,
+        "A10 replay");
+  auto& basic = Species("VANTOM", 0);
+  auto& tough = Species("VANTOM", 8);
+  auto& deadly = Species("VANTOM", 9);
+  Check(tough.hp_min == 183 && basic.hp_min == 173 &&
+            tough.moves.front().damage == basic.moves.front().damage &&
+            deadly.moves.front().damage > basic.moves.front().damage,
+        "enemy tier tables");
+  auto r = Start(42, Region::Grove, 10);
+  r.stage = 2;
+  r.actual = Room::Boss;
+  r.screen = Screen::Reward;
+  r.offer = {Card::Strike};
+  r.player.hp = 30;
+  Check(
+      Choose(r, 1) && r.stage == 3 && r.player.hp == 70 && r.second_boss && r.second_boss != r.boss,
+      "ancient and double boss");
+  r.screen = Screen::Map;
+  r.row = Rows(r.region) - 1;
+  Check(Travel(r, 3), "first final boss reachable");
+  for (int boss = 0; boss < 2; ++boss) {
+    for (int phase = 0; phase < 5 && r.screen == Screen::Fight; ++phase) {
+      for (auto& foe : r.fight.foes)
+        if (foe.Alive()) {
+          foe.hp = 1;
+          foe.block = 0;
+        }
+      r.fight.hand = {{Card::Thunderclap}};
+      r.fight.strength = 1000;
+      r.fight.energy = 3;
+      Check(CombatAction(r, {Action::Play, 0, -1}), "boss defeat");
+    }
+    if (!boss)
+      Check(r.screen == Screen::Map && Travel(r, 3) && r.encounter == r.second_boss,
+            "second boss reachable");
+  }
+  Check(r.screen == Screen::Won && Floor(r) == 49, "double boss victory");
+}
 void Victories() {
   const std::pair<Region, int> chosen[]{{Region::Grove, 42}, {Region::Grove, 1},
                                         {Region::Grove, 2},  {Region::Docks, 42},
@@ -385,6 +468,7 @@ int main() {
     RoomsAndDeck();
     LaterBosses();
     RewardRules();
+    Ascensions();
     Victories();
   } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";

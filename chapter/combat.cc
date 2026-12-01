@@ -19,7 +19,7 @@ bool Skill(Card c) {
 }
 Enemy CreateEnemy(Fight& f, const string& id) {
   Enemy e;
-  e.model = &Species(id);
+  e.model = &Species(id, f.ascension);
   e.hp = e.max_hp = e.model->hp_min + f.rng.Below(e.model->hp_max - e.model->hp_min + 1);
   e.slippery = Innate(e, "SLIPPERY");
   e.artifact = Innate(e, "ARTIFACT");
@@ -141,7 +141,8 @@ void Result(Fight& f) {
       int stage = dead.form + 1;
       dead = CreateEnemy(f, "TEST_SUBJECT");
       dead.form = stage;
-      dead.hp = dead.max_hp = stage == 1 ? 200 : 300;
+      dead.hp = dead.max_hp =
+          stage == 1 ? (f.ascension >= 8 ? 212 : 200) : (f.ascension >= 8 ? 313 : 300);
       continue;
     }
     if (Innate(dead, "CRAB_RAGE"))
@@ -313,7 +314,8 @@ void EndTurn(Fight& f) {
     }
   f.cards_drawn = 0;
   f.bound_played = false;
-  f.discard.insert(f.discard.end(), f.hand.begin(), f.hand.end());
+  for (auto card : f.hand)
+    if (card.kind != Card::AscendersBane) f.discard.push_back(card);
   f.hand.clear();
   if (!f.block) f.block = (Has(f, Relic::Orichalcum) ? 6 : 0) + (Has(f, Relic::FakeSteel) ? 3 : 0);
   HurtPlayer(f, Absorb(f.block, f.constrict));
@@ -355,6 +357,7 @@ void EndTurn(Fight& f) {
 Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   Fight f;
   f.rng.state = seed;
+  f.ascension = p.ascension;
   f.hp = std::min(p.max_hp, p.hp + (p.Has(Relic::BloodVial) ? 2 : 0));
   f.max_hp = p.max_hp;
   f.relics = p.relics;

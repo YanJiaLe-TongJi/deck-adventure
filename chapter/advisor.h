@@ -11,8 +11,9 @@ struct Input {
 bool Execute(Run&, Input);
 Input Recommend(const Run&, int strategy = 0);
 std::uint64_t Fingerprint(const Run&);
-bool WriteWinningRun(std::ostream&, std::uint64_t seed, Region region, int attempts,
-                     string& result);
+std::string RunHeader(const Run&);
+bool WriteWinningRun(std::ostream&, std::uint64_t seed, Region region, int attempts, string& result,
+                     int ascension = 0);
 bool Replay(std::istream&, Run& final, string& error, vector<Input>* actions = nullptr);
 bool Restore(std::istream&, Run& final, string& error);
 }  // namespace act

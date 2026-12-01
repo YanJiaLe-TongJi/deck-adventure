@@ -75,6 +75,7 @@ enum class Card {
   BadLuck,
   Metamorphosis,
   Enlightenment,
+  AscendersBane,
   Count
 };
 struct Copy {
@@ -135,6 +136,8 @@ const char* Name(Potion);
 const char* Description(Potion);
 inline constexpr int kPotionSlots = 3;
 struct Player {
+  int ascension = 0;
+  int PotionSlots() const { return kPotionSlots - (ascension >= 4); }
   int hp = 80, max_hp = 80, gold = 99, flower_turns = 0;
   vector<Copy> deck;
   vector<Relic> relics{Relic::Blood};
@@ -145,11 +148,13 @@ struct Player {
 struct Power {
   string id;
   int amount;
+  int ascended = 0;
 };
 struct Move {
   string id, name;
   int damage, hits, block, heal;
   vector<Power> powers;
+  int ascended_damage = 0;
 };
 struct Monster {
   string id, name;
@@ -157,6 +162,7 @@ struct Monster {
   vector<Power> innate;
   vector<Move> moves;
   vector<int> cycle;
+  int ascended_min = 0, ascended_max = 0;
 };
 struct Encounter {
   string id, name;
@@ -169,7 +175,7 @@ const vector<Monster>& Bestiary();
 const vector<Encounter>& Encounters();
 const char* MonsterTip(const string& id);
 const char* AncientName(int stage, int index);
-const Monster& Species(const string& id);
+const Monster& Species(const string& id, int ascension = 0);
 
 struct Enemy {
   const Monster* model = nullptr;
@@ -183,6 +189,7 @@ struct Enemy {
 };
 enum class Outcome { Active, Won, Lost };
 struct Fight {
+  int ascension = 0;
   Random rng;
   int turn = 1, hp = 0, max_hp = 0, energy = 3, block = 0;
   int strength = 0, dexterity = 0, weak = 0, vulnerable = 0, frail = 0;
@@ -219,7 +226,7 @@ struct Node {
   vector<int> next;
 };
 using Map = std::array<std::array<Node, kColumns>, kRows>;
-Map GenerateMap(Random&, int rows = kRows);
+Map GenerateMap(Random&, int rows = kRows, int ascension = 0);
 
 enum class Screen { Neow, Map, Fight, Reward, Event, Rest, Shop, Treasure, SelectCard, Won, Lost };
 enum class Effect {
@@ -274,6 +281,7 @@ struct BattleLoot {
 };
 struct Run {
   BattleLoot loot;
+  const Encounter* second_boss = nullptr;
   std::uint64_t seed = 0;
   Region region = Region::Grove, origin = Region::Grove;
   int stage = 1, ancient = 0, rare_offset = -5, potion_odds = 40;
@@ -303,7 +311,12 @@ struct Run {
   Screen after_selection = Screen::Map;
   string last;
 };
-Run Start(std::uint64_t, Region);
+constexpr int kMaxAscension = 10;
+Region StartingRegion(std::uint64_t seed);
+const char* AscensionName(int level);
+const char* AscensionRule(int level);
+Run Start(std::uint64_t seed, int ascension = 0);
+Run Start(std::uint64_t, Region, int ascension = 0);
 vector<int> Reachable(const Run&);
 bool Travel(Run&, int column);
 bool CombatAction(Run&, Action);

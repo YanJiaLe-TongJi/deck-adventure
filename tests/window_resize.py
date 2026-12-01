@@ -40,7 +40,7 @@ def run(exe):
                     w.observe(["page=1"])
                     w.click(149, 203)
                     w.observe(["page=2"])
-                    w.click(470, 111)
+                    w.click(550, 26)
                     w.observe(["ACT1 NEOW"])
                 else:
                     w.click(380, 251)

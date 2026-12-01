@@ -5,6 +5,25 @@ const char* AncientName(int stage, int index) {
   static const char* names[]{"欧洛巴斯", "佩尔", "特兹卡塔拉", "诺奴佩普", "坦克斯", "瓦库"};
   return stage == 1 ? "涅奥" : names[(stage - 2) * 3 + index];
 }
+const char* AscensionName(int level) {
+  static const char* names[]{"无进阶",   "精英蜂拥", "旅途劳顿", "贫穷",     "收紧腰带", "进阶之灾",
+                             "通货膨胀", "稀缺",     "强韧敌人", "致命敌人", "双重首领"};
+  return names[level];
+}
+const char* AscensionRule(int level) {
+  static const char* rules[]{"完成三章，解锁进阶 1。",
+                             "地图上的精英房间增多。",
+                             "跨章仅恢复已损失生命的 80%。",
+                             "敌人和宝箱的金币减少 25%。",
+                             "药水栏从三格减至两格。",
+                             "初始牌组加入一张进阶之灾。",
+                             "商店删牌从 100 金起，每次再涨 50 金。",
+                             "稀有牌与升级牌的出现几率下降。",
+                             "敌人采用进阶生命与防御数值。",
+                             "敌人采用进阶攻击数值。",
+                             "第三章末连续挑战两位不同的首领。"};
+  return rules[level];
+}
 int Rows(Region r) { return r == Region::Hive ? 14 : r == Region::Glory ? 13 : 15; }
 const char* Name(Region r) {
   static const char* names[]{"密林", "暗港", "巢穴", "荣耀"};
@@ -20,6 +39,7 @@ Rarity Grade(Card c) {
     case Card::Decay:
     case Card::Normality:
     case Card::BadLuck:
+    case Card::AscendersBane:
     case Card::Greed:
       return G::Curse;
     case Card::Escape:
@@ -113,6 +133,8 @@ const CardDef& Def(Card c) {
       {"霉运", 99, A::None, "永久；回合末在手中失去 13 生命", "回合末失去 13 生命"},
       {"羽化", 2, A::None, "将 3 张本战免费攻击洗入抽牌堆，消耗", "改为生成 5 张，消耗"},
       {"开悟", 0, A::None, "手中超过 1 费的牌本回合降到 1，消耗", "降费持续本场战斗，消耗"},
+      {"进阶之灾", 99, A::None, "无法打出或移除。虚无：回合末在手中时消耗。",
+       "无法打出或移除。虚无。"},
   };
   static_assert(std::size(cards) == int(Card::Count));
   return cards[static_cast<int>(c)];

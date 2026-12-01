@@ -40,6 +40,7 @@ void HeroArt(DrawNode*& c, int cx, int baseline, int w, int h) {
     IroncladArt(c, cx, baseline, std::max(1, std::min(w / 22, h / 18)));
 }
 void CardPicture(DrawNode*& c, int index, int x, int y, int w, int h) {
+  if (index == int(act::Card::AscendersBane)) index = int(act::Card::BadLuck);
   Tile(c, "adventure/cards.png", 8, 5, index, x, y, w, h);
 }
 void ItemPicture(DrawNode*& c, int index, int x, int y, int size) {

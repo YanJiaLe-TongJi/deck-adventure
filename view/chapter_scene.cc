@@ -196,8 +196,7 @@ class ChapterScene final : public cocos2d::Scene {
   void update(float dt) override {
     if (aim_ && !ending_fight_ && !PageTurning(this)) {
       aim_time_ += dt;
-      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68),
-                  pointing_at_ >= 0 ? EnemyCenter(pointing_at_) : pointer_, aim_time_,
+      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68), pointer_, aim_time_,
                   pointing_at_ >= 0);
     }
     if (ending_fight_ || PageTurning(this) || !replaying_ || !autoplay_ || inventory_ ||
@@ -269,11 +268,17 @@ class ChapterScene final : public cocos2d::Scene {
       Render();
       return;
     }
+    if (ascension_ > save_.Unlocked()) {
+      notice_ = "请先通关上一进阶";
+      Render();
+      return;
+    }
+    region_ = StartingRegion(value);
     if (watch && !replaying_) {
       std::ostringstream encoded;
       string result;
       Run verified;
-      if (!WriteWinningRun(encoded, value, region_, 32, result)) {
+      if (!WriteWinningRun(encoded, value, region_, 32, result, ascension_)) {
         notice_ = "此种子在本次搜索预算内未找到胜线";
         Render();
         return;
@@ -290,7 +295,7 @@ class ChapterScene final : public cocos2d::Scene {
     replay_pos_ = 0;
     autoplay_ = replaying_;
     elapsed_ = 0;
-    run_ = Start(value, region_);
+    run_ = Start(value, ascension_);
     have_run_ = true;
     menu_ = editing_ = inventory_ = false;
     tab_ = page_num_ = 0;
@@ -556,8 +561,7 @@ class ChapterScene final : public cocos2d::Scene {
       }
       if (menu_page_ != MenuPage::Prepare) return;
       if (k == K::KEY_LEFT_ARROW || k == K::KEY_RIGHT_ARROW) {
-        region_ = region_ == Region::Grove ? Region::Docks : Region::Grove;
-        Render();
+        ChangeAscension(k == K::KEY_LEFT_ARROW ? -1 : 1);
       }
       if (k == K::KEY_R) Reroll();
       if (accept) StartPrepared();
@@ -706,12 +710,14 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void ChooseMode(int i) {
     mode_ = i;
+    ascension_ = save_.Unlocked();
     if (i == 2)
       Training();
     else
       Go(MenuPage::Prepare);
   }
   void StartPrepared() {
+    if (ascension_ > save_.Unlocked()) return;
     if (mode_ == 0 && CanContinue())
       Go(MenuPage::Replace);
     else
@@ -748,7 +754,8 @@ class ChapterScene final : public cocos2d::Scene {
     return list;
   }
   void Backdrop() {
-    if (auto* art = cocos2d::Sprite::create("menu/spire.png")) {
+    if (auto* art = cocos2d::Sprite::create(
+            menu_page_ == MenuPage::Prepare ? "adventure/ironclad-select.png" : "menu/spire.png")) {
       art->getTexture()->setAliasTexParameters();
       auto size = art->getContentSize();
       art->setScale(std::max(640.f / size.width, 360.f / size.height));
@@ -817,6 +824,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void SwitchSlot(int slot) {
+    ascension_ = 0;
     prefs_.slot = slot;
     prefs_.Store();
     save_ = ChapterSave(slot);
@@ -967,65 +975,75 @@ class ChapterScene final : public cocos2d::Scene {
     }
     MenuButton(8, 13, 76, 25, "← 返回", [this] { Back(); });
   }
+  void ChangeAscension(int delta) {
+    ascension_ = std::clamp(ascension_ + delta, 0, kMaxAscension);
+    notice_.clear();
+    Render();
+  }
   void Prepare() {
-    const bool forest = region_ == Region::Grove;
-    // The scene remains visible between the stepped brass corners of the panel.
-    canvas_->drawSolidRect({362, 14}, {626, 344}, cocos2d::Color4F(.075f, .09f, .095f, .92f));
-    for (int x : {365, 622}) {
-      Box(canvas_, x, 17, 1, 324, 0x66584a);
-      for (int y : {17, 340}) {
-        Box(canvas_, x == 365 ? x : x - 12, y, 13, 1, 0xb99761);
-        Box(canvas_, x, y == 17 ? y : y - 8, 2, 9, 0xb99761);
-      }
-    }
-    for (int y : {18, 341}) Box(canvas_, 379, y, 230, 1, 0x5e5144);
-    Box(canvas_, 17, 307, 3, 17, 0xc76443);
-    Text(page_, "铁甲战士 · 三章冒险", 26, 314, 11, 0x182023);
-    Text(page_, "铁甲战士 · 三章冒险", 25, 315, 11, 0xf2cb8c);
-    Text(page_, "登塔之旅", 19, 273, 42, 0x172026, Align::kLeft, "SimSun");
-    Text(page_, "登塔之旅", 17, 276, 42, 0xffeac1, Align::kLeft, "SimSun");
-    Box(canvas_, 18, 247, 66, 1, 0xca9860);
-    Box(canvas_, 85, 246, 3, 3, 0xdfad70);
-    Text(page_, mode_ == 1 ? "胜线回放" : "冒险整备", 376, 317, 23, 0xf2d6a6, Align::kLeft,
-         "SimSun");
-    Box(canvas_, 375, 295, 237, 1, 0x655448);
-    T("起始地区", 375, 277, 11, 0xc6b99e);
+    const bool locked = ascension_ > save_.Unlocked();
+    const auto parchment = 0xf3ddad;
+    canvas_->drawSolidRect({0, 0}, {640, 49}, {.035f, .045f, .05f, .80f});
+    canvas_->drawSolidRect({28, 135}, {286, 297}, {.035f, .055f, .055f, .84f});
+    Box(canvas_, 29, 295, 253, 1, 0x8f7653);
+    Box(canvas_, 40, 282, 3, 7, 0xc36a48);
+    T("选择角色", 49, 285, 10, 0xbbaa8a);
+    Text(page_, "铁甲战士", 40, 259, 30, parchment, Align::kLeft, "SimSun");
+    T("生命   80 / 80", 42, 231, 12, 0xf0a090);
+    T("金币   99", 156, 231, 12, gold);
+    T("以重剑破甲，以鲜血换取力量。", 42, 207, 12, white);
+    Box(canvas_, 42, 192, 228, 1, 0x655645);
+    ItemPicture(canvas_, int(Relic::Blood), 41, 149, 35);
+    T("燃烧之血", 86, 177, 13, gold);
+    T("每场战斗结束，回复 6 点生命。", 86, 156, 10, white);
+
+    canvas_->drawSolidRect({29, 64}, {286, 129}, {.075f, .061f, .067f, .93f});
+    MenuButton(36, 94, 29, 25, "<", [this] { ChangeAscension(-1); }, false, ascension_ > 0);
     MenuButton(
-        374, 230, 114, 33, "密林",
-        [this] {
-          region_ = Region::Grove;
-          Render();
-        },
-        forest);
+        248, 94, 29, 25, ">", [this] { ChangeAscension(1); }, false, ascension_ < kMaxAscension);
+    T("进阶 " + to_string(ascension_) + "  ·  " + AscensionName(ascension_), 157, 107, 13,
+      locked ? muted : gold, Align::kCenter);
+    T(AscensionRule(ascension_), 157, 81, 10, white, Align::kCenter);
+    if (locked)
+      T("通关进阶 " + to_string(ascension_ - 1) + " 后解锁", 512, 59, 10, parchment,
+        Align::kCenter);
+
+    T("种子", 30, 330, 10, muted);
     MenuButton(
-        496, 230, 118, 33, "暗港",
+        60, 319, 148, 23, editing_ ? seed_ + " |" : seed_,
         [this] {
-          region_ = Region::Docks;
-          Render();
-        },
-        !forest);
-    T("地图种子", 375, 207, 11, 0xc6b99e);
-    MenuButton(
-        374, 165, 162, 28, editing_ ? seed_ + " |" : seed_,
-        [this] {
-          editing_ = true;
-          if (!seed_.empty()) old_seed_ = seed_;
-          seed_.clear();
-          Render();
+          if (!editing_) {
+            old_seed_ = seed_;
+            seed_.clear();
+            editing_ = true;
+            Render();
+          }
         },
         editing_);
-    MenuButton(544, 165, 70, 28, "随机", [this] { Reroll(); });
-    T(editing_ ? "输入数字，按 Enter 确认" : "同一地区与种子可重玩同一路线", 375, 150, 10, muted);
+    MenuButton(215, 319, 52, 23, "随机", [this] { Reroll(); });
+
+    Panel(canvas_, 297, 6, 45, 49, 0x422a27, 0xdfb776);
+    if (auto* icon = cocos2d::Sprite::create("adventure/ironclad-select.png",
+                                             cocos2d::Rect(595, 8, 160, 177))) {
+      icon->getTexture()->setAliasTexParameters();
+      icon->setPosition(319.5f, 30.5f);
+      icon->setScale(.25f);
+      page_->addChild(icon);
+    }
     MenuButton(
-        374, 91, 240, 36, mode_ == 1 ? "观看胜线" : "开始新冒险", [this] { StartPrepared(); },
-        false, true, true);
-    if (!notice_.empty()) Lines(notice_, 375, 66, 230, 11, red, 2);
+        480, 10, 139, 32,
+        locked       ? "尚未解锁"
+        : mode_ == 1 ? "观看胜线"
+                     : "启程   →",
+        [this] { StartPrepared(); }, false, !locked, true);
+    if (!notice_.empty()) Lines(notice_, 301, 76, 300, 10, red, 2);
   }
   static int MapX(int c) { return 225 + c * 61; }
   static int MapY(int r) { return 43 + r * 16; }
   void MapView() {
     T("选择路线", 12, 301, 20);
-    T("种子 " + to_string(run_.seed), 13, 278, 10, muted);
+    T("种子 " + to_string(run_.seed) + "  ·  进阶 " + to_string(run_.player.ascension), 13, 278, 10,
+      muted);
     Panel(canvas_, 12, 169, 179, 94, paper);
     Landscape(canvas_, Illustration(run_.region), 14, 200, 175, 61);
     EnemyArt(canvas_, Species(run_.boss->formation.front().front()), 103, 199, 78, 63);
@@ -1072,10 +1090,12 @@ class ChapterScene final : public cocos2d::Scene {
                  r == run_.row && c == run_.col ? 0x91492c : 0x948266, 0.8f);
         }
     auto next = Reachable(run_);
-    for (int r = 0; r <= Rows(run_.region); ++r)
+    if (run_.second_boss)
+      line(MapX(3), MapY(Rows(run_.region)), MapX(3), MapY(Rows(run_.region) + 1), 0x91492c, 1);
+    for (int r = 0; r <= Rows(run_.region) + (run_.second_boss != nullptr); ++r)
       for (int c = 0; c < kColumns; ++c) {
-        if (r == Rows(run_.region) ? c != 3 : !run_.map[r][c].exists) continue;
-        auto room = r == Rows(run_.region) ? Room::Boss : run_.map[r][c].room;
+        if (r >= Rows(run_.region) ? c != 3 : !run_.map[r][c].exists) continue;
+        auto room = r >= Rows(run_.region) ? Room::Boss : run_.map[r][c].room;
         bool current = r == run_.row && c == run_.col,
              visited = r < int(run_.path.size()) && run_.path[r] == c;
         auto it = std::find(next.begin(), next.end(), c);
@@ -1097,6 +1117,7 @@ class ChapterScene final : public cocos2d::Scene {
         }
       }
     T("首领", MapX(3) + 14, MapY(Rows(run_.region)), 9, 0x483325);
+    if (run_.second_boss) T("最终首领", MapX(3) + 14, MapY(Rows(run_.region) + 1), 9, 0x75371e);
     Footer("点击下一层的亮金节点，或按节点旁的数字");
   }
   cocos2d::Node* CardFace(Copy card, int x, int y, int w, int h, const string& cost,
@@ -1571,13 +1592,16 @@ class ChapterScene final : public cocos2d::Scene {
     int width = std::min(175, 474 / n);
     return {float(620 - n * width + std::clamp(i, 0, n - 1) * width + width / 2), 226};
   }
+  Rect EnemyBounds(int i) const {
+    int count = int(run_.fight.foes.size());
+    int size = count == 1 && run_.encounter->rank == Rank::Boss ? 100 : count <= 2 ? 82 : 70;
+    int width = std::min(size, std::min(175, 474 / count) - 8);
+    return {EnemyCenter(i).x - width * .5f, 184.f, float(width), float(size)};
+  }
   int EnemyAt(Vec2 pos) const {
-    int n = int(run_.fight.foes.size());
-    if (!n || pos.y < 170 || pos.y > 289) return -1;
-    int width = std::min(175, 474 / n);
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < int(run_.fight.foes.size()); ++i)
       if (run_.fight.foes[i].Alive() && !run_.fight.foes[i].bursting &&
-          std::abs(pos.x - EnemyCenter(i).x) < width * .5f - 2)
+          EnemyBounds(i).containsPoint(pos))
         return i;
     return -1;
   }
@@ -1608,7 +1632,7 @@ class ChapterScene final : public cocos2d::Scene {
       aim_ = DrawNode::create();
       page_->addChild(aim_, 22);
     }
-    pointer_ = CardCenter(selected_) + Vec2(0, 97);
+    pointer_ = cursor_;
     pointing_at_ = -1;
   }
   void CancelAim() {
@@ -1679,17 +1703,19 @@ class ChapterScene final : public cocos2d::Scene {
       T(e.model->name + " " + to_string(e.hp) + "/" + to_string(e.max_hp), center, 182,
         count > 2 ? 9 : 10, white, Align::kCenter);
       Meter(canvas_, x + 9, 171, width - 18, e.hp, e.max_hp, i == target_ ? 0xda856b : 0xaa7265);
-      ClickBox(x + 2, 170, width - 4, 119, [this, i] {
-        if (replaying_ || run_.fight.foes[i].bursting) return;
-        target_ = i;
-        if (selected_ >= 0) {
-          Do({Input::Cast, selected_, i});
-          return;
-        }
-        motion::Impact(this, EnemyCenter(i));
-        notice_.clear();
-        Render();
-      });
+      auto hit = EnemyBounds(i);
+      ClickBox(int(hit.getMinX()), int(hit.getMinY()), int(hit.size.width), int(hit.size.height),
+               [this, i] {
+                 if (replaying_ || run_.fight.foes[i].bursting) return;
+                 target_ = i;
+                 if (selected_ >= 0) {
+                   Do({Input::Cast, selected_, i});
+                   return;
+                 }
+                 motion::Impact(this, EnemyCenter(i));
+                 notice_.clear();
+                 Render();
+               });
     }
     string stats = "能量 " + to_string(f.energy) + "   ·   弃 " + to_string(f.discard.size());
     if (f.strength) stats += "   力量 " + to_string(f.strength);
@@ -1732,8 +1758,7 @@ class ChapterScene final : public cocos2d::Scene {
     if (selected_ >= 0) {
       aim_ = DrawNode::create();
       page_->addChild(aim_, 22);
-      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68),
-                  pointing_at_ >= 0 ? EnemyCenter(pointing_at_) : pointer_, 0, pointing_at_ >= 0);
+      motion::Aim(aim_, CardCenter(selected_) + Vec2(0, 68), pointer_, 0, pointing_at_ >= 0);
     }
     Btn(527, 83, 100, 36, "结束回合", [this] { Do({Input::EndTurn}); }, true);
     if (count > 1) Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });
@@ -1763,10 +1788,13 @@ class ChapterScene final : public cocos2d::Scene {
         [this] {
           region_ = run_.origin;
           seed_ = to_string(run_.seed);
+          ascension_ = run_.player.ascension;
           Fresh();
         },
         true);
     Btn(349, 58, 262, 28, "选择新冒险", [this] { MainMenu(); });
+    if (won && !replaying_ && run_.player.ascension < kMaxAscension)
+      T("已解锁至进阶 " + to_string(save_.Unlocked()), 351, 137, 10, gold);
     Footer(won ? "本次登塔冒险已完成" : "可以用同一种子调整路线与牌组", false);
   }
   void Collection() {
@@ -1820,7 +1848,7 @@ class ChapterScene final : public cocos2d::Scene {
       return;
     }
     if (tab_ == 2) {
-      for (int i = 0; i < kPotionSlots; ++i) {
+      for (int i = 0; i < run_.player.PotionSlots(); ++i) {
         int y = 227 - i * 62;
         Panel(canvas_, 15, y, 608, 51, paper);
         T("0" + to_string(i + 1), 24, y + 26, 12, gold);
@@ -1977,6 +2005,7 @@ class ChapterScene final : public cocos2d::Scene {
                      " hp=" + to_string(have_run_ ? run_.player.hp : 0) +
                      " turn=" + to_string(run_.fight.turn) + " target=" + to_string(target_) +
                      " tick=" + to_string(++tick_);
+      title += " asc=" + to_string(menu_ ? ascension_ : run_.player.ascension);
       if (menu_) title += " page=" + to_string(int(menu_page_));
       if (!menu_ && !inventory_ && (reward_receipt_ || run_.screen == Screen::Reward))
         title += reward_receipt_  ? " reward=done"
@@ -2020,6 +2049,7 @@ class ChapterScene final : public cocos2d::Scene {
   size_t replay_pos_ = 0;
   bool replaying_ = false, autoplay_ = false;
   float elapsed_ = 0;
+  int ascension_ = 0;
   Region region_ = Region::Grove;
   bool menu_ = true, editing_ = false, have_run_ = false, inventory_ = false;
   int page_num_ = 0, tab_ = 0, target_ = 0, tick_ = 0;

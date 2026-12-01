@@ -31,7 +31,7 @@ $docs = Join-Path $Destination 'docs'
 $sources = Join-Path $Destination 'third_party'
 New-Item -ItemType Directory -Path $docs,$sources -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $build 'wiki.html') -Destination $docs -Force
-foreach ($file in 'battle.png','battle-motion.gif','reward-motion.gif','title-menu.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md','campaign.md') {
+foreach ($file in 'battle.png','battle-motion.gif','reward-motion.gif','title-menu.png','character-select.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md','campaign.md') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\docs\$file") -Destination $docs -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\third_party\README.md') -Destination $sources -Force

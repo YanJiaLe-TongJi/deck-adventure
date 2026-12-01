@@ -66,6 +66,7 @@ void Items() {
     Field("作用目标", def.aim == Aim::All     ? "全部敌人"
                       : def.aim == Aim::Enemy ? "一名敌人"
                                               : "无需选择敌方目标");
+    if (c == Card::AscendersBane) Field("获取", "进阶 5 起加入铁甲战士的初始牌组。");
     if (Upgradeable({c})) Field("升级效果", def.upgraded);
     if (std::find(pool.begin(), pool.end(), c) != pool.end())
       Field("获取", "铁甲职业奖励池；亦可在符合类型的商店货位中出现。");
@@ -85,7 +86,8 @@ void Items() {
     Potion p = Potion(i);
     Entry("potions", PotionId(p), Name(p), "战斗消耗品", Description(p));
     Field("使用", p == Potion::Fire ? "选择一名有效的敌方目标后饮用。" : "在战斗中直接饮用。");
-    Field("获取", "战斗掉落、商店与部分事件。药水栏共有 " + to_string(kPotionSlots) + " 格。");
+    Field("获取", "战斗掉落、商店与部分事件。药水栏共有 " + to_string(kPotionSlots) +
+                      " 格，进阶 4 起为两格。");
   }
 }
 string Powers(const vector<Power>& powers) {
