@@ -68,11 +68,12 @@ if(DECK_BUILD_GAME)
   add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/pixel_art.cc
     view/chapter_scene.cc view/chapter_art.cc view/chapter_save.cc)
   target_compile_definitions(deck_game PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-  target_link_libraries(deck_game PRIVATE chapter course_solver cocos2d)
+  target_link_libraries(deck_game PRIVATE chapter course_solver cocos2d winmm shell32)
   add_custom_target(menu_art
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-      "${PROJECT_SOURCE_DIR}/assets/menu/spire.png" "$<TARGET_FILE_DIR:deck_game>/Resources/menu/spire.png"
+      "${PROJECT_SOURCE_DIR}/assets/menu/spire.png" "${PROJECT_SOURCE_DIR}/assets/menu/select.wav"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
     VERBATIM)
   add_dependencies(deck_game menu_art)
   cocos_copy_target_dll(deck_game)

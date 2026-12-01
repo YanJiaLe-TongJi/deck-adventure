@@ -21,6 +21,37 @@ def run(game, region, seed, evidence):
         save = base / "DeckAdventure" / "campaign-v2.save"
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
             w.observe(["ACT1 MENU"])
+            if region == "grove":
+                w.click(320, 87)
+                w.observe(["page=3"])
+                w.click(425, 177)  # Display the hand count.
+                w.click(367, 300)  # Audio tab.
+                w.click(425, 224)  # Mute the menu.
+                preferences = (base / "DeckAdventure" / "menu.cfg").read_text().split()
+                assert preferences[2] == "1" and preferences[6] == "0"
+                w.key(27)
+                w.click(320, 108)
+                w.observe(["page=4"])
+                w.key(27)
+                w.click(50, 335)
+                w.observe(["page=5"])
+                w.click(320, 173)
+                w.observe(["page=0"])
+                w.key(13)
+                w.key(13)
+                w.key(13)
+                w.observe(["ACT1 NEOW"])
+                second_slot = base / "DeckAdventure" / "campaign-v2-slot2.save"
+                assert second_slot.exists() and not save.exists()
+                w.key(27)
+                w.click(50, 335)
+                w.click(320, 230)
+                w.observe(["page=0", "floor=0"])
+            w.screenshot("menu")
+            w.click(320, 129)
+            w.observe(["page=1"])
+            w.click(149, 203)
+            w.observe(["page=2"])
             if region == "docks":
                 w.click(550, 245)
             if seed != 42:
@@ -28,7 +59,7 @@ def run(game, region, seed, evidence):
                 for digit in str(seed):
                     w.key(ord(digit))
                 w.key(13)
-            w.screenshot("menu")
+            w.screenshot("prepare")
             w.click(466, 110)
             w.observe(["NEOW"])
             initial = save.read_text().splitlines()
@@ -70,7 +101,7 @@ def run(game, region, seed, evidence):
         # Closing the actual game and restarting must preserve this exact fight.
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
             w.observe(["ACT1 MENU"])
-            w.click(480, 75)
+            w.click(320, 146)
             w.observe(["ACT1 FIGHT", "floor=2"])
             captured = set()
             later_save = None
@@ -122,7 +153,7 @@ def run(game, region, seed, evidence):
         save.write_bytes(later_save[0])
         with game_window(game, evidence, ["--gui-test"], env=env) as w:
             w.observe(["ACT1 MENU"])
-            w.click(480, 75)
+            w.click(320, 146)
             w.observe(["ACT1 FIGHT", f"floor={later_save[1]}"])
             assert save.read_bytes() == later_save[0]
             print("GUI PASS", region, seed, len(steps), "steps, manual input, resume and victory")

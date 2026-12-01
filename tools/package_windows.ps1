@@ -19,7 +19,9 @@ foreach ($program in 'deck_game.exe','deck_solver.exe','deck_act1.exe') {
 Get-ChildItem -Path "$build\*.dll","$($crt.FullName)\*.dll" -File | Copy-Item -Destination $Destination -Force
 $menuArt = Join-Path $Destination 'Resources/menu'
 New-Item -ItemType Directory -Path $menuArt -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $build 'Resources/menu/spire.png') -Destination $menuArt -Force
+foreach ($file in 'spire.png','select.wav') {
+  Copy-Item -LiteralPath (Join-Path $build "Resources/menu/$file") -Destination $menuArt -Force
+}
 foreach ($script in 'verify_solver.cmd','verify_chapter.cmd') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $Destination -Force
 }

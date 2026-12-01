@@ -7,7 +7,8 @@
 namespace arena {
 class ChapterSave {
  public:
-  ChapterSave();
+  explicit ChapterSave(int slot = 1);
+  static std::filesystem::path Directory();
   bool Load(act::Run&);
   bool Begin(const act::Run&);
   bool Record(act::Input, const act::Run&);

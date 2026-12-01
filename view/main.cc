@@ -7,6 +7,7 @@
 
 #include "view/battle_scene.h"
 #include "view/chapter_scene.h"
+#include "view/menu_preferences.h"
 #include <string_view>
 
 namespace {
@@ -18,11 +19,16 @@ class BattleApplication final : public cocos2d::Application {
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
     const int scale = (work.right - work.left >= 1296 &&
                        work.bottom - work.top >= 760) ? 2 : 1;
+    arena::MenuPreferences prefs;
+    prefs.Load();
+    const int width = prefs.window_width ? prefs.window_width : 640 * scale;
+    const int height = prefs.window_height ? prefs.window_height : 360 * scale;
     auto* view = cocos2d::GLViewImpl::createWithRect(
-        "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, 640 * scale, 360 * scale),
+        "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, width, height),
         1.0f, true);
     if (!view) return false;
     director->setOpenGLView(view);
+    if (prefs.fullscreen) view->setFullscreen();
     view->setDesignResolutionSize(640, 360, ResolutionPolicy::SHOW_ALL);
     director->setDisplayStats(false);
     director->setAnimationInterval(1.0 / 60);

@@ -1,5 +1,7 @@
 #include "view/chapter_scene.h"
 
+#include <mmsystem.h>
+#include <shellapi.h>
 #include <windows.h>
 
 #include <charconv>
@@ -15,6 +17,7 @@
 #include "view/battle_scene.h"
 #include "view/chapter_art.h"
 #include "view/chapter_save.h"
+#include "view/menu_preferences.h"
 #include "view/page_transition.h"
 #include "view/ui.h"
 
@@ -60,6 +63,7 @@ unsigned Tint(Room room) {
                                   0xead498, 0xa8c7c8, 0xf4ca83};
   return palette[int(room)];
 }
+enum class MenuPage { Home, Modes, Prepare, Settings, Timeline, Profiles, Quit, Replace };
 struct Hit {
   Rect box;
   std::function<void()> fn;
@@ -71,6 +75,8 @@ class ChapterScene final : public cocos2d::Scene {
     if (!Scene::init()) return false;
     page_ = cocos2d::Node::create();
     addChild(page_);
+    prefs_.Load();
+    save_ = ChapterSave(prefs_.slot);
     have_run_ = save_.Load(run_);
     if (have_run_) {
       region_ = run_.origin;
@@ -89,6 +95,28 @@ class ChapterScene final : public cocos2d::Scene {
         }
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
+    auto* mouse = cocos2d::EventListenerMouse::create();
+    mouse->onMouseMove = [this](cocos2d::EventMouse* event) {
+      if (!menu_ || PageTurning(this)) return;
+      Vec2 pos(event->getCursorX(), event->getCursorY());
+      if (menu_page_ == MenuPage::Home) {
+        int count = CanContinue() ? 6 : 5;
+        for (int i = 0; i < count; ++i)
+          if (i != home_focus_ && Rect(242, HomeY(i) - 10, 156, 20).containsPoint(pos)) {
+            home_focus_ = i;
+            Paint();
+            break;
+          }
+      } else if (menu_page_ == MenuPage::Modes) {
+        for (int i = 0; i < 3; ++i)
+          if (i != mode_ && Rect(76 + i * 166, 87, 156, 177).containsPoint(pos)) {
+            mode_ = i;
+            Paint();
+            break;
+          }
+      }
+    };
+    getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
     auto* keys = cocos2d::EventListenerKeyboard::create();
     keys->onKeyReleased = [this](K k, cocos2d::Event*) { Key(k); };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(keys, this);
@@ -100,7 +128,7 @@ class ChapterScene final : public cocos2d::Scene {
     if (PageTurning(this) || !replaying_ || !autoplay_ || inventory_ || replay_pos_ >= line_.size())
       return;
     elapsed_ += dt;
-    if (elapsed_ >= 0.55f) {
+    if (elapsed_ >= (prefs_.fast ? 0.20f : 0.55f)) {
       elapsed_ = 0;
       ReplayStep();
     }
@@ -203,6 +231,8 @@ class ChapterScene final : public cocos2d::Scene {
       parked_.reset();
     }
     menu_ = true;
+    menu_page_ = MenuPage::Home;
+    home_focus_ = 0;
     editing_ = inventory_ = false;
     notice_.clear();
     Render();
@@ -322,15 +352,47 @@ class ChapterScene final : public cocos2d::Scene {
         Render();
         return;
       }
+      if (k == K::KEY_ESCAPE) {
+        Back();
+        return;
+      }
+      if (k == K::KEY_C && CanContinue()) {
+        Resume();
+        return;
+      }
+      if (k == K::KEY_S) {
+        Fresh(true);
+        return;
+      }
+      if (k == K::KEY_T) {
+        Training();
+        return;
+      }
+      const bool accept = k == K::KEY_ENTER || k == K::KEY_KP_ENTER || k == K::KEY_SPACE;
+      if (menu_page_ == MenuPage::Home) {
+        const int count = int(HomeItems().size());
+        if (k == K::KEY_UP_ARROW || k == K::KEY_DOWN_ARROW) {
+          home_focus_ = (home_focus_ + (k == K::KEY_UP_ARROW ? count - 1 : 1)) % count;
+          Render();
+        } else if (accept)
+          HomeItems()[home_focus_].second();
+        return;
+      }
+      if (menu_page_ == MenuPage::Modes) {
+        if (k == K::KEY_LEFT_ARROW || k == K::KEY_RIGHT_ARROW) {
+          mode_ = (mode_ + (k == K::KEY_LEFT_ARROW ? 2 : 1)) % 3;
+          Render();
+        } else if (accept)
+          ChooseMode(mode_);
+        return;
+      }
+      if (menu_page_ != MenuPage::Prepare) return;
       if (k == K::KEY_LEFT_ARROW || k == K::KEY_RIGHT_ARROW) {
         region_ = region_ == Region::Grove ? Region::Docks : Region::Grove;
         Render();
       }
       if (k == K::KEY_R) Reroll();
-      if (k == K::KEY_T) Training();
-      if (k == K::KEY_S) Fresh(true);
-      if (k == K::KEY_C && CanContinue()) Resume();
-      if (k == K::KEY_ENTER || k == K::KEY_SPACE || k == K::KEY_KP_ENTER) Fresh();
+      if (accept) StartPrepared();
       return;
     }
     if (inventory_) {
@@ -374,7 +436,7 @@ class ChapterScene final : public cocos2d::Scene {
         return;
       }
       if (k == K::KEY_TAB) CycleTarget();
-      if (k == K::KEY_SPACE || k == K::KEY_ENTER) Do({Input::EndTurn});
+      if (k == K::KEY_SPACE || (k == K::KEY_ENTER && prefs_.enter_ends_turn)) Do({Input::EndTurn});
     }
   }
   void Top() {
@@ -434,18 +496,300 @@ class ChapterScene final : public cocos2d::Scene {
       enabled ? (primary ? 0xffe6ad : white) : 0x8b897d, Align::kCenter);
     if (enabled) ClickBox(x, y, w, h, std::move(fn));
   }
-  void Menu() {
-    const bool forest = region_ == Region::Grove;
+  std::filesystem::path GameDirectory() const {
+    wchar_t path[32768];
+    auto n = GetModuleFileNameW(nullptr, path, 32768);
+    return n && n < 32768 ? std::filesystem::path(path).parent_path() : std::filesystem::path{};
+  }
+  void MenuSound() {
+    if (!prefs_.sound) return;
+    static const auto path = GameDirectory() / L"Resources/menu/select.wav";
+    PlaySoundW(path.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+  }
+  void Go(MenuPage next) {
+    MenuSound();
+    menu_page_ = next;
+    editing_ = false;
+    notice_.clear();
+    Render();
+  }
+  void Back() {
+    if (menu_page_ == MenuPage::Prepare)
+      Go(MenuPage::Modes);
+    else if (menu_page_ == MenuPage::Replace)
+      Go(MenuPage::Prepare);
+    else if (menu_page_ == MenuPage::Home)
+      Go(MenuPage::Quit);
+    else
+      Go(MenuPage::Home);
+  }
+  void ChooseMode(int i) {
+    mode_ = i;
+    if (i == 2)
+      Training();
+    else
+      Go(MenuPage::Prepare);
+  }
+  void StartPrepared() {
+    if (mode_ == 0 && CanContinue())
+      Go(MenuPage::Replace);
+    else
+      Fresh(mode_ == 1);
+  }
+  void OpenWiki() {
+    const auto dir = GameDirectory();
+    for (const auto& path : {dir / L"docs/wiki.html", dir / L"wiki.html"}) {
+      if (std::filesystem::is_regular_file(path) &&
+          reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", path.c_str(), nullptr, nullptr,
+                                                  SW_SHOWNORMAL)) > 32) {
+        MenuSound();
+        return;
+      }
+    }
+    notice_ = "未能打开游戏百科，请检查游戏目录中的 wiki.html";
+    Render();
+  }
+  using MenuItem = std::pair<string, std::function<void()>>;
+  vector<MenuItem> HomeItems() {
+    vector<MenuItem> list;
+    if (CanContinue()) list.push_back({"继续冒险", [this] { Resume(); }});
+    list.push_back({"单人模式", [this] {
+                      mode_ = 0;
+                      Go(MenuPage::Modes);
+                    }});
+    list.push_back({"时间线", [this] { Go(MenuPage::Timeline); }});
+    list.push_back({"设置", [this] {
+                      settings_tab_ = 0;
+                      Go(MenuPage::Settings);
+                    }});
+    list.push_back({"百科大全", [this] { OpenWiki(); }});
+    list.push_back({"退出", [this] { Go(MenuPage::Quit); }});
+    return list;
+  }
+  void Backdrop() {
     if (auto* art = cocos2d::Sprite::create("menu/spire.png")) {
       art->getTexture()->setAliasTexParameters();
       auto size = art->getContentSize();
       art->setScale(std::max(640.f / size.width, 360.f / size.height));
+      art->setFlippedX(menu_page_ != MenuPage::Prepare);
       art->setPosition(320, 180);
       page_->addChild(art, -1);
-    } else {
+    } else
       ChapterLandscape(canvas_, 0, 0, 640, 360, region_);
-      IroncladArt(canvas_, 170, 32, 5);
+    if (menu_page_ == MenuPage::Prepare) return;
+    const bool home = menu_page_ == MenuPage::Home;
+    for (int y = 0; y < 360; y += 4) {
+      float opacity = home ? .13f + .54f * (360 - y) / 360.f : .84f;
+      canvas_->drawSolidRect({0.f, float(y)}, {640.f, float(y + 4)},
+                             {.035f, .065f, .095f, opacity});
     }
+  }
+  void DisplayText(const string& name, int x, int y, int size, unsigned color) {
+    Text(page_, name, x + 1, y - 2, size, 0x11151d, Align::kCenter, "SimSun");
+    Text(page_, name, x, y, size, color, Align::kCenter, "SimSun");
+  }
+  int HomeY(int i) const { return (CanContinue() ? 146 : 129) - i * 21; }
+  void Home() {
+    Panel(canvas_, 13, 322, 25, 26, 0x753b36, 0xc99560);
+    RoomIcon(canvas_, Room::Battle, 25, 335, 2, 0xffdc93);
+    T("存档 " + to_string(prefs_.slot), 43, 340, 13, gold);
+    T("切换存档", 43, 327, 9, blue);
+    ClickBox(10, 319, 104, 33, [this] { Go(MenuPage::Profiles); });
+    DisplayText("登塔", 264, 238, 51, 0xffce67);
+    DisplayText("之旅", 369, 238, 47, 0x94dfd7);
+    Box(canvas_, 243, 206, 50, 1, 0xc79b60);
+    Box(canvas_, 347, 206, 50, 1, 0xc79b60);
+    T("铁甲战士", 320, 206, 11, white, Align::kCenter);
+    auto items = HomeItems();
+    for (int i = 0; i < int(items.size()); ++i) {
+      int y = HomeY(i);
+      bool selected = i == home_focus_;
+      if (selected) {
+        Box(canvas_, 248, y, 23, 1, 0xc99760);
+        Box(canvas_, 369, y, 23, 1, 0xc99760);
+        Box(canvas_, 272, y - 1, 3, 3, 0xffdb89);
+        Box(canvas_, 365, y - 1, 3, 3, 0xffdb89);
+      }
+      DisplayText(items[i].first, 320, y, 16, selected ? 0xffdb89 : 0xf6eddc);
+      ClickBox(242, y - 10, 156, 20, items[i].second);
+    }
+    if (!notice_.empty()) T(notice_, 320, 9, 10, red, Align::kCenter);
+  }
+  void Modes() {
+    DisplayText("单人模式", 320, 310, 25, gold);
+    const char* names[]{"标准冒险", "胜线回放", "单场训练"};
+    const char* desc[]{"扮演铁甲战士，挑战三章首领。", "从指定开局逐步观看通关路线。",
+                       "练习出牌，查看战斗胜线。"};
+    const unsigned tones[]{0x574535, 0x354952, 0x4b3943};
+    for (int i = 0; i < 3; ++i) {
+      int x = 76 + i * 166;
+      Panel(canvas_, x, 87, 156, 177, tones[i], i == mode_ ? 0xf5ca86 : 0x807268);
+      DisplayText(names[i], x + 78, 239, 18, 0xffdf9a);
+      ChapterLandscape(canvas_, x + 9, 145, 138, 72,
+                       i == 0   ? region_
+                       : i == 1 ? Region::Glory
+                                : Region::Docks);
+      if (i == 0)
+        IroncladArt(canvas_, x + 80, 150, 3);
+      else
+        RoomIcon(canvas_, i == 1 ? Room::Boss : Room::Elite, x + 78, 180, 5, i == 1 ? gold : red);
+      Lines(desc[i], x + 12, 120, 136, 11, white, 2);
+      ClickBox(x, 87, 156, 177, [this, i] { ChooseMode(i); });
+    }
+  }
+  void SwitchSlot(int slot) {
+    prefs_.slot = slot;
+    prefs_.Store();
+    save_ = ChapterSave(slot);
+    run_ = Run{};
+    have_run_ = save_.Load(run_);
+    region_ = have_run_ ? run_.origin : Region::Grove;
+    seed_ = have_run_ ? to_string(run_.seed) : "42";
+    home_focus_ = 0;
+    Go(MenuPage::Home);
+  }
+  void Profiles() {
+    DisplayText("选择存档", 320, 302, 25, gold);
+    for (int i = 1; i <= 3; ++i) {
+      ChapterSave slot(i);
+      Run progress;
+      bool found = slot.Load(progress);
+      int y = 230 - (i - 1) * 57;
+      string detail =
+          found ? string(Name(progress.region)) + " · 第 " + to_string(Floor(progress)) + " 层"
+                : "空存档";
+      MenuButton(
+          132, y - 18, 376, 38, "存档 " + to_string(i) + "     " + detail,
+          [this, i] { SwitchSlot(i); }, i == prefs_.slot);
+    }
+  }
+  void Timeline() {
+    DisplayText("冒险时间线", 320, 312, 25, gold);
+    const Region chapters[]{have_run_ ? run_.origin : region_, Region::Hive, Region::Glory};
+    Box(canvas_, 108, 130, 424, 2, 0x8a795e);
+    for (int i = 0; i < 3; ++i) {
+      int x = 66 + i * 180;
+      bool reached = have_run_ && run_.stage >= i + 1;
+      Panel(canvas_, x, 159, 148, 84, 0x24303a, reached ? gold : edge);
+      ChapterLandscape(canvas_, x + 3, 162, 142, 78, chapters[i]);
+      RoomIcon(canvas_, Room::Boss, x + 74, 200, 3, reached ? gold : muted);
+      Box(canvas_, x + 70, 127, 8, 8, reached ? gold : edge);
+      T("第 " + to_string(i + 1) + " 章 · " + Name(chapters[i]), x + 74, 105, 13, white,
+        Align::kCenter);
+      string status = !reached                                           ? "未抵达"
+                      : run_.stage > i + 1 || run_.screen == Screen::Won ? "已通关"
+                      : run_.screen == Screen::Lost ? "冒险结束"
+                                                    : "当前 · 第 " + to_string(Floor(run_)) + " 层";
+      T(status, x + 74, 82, 11, reached ? gold : muted, Align::kCenter);
+    }
+  }
+  void SettingRow(int row, const string& label, const string& value, std::function<void()> change) {
+    int y = 224 - row * 47;
+    T(label, 137, y, 14, white);
+    Box(canvas_, 133, y - 19, 374, 1, 0x514d47);
+    MenuButton(352, y - 13, 149, 27, value, std::move(change));
+  }
+  void Toggle(bool& setting) {
+    setting = !setting;
+    prefs_.Store();
+    MenuSound();
+    Render();
+  }
+  void Settings() {
+    const char* tabs[]{"游戏设置", "视频设置", "音频设置", "操作设置"};
+    for (int i = 0; i < 4; ++i)
+      MenuButton(
+          68 + i * 127, 285, 120, 32, tabs[i],
+          [this, i] {
+            settings_tab_ = i;
+            MenuSound();
+            Render();
+          },
+          settings_tab_ == i);
+    auto on = [](bool value) { return value ? "已开启" : "已关闭"; };
+    if (settings_tab_ == 0) {
+      SettingRow(0, "回放加速", on(prefs_.fast), [this] { Toggle(prefs_.fast); });
+      SettingRow(1, "显示手牌计数", on(prefs_.hand_count), [this] { Toggle(prefs_.hand_count); });
+    } else if (settings_tab_ == 1) {
+      auto* view =
+          static_cast<cocos2d::GLViewImpl*>(cocos2d::Director::getInstance()->getOpenGLView());
+      SettingRow(0, "全屏模式", on(view->isFullscreen()), [this, view] {
+        if (view->isFullscreen())
+          view->setWindowed(prefs_.window_width, prefs_.window_height);
+        else {
+          auto size = view->getFrameSize();
+          prefs_.window_width = int(size.width);
+          prefs_.window_height = int(size.height);
+          view->setFullscreen();
+        }
+        prefs_.fullscreen = view->isFullscreen();
+        prefs_.Store();
+        Render();
+      });
+      auto size = view->getFrameSize();
+      string dimensions = to_string(int(size.width)) + " × " + to_string(int(size.height));
+      if (!view->isFullscreen())
+        SettingRow(1, "窗口分辨率", dimensions, [this, view] {
+          int w = int(view->getFrameSize().width);
+          int next = w < 960 ? 960 : w < 1280 ? 1280 : 640;
+          view->setWindowed(next, next * 9 / 16);
+          prefs_.window_width = next;
+          prefs_.window_height = next * 9 / 16;
+          prefs_.Store();
+          Render();
+        });
+    } else if (settings_tab_ == 2) {
+      SettingRow(0, "菜单确认音", on(prefs_.sound), [this] { Toggle(prefs_.sound); });
+    } else {
+      SettingRow(0, "结束回合", prefs_.enter_ends_turn ? "空格 / Enter" : "仅空格",
+                 [this] { Toggle(prefs_.enter_ends_turn); });
+      T("数字键 出牌     Tab 切换目标     D 行囊     Esc 返回", 320, 157, 13, muted,
+        Align::kCenter);
+    }
+  }
+  void Menu() {
+    Backdrop();
+    switch (menu_page_) {
+      case MenuPage::Home:
+        Home();
+        return;
+      case MenuPage::Modes:
+        Modes();
+        break;
+      case MenuPage::Prepare:
+        Prepare();
+        break;
+      case MenuPage::Settings:
+        Settings();
+        break;
+      case MenuPage::Timeline:
+        Timeline();
+        break;
+      case MenuPage::Profiles:
+        Profiles();
+        break;
+      case MenuPage::Quit:
+      case MenuPage::Replace: {
+        bool quit = menu_page_ == MenuPage::Quit;
+        DisplayText(quit ? "退出游戏？" : "开始新的冒险？", 320, 223, 25, gold);
+        if (!quit) T("新冒险会替换此存档的当前进度。", 320, 183, 14, white, Align::kCenter);
+        MenuButton(190, 113, 120, 36, "返回", [this] { Back(); });
+        MenuButton(
+            330, 113, 120, 36, quit ? "退出" : "开始新冒险",
+            [this, quit] {
+              if (quit)
+                cocos2d::Director::getInstance()->end();
+              else
+                Fresh();
+            },
+            true);
+        return;
+      }
+    }
+    MenuButton(8, 13, 76, 25, "← 返回", [this] { Back(); });
+  }
+  void Prepare() {
+    const bool forest = region_ == Region::Grove;
     // The scene remains visible between the stepped brass corners of the panel.
     canvas_->drawSolidRect({362, 14}, {626, 344}, cocos2d::Color4F(.075f, .09f, .095f, .92f));
     for (int x : {365, 622}) {
@@ -463,7 +807,8 @@ class ChapterScene final : public cocos2d::Scene {
     Text(page_, "登塔之旅", 17, 276, 42, 0xffeac1, Align::kLeft, "SimSun");
     Box(canvas_, 18, 247, 66, 1, 0xca9860);
     Box(canvas_, 85, 246, 3, 3, 0xdfad70);
-    Text(page_, "冒险整备", 376, 317, 23, 0xf2d6a6, Align::kLeft, "SimSun");
+    Text(page_, mode_ == 1 ? "胜线回放" : "冒险整备", 376, 317, 23, 0xf2d6a6, Align::kLeft,
+         "SimSun");
     Box(canvas_, 375, 295, 237, 1, 0x655448);
     T("起始地区", 375, 277, 11, 0xc6b99e);
     MenuButton(
@@ -492,14 +837,10 @@ class ChapterScene final : public cocos2d::Scene {
         editing_);
     MenuButton(544, 165, 70, 28, "随机", [this] { Reroll(); });
     T(editing_ ? "输入数字，按 Enter 确认" : "同一地区与种子可重玩同一路线", 375, 150, 10, muted);
-    MenuButton(374, 95, 240, 36, "开始新冒险", [this] { Fresh(); }, false, true, true);
     MenuButton(
-        374, 61, 240, 26,
-        CanContinue() ? "继续冒险 · 第 " + to_string(Floor(run_)) + " 层" : "继续冒险",
-        [this] { Resume(); }, false, CanContinue());
-    MenuButton(374, 28, 125, 24, "胜线回放  S", [this] { Fresh(true); });
-    MenuButton(505, 28, 109, 24, "单场训练  T", [this] { Training(); });
-    if (!notice_.empty()) T(notice_, 374, 8, 10, 0xffb28a);
+        374, 91, 240, 36, mode_ == 1 ? "观看胜线" : "开始新冒险", [this] { StartPrepared(); },
+        false, true, true);
+    if (!notice_.empty()) Lines(notice_, 375, 66, 230, 11, red, 2);
   }
   static int MapX(int c) { return 225 + c * 61; }
   static int MapY(int r) { return 43 + r * 16; }
@@ -715,6 +1056,7 @@ class ChapterScene final : public cocos2d::Scene {
     if (f.ringing) stats += "   限 1 张";
     if (f.tangled) stats += "   缠绕";
     if (f.smoggy) stats += "   限 1 技能";
+    if (prefs_.hand_count) stats += "   手牌 " + to_string(f.hand.size());
     T(stats, 13, 135, 11, blue);
     if (target_ >= 0 && target_ < count) {
       auto status = EnemyStatus(f.foes[target_]);
@@ -908,7 +1250,7 @@ class ChapterScene final : public cocos2d::Scene {
   }
   using ViewKey = std::tuple<int, int, int>;
   ViewKey CurrentView() const {
-    if (menu_) return {-1, 0, 0};
+    if (menu_) return {-1, int(menu_page_), menu_page_ == MenuPage::Settings ? settings_tab_ : 0};
     if (inventory_) return {-2, tab_, 0};
     return {int(run_.screen), run_.stage, run_.screen == Screen::Event ? run_.event_page : 0};
   }
@@ -968,10 +1310,14 @@ class ChapterScene final : public cocos2d::Scene {
                      " hp=" + to_string(have_run_ ? run_.player.hp : 0) +
                      " turn=" + to_string(run_.fight.turn) + " target=" + to_string(target_) +
                      " tick=" + to_string(++tick_);
+      if (menu_) title += " page=" + to_string(int(menu_page_));
       if (replaying_) title += " replay=" + to_string(replay_pos_) + "/" + to_string(line_.size());
       SetWindowTextA(hwnd_, title.c_str());
     }
   }
+  MenuPreferences prefs_;
+  MenuPage menu_page_ = MenuPage::Home;
+  int home_focus_ = 0, mode_ = 0, settings_tab_ = 0;
   std::optional<ViewKey> painted_;
   cocos2d::Node* page_ = nullptr;
   DrawNode* canvas_ = nullptr;

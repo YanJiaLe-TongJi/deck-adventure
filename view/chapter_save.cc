@@ -8,10 +8,16 @@
 #include "core/record_file.h"
 
 namespace arena {
-ChapterSave::ChapterSave() {
+std::filesystem::path ChapterSave::Directory() {
   wchar_t local[32768];
   auto n = GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768);
-  if (n && n < 32768) path_ = std::filesystem::path(local) / L"DeckAdventure" / L"campaign-v2.save";
+  return n && n < 32768 ? std::filesystem::path(local) / L"DeckAdventure" : std::filesystem::path{};
+}
+ChapterSave::ChapterSave(int slot) {
+  auto dir = Directory();
+  if (!dir.empty())
+    path_ = dir /
+            (slot == 1 ? "campaign-v2.save" : "campaign-v2-slot" + std::to_string(slot) + ".save");
 }
 bool ChapterSave::Load(act::Run& r) {
   if (path_.empty()) return false;
