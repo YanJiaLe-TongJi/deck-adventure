@@ -1,29 +1,25 @@
 #pragma once
-#include "view/pixel_art.h"
+#include <cmath>
 
+#include "view/ui_geometry.h"
 namespace arena {
-enum class HudIcon { Heart, Coin, Bottle, Map, Deck, Gear };
-inline void CombatIcon(cocos2d::DrawNode* pen, HudIcon icon, int x, int y, unsigned light,
-                       unsigned shade) {
-  // Two-tone pixel silhouettes, anchored at the bottom left.
-  static constexpr const char* glyphs[][11] = {
-      {"...........", ".sss...sss.", "sllls.sllls", "slllsllllls", "sllllllllls", ".sllllllls.",
-       "..sllllls..", "...sllls...", "....sls....", ".....s.....", "..........."},
-      {"...sssss...", "..sllllls..", ".sllllllls.", "slllsssllls", "sllsllsllls", "slllslsllls",
-       "sllsllsllls", "slllsssllls", ".sllllllls.", "..sllllls..", "...sssss..."},
-      {"...sssss...", "...sllls...", "....sls....", "....sls....", "...sllls...", "..sllllls..",
-       ".sllllllls.", ".sllllllls.", ".sllllllls.", "..sssssss..", "..........."},
-      {"...ssssssss", "..sllllllls", "..sllssllss", "..slllllls.", "..sllsllls.", ".sllsllls..",
-       ".slllssls..", ".sllsllls..", "sllllllls..", "slllllls...", ".sssssss..."},
-      {"....ssssss.", "...slllllls", "..sllllllls", ".slllssllls", "slllssllls.", "sllllllls.s",
-       ".sllllls.ss", "..sssss.ssl", "...slllsls.", "....sssls..", ".....sss..."},
-      {"....sss....", ".ss.sls.ss.", ".sllllllls.", "..sllllls..", "ssllsssllss", "sllls.sllls",
-       "ssllsssllss", "..sllllls..", ".sllllllls.", ".ss.sls.ss.", "....sss...."}};
-  for (int row = 0; row < 11; ++row)
-    for (int col = 0; col < 11; ++col) {
-      char c = glyphs[int(icon)][row][col];
-      if (c == 'l' || c == 's')
-        Box(pen, x + 1.5f * col, y + 1.5f * (10 - row), 1.5f, 1.5f, c == 'l' ? light : shade);
-    }
+inline void Heart(cocos2d::DrawNode* pen, float x, float y, float size, unsigned rgb) {
+  // Parametric continuous lobe contour, triangulated around an interior point.
+  cocos2d::Vec2 prev;
+  for (int i = 0; i <= 40; ++i) {
+    float a = i * .15707963268f, s = std::sin(a);
+    cocos2d::Vec2 p{x + size * s * s * s, y + size *
+                                                  (13 * std::cos(a) - 5 * std::cos(2 * a) -
+                                                   2 * std::cos(3 * a) - std::cos(4 * a)) /
+                                                  16};
+    if (i) pen->drawTriangle({x, y}, prev, p, cocos2d::Color4F(Ink(rgb)));
+    prev = p;
+  }
+}
+inline void Coin(cocos2d::DrawNode* pen, float x, float y, float size, unsigned rgb) {
+  pen->drawSolidCircle({x, y}, size, 0, 32, cocos2d::Color4F(Ink(rgb)));
+  pen->drawCircle({x, y}, size * .72f, 0, 28, false, cocos2d::Color4F(Ink(0x74543d)));
+  pen->drawSegment({x, y + size * .41f}, {x, y - size * .41f}, size * .10f,
+                   cocos2d::Color4F(Ink(0x74543d)));
 }
 }  // namespace arena

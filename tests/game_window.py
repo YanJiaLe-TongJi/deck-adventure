@@ -99,8 +99,16 @@ def game_window(executable, evidence=None, arguments=(), env=None):
             assert user.PostMessageW(hwnd, 0x0200, 0, packed)
             assert user.PostMessageW(hwnd, 0x0201, 1, packed)
             time.sleep(0.04)
+            # GLFW uses its latest cursor callback for the button release position.
+            assert user.PostMessageW(hwnd, 0x0200, 1, packed)
             assert user.PostMessageW(hwnd, 0x0202, 0, packed)
-            return until(read, lambda s: s != before)
+            try:
+                return until(read, lambda s: s != before)
+            except AssertionError as exc:
+                raise AssertionError(
+                    f"Click at design ({x}, {y}), client ({cx}, {cy}) in {w}x{h} timed out. "
+                    f"Before: {before!r}. After: {read()!r}"
+                ) from exc
 
         yield SimpleNamespace(hwnd=hwnd, bounds=bounds, read=read, key=key, click=click,
                               screenshot=screenshot, observe=observe, trace=trace)

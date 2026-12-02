@@ -75,10 +75,7 @@ class PileBrowser {
     CardPicture(ink, face.picture, x + 5, y + 55, width - 10, 57);
     Panel(ink, x + 2, y + 112, width - 4, 17, 0x513a36, face.rim);
     Text(layer_, face.name, x + 56, y + 121, 11, 0xffedd0, Align::kCenter);
-    ink->drawSolidCircle({float(x + 6), float(y + 124)}, 10, 0, 8,
-                         cocos2d::Color4F(.91f, .71f, .39f, 1));
-    ink->drawSolidCircle({float(x + 6), float(y + 124)}, 8, 0, 8,
-                         cocos2d::Color4F(.40f, .22f, .15f, 1));
+    Medallion(ink,x+6,y+124,10,face.rim);
     Text(layer_,
          face.cost == 99 ? "—"
          : face.cost < 0 ? "X"

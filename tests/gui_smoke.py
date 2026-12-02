@@ -1,35 +1,46 @@
 """Exercise the fixed-seed training room with real mouse and keyboard input."""
 import argparse
 import json
+import os
+import re
 from pathlib import Path
 import sys
+import tempfile
 from game_window import game_window
 
 
 def run(executable, evidence):
-    with game_window(executable, evidence, ["--training"]) as window:
+    with tempfile.TemporaryDirectory(prefix="deck-training-") as work, game_window(
+        executable, evidence, ["--training", "--gui-test"], env=dict(os.environ, LOCALAPPDATA=work)
+    ) as window:
         key, click, observe = window.key, window.click, window.observe
         read, screenshot, trace = window.read, window.screenshot, window.trace
         initial = observe(["手动", "玩家行动", "T1 HP 12 / FOE 18 / EN 2", "攻击5"])
         screenshot("01-opening")
-        click(348, 121)
+        key(ord("L"))
+        observe(["日志"])
+        key(ord("L"))
+        assert read() == initial
+        click(28, 16)
         observe(["抽牌堆 3"])
         screenshot("draw-pile")
         click(221, 308)
         observe(["弃牌堆 0"])
         key(27)
         assert read() == initial
-        click(70, 62)
+        click(274, 27)
         observe(["选择目标", "FOE 18 / EN 2"])
         screenshot("aim")
         key(27)
         assert read() == initial
-        click(70, 62)
-        click(350, 218)
+        click(274, 27)
+        target = re.search(r"pick=(\d+),(\d+)", read())
+        assert target, read()
+        click(*map(int, target.groups()))
         observe(["手动", "FOE 18 / EN 1", "防御4"])
         screenshot("02-poison-intent")
         after_play = read()
-        click(428, 121)
+        click(70, 16)
         observe(["弃牌堆 1"])
         screenshot("discard-pile")
         click(529, 308)

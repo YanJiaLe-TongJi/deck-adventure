@@ -65,11 +65,14 @@ if(MINGW)
 endif()
 
 if(DECK_BUILD_GAME)
-  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/pixel_art.cc
-    view/chapter_scene.cc view/adventure_art.cc view/chapter_art.cc view/chapter_save.cc)
+  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/ui_geometry.cc
+    view/chapter_scene.cc view/adventure_art.cc view/chapter_art.cc view/chapter_save.cc
+    view/presentation3d/world.cc view/presentation3d/visual_registry.cc)
   target_compile_definitions(deck_game PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(deck_game PRIVATE chapter course_solver cocos2d winmm shell32)
   add_custom_target(menu_art
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/3d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/3d"
     COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/adventure"
       "$<TARGET_FILE_DIR:deck_game>/Resources/adventure"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
@@ -90,7 +93,7 @@ if(Python3_Interpreter_FOUND)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/generate_wiki.py"
       "$<TARGET_FILE:wiki_catalog>" "${wiki_page}"
     DEPENDS wiki_catalog tools/generate_wiki.py tools/wiki/template.html tools/wiki/app.js tools/wiki/style.css tools/wiki/rules.json
-      view/chapter_art.cc
+      assets/illustrations/spire.svg
     VERBATIM)
   add_custom_target(game_wiki ALL DEPENDS "${wiki_page}")
   add_custom_target(update_wiki COMMAND "${CMAKE_COMMAND}" -E copy_if_different
@@ -99,6 +102,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  if(DECK_BUILD_GAME)
+    add_executable(animation_quality tests/animation_quality.cc view/presentation3d/visual_registry.cc)
+    target_compile_definitions(animation_quality PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(animation_quality PRIVATE "${PROJECT_SOURCE_DIR}")
+    target_compile_features(animation_quality PRIVATE cxx_std_17)
+    target_link_libraries(animation_quality PRIVATE cocos2d)
+    add_dependencies(animation_quality menu_art)
+    add_test(NAME skeletal_playback COMMAND animation_quality)
+  endif()
   add_executable(chapter_tests tests/chapter_test.cc)
   target_link_libraries(chapter_tests PRIVATE chapter)
   add_test(NAME first_act COMMAND chapter_tests)

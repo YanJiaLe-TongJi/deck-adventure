@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-import re
+import base64
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,14 +35,6 @@ def catalog(executable):
     return entries
 
 
-def hero_art():
-    source = (ROOT / "view/chapter_art.cc").read_text(encoding="utf-8")
-    rows = re.search(r"const SpriteRows hero\{([^}]+)", source).group(1)
-    palette = re.search(r"Stamp\(c, hero, \{([^}]+)", source).group(1)
-    return {"rows": re.findall(r'"([.0-6]+)"', rows),
-            "colors": [f"#{int(c.strip(), 0):06x}" for c in palette.split(",")]}
-
-
 def embed(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
@@ -54,7 +46,8 @@ def main():
     args = parser.parse_args()
     template = (ROOT / "tools/wiki/template.html").read_text(encoding="utf-8")
     page = template.replace("@@CATALOG@@", embed(catalog(args.catalog)))
-    page = page.replace("@@HERO@@", embed(hero_art()))
+    cover = base64.b64encode((ROOT / "assets/illustrations/spire.svg").read_bytes()).decode("ascii")
+    page = page.replace("@@COVER@@", "data:image/svg+xml;base64," + cover)
     style = (ROOT / "tools/wiki/style.css").read_text(encoding="utf-8")
     page = page.replace("@@STYLE@@", style)
     script = (ROOT / "tools/wiki/app.js").read_text(encoding="utf-8")

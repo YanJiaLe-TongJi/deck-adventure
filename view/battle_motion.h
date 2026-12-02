@@ -60,12 +60,13 @@ inline void Deal(Node* face, Vec2 deck, int order, float pause = 0) {
                                    RemoveSelf::create(), nullptr));
   Vec2 finish = face->getPosition();
   float angle = face->getRotation();
+  const float resting_scale = face->getScale();
   face->setPosition(deck);
   face->setScale(.18f);
   face->setRotation(-16);
   auto* travel = Sequence::create(DelayTime::create(delay),
                                   Spawn::create(EaseSineOut::create(MoveTo::create(.25f, finish)),
-                                                EaseBackOut::create(ScaleTo::create(.25f, 1.f)),
+                                                EaseBackOut::create(ScaleTo::create(.25f, resting_scale)),
                                                 RotateTo::create(.23f, angle), nullptr),
                                   nullptr);
   travel->setTag(kPoseAction);
@@ -161,8 +162,7 @@ inline void Impact(Node* scene, Vec2 pos) {
       Sequence::create(Spawn::create(ScaleTo::create(.22f, 1.6f), FadeOut::create(.22f), nullptr),
                        RemoveSelf::create(), nullptr));
 }
-inline void Cast(Node* scene, int picture, Vec2 from, Vec2 to, const std::vector<Vec2>& hits = {},
-                 Node* face = nullptr, Vec2 discard = {449, 120}) {
+inline void Cast(Node* scene, int picture, Vec2 from, Node* face, Vec2 discard = {449, 120}) {
   auto* card = face;
   if (card) {
     card->retain();
@@ -185,12 +185,6 @@ inline void Cast(Node* scene, int picture, Vec2 from, Vec2 to, const std::vector
   card->runAction(Sequence::create(
       Spawn::create(EaseSineOut::create(MoveTo::create(.13f, played)),
                     ScaleTo::create(.13f, face ? .84f : 1.2f), RotateTo::create(.13f, 0), nullptr),
-      CallFunc::create([scene, to, hits] {
-        if (hits.empty())
-          Impact(scene, to);
-        else
-          for (auto p : hits) Impact(scene, p);
-      }),
       DelayTime::create(.06f),
       Spawn::create(EaseSineIn::create(BezierTo::create(.23f, arc)), ScaleTo::create(.23f, .12f),
                     RotateTo::create(.23f, 22), FadeTo::create(.23f, 100), nullptr),

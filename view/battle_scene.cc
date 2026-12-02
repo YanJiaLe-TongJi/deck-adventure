@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <future>
+#include <string_view>
 #include <string>
 #include <utility>
 #include <vector>
@@ -19,6 +20,8 @@
 #include "view/adventure_art.h"
 #include "view/battle_motion.h"
 #include "view/page_transition.h"
+#include "view/presentation3d/visual_registry.h"
+#include "view/presentation3d/world.h"
 #include "view/pile_browser.h"
 #include "view/ui.h"
 
@@ -42,18 +45,27 @@ constexpr uint64_t kSeed = 42;
 
 using namespace ui;
 
-const Rect kDrawPile(310, 110, 74, 22), kDiscardPile(390, 110, 77, 22);
-const Rect kPrimary(483, 71, 144, 29);
-const Rect kSolver(483, 43, 144, 22);
-const Rect kRestart(483, 16, 144, 21);
-const Rect kLogOlder(574, 294, 21, 15);
-const Rect kLogNewer(600, 294, 21, 15);
+const Rect kDrawPile(9, 9, 39, 15), kDiscardPile(51, 9, 39, 15);
+const Rect kPrimary(536, 11, 96, 22);
+const Rect kSolver(536, 337, 48, 16), kRestart(587, 337, 45, 16);
+const Rect kJournal(486, 337, 47, 16);
+const Rect kLogOlder(574, 294, 21, 15), kLogNewer(600, 294, 21, 15);
+const Rect kBattleArea(82, 104, 476, 175);
+constexpr int kCardWidth = 40, kCardHeight = 50;
 
 struct HandSlot {
   Node* face;
+  Node* detail;
   Rect bounds;
   int card;
 };
+
+void Chip(Node* layer, DrawNode* pen, const Rect& box, const string& label,
+          unsigned color = kWhite, unsigned edge = 0x716247) {
+  Panel(pen, int(box.origin.x), int(box.origin.y), int(box.size.width), int(box.size.height),
+        0x252329, edge);
+  Text(layer, label, int(box.getMidX()), int(box.getMidY()), 8, color, Align::kCenter);
+}
 
 // Approximate display width in a 10 px Chinese system font. Splitting only
 // at UTF-8 boundaries keeps long causal log entries readable in the sidebar.
@@ -93,6 +105,10 @@ class ArenaScene final : public cocos2d::Scene {
 
   bool init() override {
     if (!Scene::init()) return false;
+    world_ = presentation3d::World3D::Attach(this);
+    if (!world_) return false;
+    world_->SetStage(presentation3d::Stage::kBattle);
+    world_->SetBattleArea(kBattleArea);
     page_ = Node::create();
     addChild(page_);
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
@@ -122,7 +138,7 @@ class ArenaScene final : public cocos2d::Scene {
         drag_enemy_ = deck::CardTarget(card->kind) == deck::kEnemyId;
         if (drag_enemy_) {
           armed_ = pressed_;
-          origin_ = {press_.x, 132};
+          origin_ = {press_.x, kCardHeight + 6.f};
           Redraw();
         }
       }
@@ -140,7 +156,7 @@ class ArenaScene final : public cocos2d::Scene {
         int card = pressed_;
         dragging_ = false;
         pressed_ = -1;
-        if (card >= 0 && (drag_enemy_ ? enemy_box_.containsPoint(pos) : pos.y > 135))
+        if (card >= 0 && (drag_enemy_ ? PointsAtEnemy(pos) : pos.y > kCardHeight + 14))
           Play(card);
         else
           CancelAim();
@@ -172,6 +188,7 @@ class ArenaScene final : public cocos2d::Scene {
             auto& slot = hand_slots_[i];
             motion::Fan(slot.face, {slot.bounds.getMidX(), slot.bounds.getMidY()}, i,
                         int(hand_slots_.size()), focus, true);
+            slot.detail->setVisible(i == focus);
           }
         }
       }
@@ -196,7 +213,12 @@ class ArenaScene final : public cocos2d::Scene {
   }
 
   void update(float dt) override {
-    if (piles_.Visible()) return;
+    UpdateAnchors();
+    if (piles_.Visible()) {
+      world_->Highlight(-1);
+      return;
+    }
+    world_->Highlight(PointsAtEnemy(pointer_) ? deck::kEnemyId : -1);
     if (aim_ && !ui::PageTurning(this)) {
       aim_time_ += dt;
       PaintAim();
@@ -227,16 +249,20 @@ class ArenaScene final : public cocos2d::Scene {
   void Restart() {
     replay_ = false;
     replay_index_ = 0;
+    world_->Skip();
+    world_->SetActors({});
     state_ = deck::NewBattle(kSeed);
     armed_ = -1;
     dealing_ = true;
     log_.clear();
     AddLog("开局 42 · 战斗开始");
-    notice_ = "点击手牌出牌，或按对应数字键";
+    notice_.clear();
     Redraw();
   }
 
   void BeginPlayback() {
+    world_->Skip();
+    world_->SetActors({});
     state_ = deck::NewBattle(kSeed);
     armed_ = -1;
     dealing_ = true;
@@ -266,17 +292,22 @@ class ArenaScene final : public cocos2d::Scene {
   }
 
   bool Commit(deck::Action action) {
-    int turn = state_.turn, picture = -1;
-    Vec2 from, to;
+    const int turn = state_.turn;
+    const auto intent = state_.intent;
+    int picture = -1;
+    std::string visual_key;
+    bool deals_damage = false;
+    Vec2 from;
     Node* played_face = nullptr;
     if (action.kind == Kind::kPlay) {
       for (size_t i = 0; i < state_.hand.size() && i < hand_slots_.size(); ++i)
         if (state_.hand[i].id == action.card_id) {
           auto kind = state_.hand[i].kind;
           picture = TrainingPicture(kind);
+          visual_key = "training.card." + std::to_string(static_cast<int>(kind));
+          deals_damage = kind == deck::CardKind::kStrike;
           played_face = hand_slots_[i].face;
           from = played_face->getPosition();
-          to = action.target == deck::kEnemyId ? Vec2(350, 213) : Vec2(99, 214);
         }
     }
     const int old_player = state_.player_hp, old_enemy = state_.enemy_hp;
@@ -287,11 +318,22 @@ class ArenaScene final : public cocos2d::Scene {
       return false;
     }
     armed_ = -1;
-    if (old_player > state_.player_hp)
-      motion::DamageNumber(this, {103, 220}, old_player - state_.player_hp);
-    if (old_enemy > state_.enemy_hp)
-      motion::DamageNumber(this, {350, 220}, old_enemy - state_.enemy_hp);
-    if (picture >= 0) motion::Cast(this, picture, from, to, {}, played_face);
+    const int enemy_loss = old_enemy - state_.enemy_hp;
+    const int player_loss = old_player - state_.player_hp;
+    if (action.kind == Kind::kPlay) {
+      const auto& cue = p3d::CardAction(visual_key);
+      const int damage = deals_damage ? enemy_loss : -1;
+      world_->Play(deck::kPlayerId, action.target, cue.action, cue.vfx, damage);
+    } else if (action.kind == Kind::kAdvanceEnemy) {
+      const bool attack = intent == deck::Intent::kAttack;
+      const auto& cue = p3d::IntentAction(attack ? "Attack" : "Guard");
+      world_->Play(deck::kEnemyId, attack ? deck::kPlayerId : deck::kEnemyId,
+                   cue.action, cue.vfx, attack ? player_loss : -1);
+    } else if (enemy_loss > 0) {
+      world_->Play(deck::kEnemyId, deck::kEnemyId, "Hit", p3d::StatusVisual("poison").vfx,
+                   enemy_loss);
+    }
+    if (picture >= 0) motion::Cast(this, picture, from, played_face, {kDiscardPile.getMidX(), kDiscardPile.getMidY()});
     if (state_.turn != turn) dealing_ = true;
     notice_ = result.events.empty() ? "行动已结算" : result.events.back();
     for (const auto& event : result.events) AddLog(event);
@@ -368,12 +410,13 @@ class ArenaScene final : public cocos2d::Scene {
       UpdateTitle();
       return;
     }
-    if (armed_ >= 0 && enemy_box_.containsPoint(point)) {
+    if (armed_ >= 0 && PointsAtEnemy(point)) {
       Play(armed_);
       return;
     }
-    if (kLogOlder.containsPoint(point)) { Scroll(6); return; }
-    if (kLogNewer.containsPoint(point)) { Scroll(-6); return; }
+    if (kJournal.containsPoint(point)) { ToggleJournal(); return; }
+    if (journal_open_ && kLogOlder.containsPoint(point)) { Scroll(6); return; }
+    if (journal_open_ && kLogNewer.containsPoint(point)) { Scroll(-6); return; }
     if (search_.valid()) return;
     if (kRestart.containsPoint(point)) { Restart(); return; }
     if (kSolver.containsPoint(point)) { RequestSolve(); return; }
@@ -425,8 +468,19 @@ class ArenaScene final : public cocos2d::Scene {
       ui::Shutter(this, false, [] { cocos2d::Director::getInstance()->popScene(); });
       return;
     }
-    if (key == K::KEY_UP_ARROW) { Scroll(6); return; }
-    if (key == K::KEY_DOWN_ARROW) { Scroll(-6); return; }
+    if (key == K::KEY_TAB) {
+      world_->Skip();
+      return;
+    }
+    if (key == K::KEY_F) {
+      fast_playback_ = !fast_playback_;
+      world_->SetPlaybackSpeed(fast_playback_ ? 2.0f : 1.0f);
+      Redraw();
+      return;
+    }
+    if (key == K::KEY_L) { ToggleJournal(); return; }
+    if (key == K::KEY_UP_ARROW) { journal_open_ = true; Scroll(6); return; }
+    if (key == K::KEY_DOWN_ARROW) { journal_open_ = true; Scroll(-6); return; }
     if (search_.valid()) return;
     if (key == K::KEY_R) { Restart(); return; }
     if (key == K::KEY_S) { RequestSolve(); return; }
@@ -436,40 +490,50 @@ class ArenaScene final : public cocos2d::Scene {
       Play(hand_slots_[slot].card);
   }
 
+  bool PointsAtEnemy(Vec2 point) const {
+    return state_.enemy_hp > 0 && point.y > kCardHeight + 14 &&
+           !(journal_open_ && Rect(478, 139, 150, 175).containsPoint(point)) &&
+           world_->PickActor(point) == deck::kEnemyId;
+  }
+
+  void ToggleJournal() {
+    journal_open_ = !journal_open_;
+    Redraw();
+  }
+
+  void UpdateAnchors() {
+    if (hero_tag_) hero_tag_->setPosition(world_->HeadPoint(deck::kPlayerId));
+    if (enemy_tag_) enemy_tag_->setPosition(world_->HeadPoint(deck::kEnemyId));
+    if (enemy_detail_) enemy_detail_->setVisible(armed_ >= 0 || PointsAtEnemy(pointer_));
+  }
+
   void DrawArena(DrawNode*& c) {
-    Panel(c, 12, 139, 458, 175, kPanel);
-    Landscape(c, Illustration::Glory, 14, 141, 454, 171);
-    Panel(c, 16, 276, 450, 34, 0x20242b, 0x64584b);
-    Text(page_, "旅人", 24, 301, 13, kWhite);
-    Text(page_, "守卫", 295, 301, 13, kWhite);
-    Text(page_, std::to_string(state_.player_hp) + " / " +
-         std::to_string(state_.player_max_hp), 174, 300, 12, kGreen, Align::kRight);
-    Text(page_, std::to_string(state_.enemy_hp) + " / " +
-         std::to_string(state_.enemy_max_hp), 456, 300, 12, kRed, Align::kRight);
-    Meter(c, 295, 282, 161, state_.enemy_hp, state_.enemy_max_hp, 0xd48671);
-    HeroArt(c, 103, 175, 132, 104);
-    ui::HealthBar(page_, c, 103, 161, 100, state_.player_hp, state_.player_max_hp);
-    EnemyArt(c, act::Species("CUBEX_CONSTRUCT"), 350, 159, 132, 103);
-    Panel(c, 299, 242, 122, 20, 0x28303a, 0x65554b);
+    world_->SetActors({{deck::kPlayerId, "hero", true, state_.player_hp > 0},
+                       {deck::kEnemyId, "CUBEX_CONSTRUCT", false, state_.enemy_hp > 0}});
+    hero_tag_ = DrawNode::create();
+    enemy_tag_ = DrawNode::create();
+    page_->addChild(hero_tag_);
+    page_->addChild(enemy_tag_);
+    Meter(hero_tag_, -13, 1, 26, state_.player_hp, state_.player_max_hp, 0xb2d19c);
+    Meter(enemy_tag_, -13, 1, 26, state_.enemy_hp, state_.enemy_max_hp, 0xe3966e);
     const bool attack = state_.intent == deck::Intent::kAttack;
-    Text(page_, string("意图  ") + (attack ? "攻击 " : "防御 ") +
-         std::to_string(state_.intent_value), 360, 252, 11,
-         attack ? kAmber : kGreen, Align::kCenter);
-    Box(c, 16, 142, 450, 18, 0x27262b);
-    DrawIcon(c, Icon::kGuard, 29, 146, 1);
-    Text(page_, "护盾 " + std::to_string(state_.player_block), 44, 152, 10, kMute);
-    if (std::find(state_.relics.begin(), state_.relics.end(), deck::RelicKind::kVial)
-        != state_.relics.end()) {
-      Text(page_, "试剂瓶 · 施毒获盾", 143, 152, 10, kGreen);
-    }
-    Text(page_, "护盾 " + std::to_string(state_.enemy_block) + "   中毒 " +
-         std::to_string(state_.enemy_poison), 456, 152, 10, kMute, Align::kRight);
+    Chip(enemy_tag_, enemy_tag_, {-13, 7, 26, 11},
+         string(attack ? "攻 " : "盾 ") + std::to_string(state_.intent_value),
+         attack ? kAmber : kGreen);
+    enemy_detail_ = DrawNode::create();
+    enemy_tag_->addChild(enemy_detail_);
+    string details = "守卫  " + std::to_string(state_.enemy_hp) + "/" + std::to_string(state_.enemy_max_hp) +
+                     "    盾 " + std::to_string(state_.enemy_block) + "   毒 " + std::to_string(state_.enemy_poison);
+    Chip(enemy_detail_, enemy_detail_, {-48, 21, 96, 14}, details);
+    hero_tag_->setVisible(state_.player_hp > 0);
+    enemy_tag_->setVisible(state_.enemy_hp > 0);
+    UpdateAnchors();
     if (Terminal()) {
       const bool won = state_.phase == deck::Phase::kWon;
-      Panel(c, 153, 183, 155, 49, 0x172129, won ? 0x75ac92 : 0xae7969);
-      Text(page_, won ? "战斗胜利" : "战斗失败", 230, 214, 18,
+      Panel(c, 268, 161, 104, 39, 0x172129, won ? 0x75ac92 : 0xae7969);
+      Text(page_, won ? "战斗胜利" : "战斗失败", 320, 186, 14,
            won ? kGreen : kRed, Align::kCenter);
-      Text(page_, replay_ ? "胜线回放" : "手动战斗", 230, 193, 10, kMute, Align::kCenter);
+      Text(page_, replay_ ? "胜线回放" : "手动战斗", 320, 170, 8, kMute, Align::kCenter);
     }
   }
 
@@ -492,70 +556,64 @@ class ArenaScene final : public cocos2d::Scene {
     const int count = static_cast<int>(state_.hand.size());
     hovered_slot_ = -1;
     hand_slots_.clear();
-    Text(page_, "手牌", 14, 121, 14, kWhite);
-    Text(page_, "能量", 67, 121, 11, kMute);
-    for (int i = 0; i < state_.max_energy; ++i) {
-      const int x = 99 + i * 13;
-      Panel(c, x, 116, 9, 10, i < state_.energy ? 0xe5b577 : 0x32363c,
-            i < state_.energy ? 0xf6d498 : 0x595549);
-    }
-    Button(page_, c, kDrawPile, "抽牌堆 " + std::to_string(state_.draw.size()), kPanel, kEdge, kAmber);
-    Button(page_, c, kDiscardPile, "弃牌堆 " + std::to_string(state_.discard.size()), kPanel, kEdge, kWhite);
-    if (count == 0) {
-      Panel(c, 13, 17, 455, 83, 0x19212a);
-      Text(page_, Terminal() ? "战斗已结束" : "当前没有手牌", 241, 59, 13, kMute,
-           Align::kCenter);
-      return;
-    }
-    const int card_width = std::min(145, (457 - (count - 1) * 6) / count);
+    Chip(page_, c, kDrawPile, "抽 " + std::to_string(state_.draw.size()), kAmber);
+    Chip(page_, c, kDiscardPile, "弃 " + std::to_string(state_.discard.size()), kMute);
+    Chip(page_, c, {9, 27, 81, 15}, "能量   " + std::to_string(state_.energy) + " / " +
+         std::to_string(state_.max_energy), kAmber);
+    const int gap = 5;
+    const int start = (640 - count * kCardWidth - std::max(0, count - 1) * gap) / 2;
     for (int i = 0; i < count; ++i) {
       const auto& card = state_.hand[i];
-      const int x = 13 + i * (card_width + 6);
-      auto* face = motion::Face(page_, x, 17, card_width, 83);
+      const int x = start + i * (kCardWidth + gap);
+      const int y = 5;
+      auto* face = motion::Face(page_, x, y, kCardWidth, kCardHeight);
       auto* paint = DrawNode::create();
       face->addChild(paint);
-      motion::Fan(face, face->getPosition(), i, count, armed_ == card.id ? i : -1, false);
-      if (dealing_)
-        motion::Deal(face, {324, 121}, i, isRunning() ? 0.f : .15f);
       const auto color = CardTint(card.kind);
       const int cost = deck::CardCost(card.kind);
       const bool active = state_.phase == deck::Phase::kPlayer && state_.energy >= cost;
-      Panel(paint, 0, 0, card_width, 83, active ? 0x293038 : 0x22272d, active ? color : kEdge);
-      int art = TrainingPicture(card.kind);
-      CardPicture(paint, art, 3, 29, card_width - 6, 34);
-      Box(paint, 3, 28, card_width - 6, 1, color);
-      Panel(paint, 3, 64, 17, 16, 0x733f3c, color);
-      Text(face, std::to_string(cost), 11, 72, 11, kAmber, Align::kCenter);
-      Text(face, deck::CardName(card.kind), 25, 72, 12, active ? kWhite : kMute);
-      Text(face, deck::CardText(card.kind), 6, 19, 10, active ? kWhite : kMute);
+      Panel(paint, 0, 0, kCardWidth, kCardHeight, 0x211e23, active ? color : kEdge);
+      CardPicture(paint, TrainingPicture(card.kind), 2, 13, kCardWidth - 4, kCardHeight - 15);
+      Panel(paint, 1, kCardHeight - 12, 11, 11, 0x382c2b, color);
+      Text(face, std::to_string(cost), 7, kCardHeight - 6, 8, kAmber, Align::kCenter);
+      Text(face, deck::CardName(card.kind), kCardWidth / 2, 7, 8, active ? kWhite : kMute, Align::kCenter);
+      auto* detail = DrawNode::create();
+      face->addChild(detail, 4);
+      const auto lines = Wrapped(deck::CardText(card.kind), 96, 8);
+      const int bottom = kCardHeight + 2;
+      Panel(detail, kCardWidth / 2 - 53, bottom, 106, 5 + int(lines.size()) * 10, 0x282427, color);
+      for (int j = 0; j < int(lines.size()); ++j)
+        Text(detail, lines[j], kCardWidth / 2, bottom + 8 + int(lines.size() - 1 - j) * 10, 8,
+             kWhite, Align::kCenter);
+      detail->setVisible(armed_ == card.id);
+      motion::Fan(face, face->getPosition(), i, count, armed_ == card.id ? i : -1, false);
+      if (dealing_) motion::Deal(face, {kDrawPile.getMidX(), kDrawPile.getMidY()}, i, isRunning() ? 0.f : .15f);
       if (replay_ && replay_index_ < solution_.actions.size()) {
         const auto& next = solution_.actions[replay_index_];
         if (next.kind == Kind::kPlay && next.card_id == card.id)
-          Text(face, "下一步", 8, 10, 10, kGreen);
+          Text(face, "下一步", kCardWidth / 2, kCardHeight + 6, 8, kGreen, Align::kCenter);
       }
-      Text(face, std::to_string(i + 1), card_width - 12, 10, 10, color, Align::kCenter);
-      hand_slots_.push_back(
-          {face, Rect(static_cast<float>(x), 17, static_cast<float>(card_width), 83), card.id});
+      hand_slots_.push_back({face, detail, Rect(float(x), y, kCardWidth, kCardHeight), card.id});
     }
   }
 
   void Redraw() {
     aim_ = nullptr;
-    UpdateTitle();
     page_->removeAllChildren();
     auto* c = DrawNode::create();
     page_->addChild(c);
-    Box(c, 0, 0, 640, 360, kBg);
-    Box(c, 13, 332, 4, 15, kAmber);
-    Box(c, 19, 328, 2, 15, 0x806543);
-    Text(page_, "卡牌试炼", 28, 339, 17, kWhite);
-    Box(c, 112, 330, 1, 16, kEdge);
-    Text(page_, "开局 42", 124, 339, 11, kMute);
-    Text(page_, replay_ ? "胜线回放" : "手动战斗", 440, 339, 12, kMute, Align::kRight);
-    Panel(c, 477, 327, 151, 24, 0x262b2b, 0x53534a);
-    Text(page_, "第 " + std::to_string(state_.turn) + " 回合", 552, 339, 13, kAmber, Align::kCenter);
+    Chip(page_, c, {8, 337, 142, 16},
+         "训练场    生命 " + std::to_string(state_.player_hp) + "/" +
+         std::to_string(state_.player_max_hp) + "    盾 " + std::to_string(state_.player_block),
+         kWhite);
+    Chip(page_, c, {278, 337, 84, 16}, (replay_ ? "回放" : "回合") +
+         string("   ") + std::to_string(state_.turn) + (fast_playback_ ? "    2×" : "    1×"), kAmber);
+    Chip(page_, c, kJournal, journal_open_ ? "收起  L" : "日志  L", kMute);
     DrawArena(c);
-    DrawJournal(c);
+    if (journal_open_) {
+      DrawJournal(c);
+      Text(page_, "试剂瓶 · 每次施毒获盾", 487, 152, 8, p3d::RelicVisual("vial").color);
+    }
     DrawHand(c);
     dealing_ = false;
     if (armed_ >= 0) {
@@ -570,11 +628,19 @@ class ArenaScene final : public cocos2d::Scene {
     else if (Terminal()) primary = "再战一场  [空格]";
     else if (state_.phase == deck::Phase::kEnemyPreview) primary = "执行敌方行动  [空格]";
     else primary = "结束回合  [空格]";
-    Button(page_, c, kPrimary, primary, 0xe3b374, 0xf4ce91, 0x282824);
-    Button(page_, c, kSolver, search_.valid() ? "正在推演…" : "推演胜线  [S]",
-           0x29383a, 0x527674, 0xaed5c4);
-    Button(page_, c, kRestart, "手动重开  [R]", 0x222a31, 0x445058, kMute);
-    Text(page_, notice_, 14, 8, 10, kAmber);
+    Chip(page_, c, kPrimary, primary, kAmber, 0xad8050);
+    Chip(page_, c, kSolver, search_.valid() ? "推演中" : "推演  S", kGreen);
+    Chip(page_, c, kRestart, "重开  R", kMute);
+    if (!notice_.empty()) {
+      int width = 12;
+      for (const unsigned char ch : notice_) {
+        if (ch < 128) width += 5;
+        else if ((ch & 0xc0) != 0x80) width += 8;
+      }
+      width = std::clamp(width, 50, 340);
+      Chip(page_, c, {320.f - width * .5f, 318, float(width), 13}, notice_, kAmber, 0x60523c);
+    }
+    UpdateTitle();
   }
 
   static BOOL CALLBACK FindWindowForThread(HWND handle, LPARAM result) {
@@ -608,12 +674,18 @@ class ArenaScene final : public cocos2d::Scene {
     if (piles_.Visible())
       title += std::wstring(piles_.ShowingDraw() ? L" · 抽牌堆 " : L" · 弃牌堆 ") +
                std::to_wstring(piles_.Total());
+    if (journal_open_) title += L" · 日志";
     if (armed_ >= 0) title += L" · 选择目标";
+    if (gui_test_) {
+      const auto box = world_->ActorBounds(deck::kEnemyId);
+      title += L" pick=" + std::to_wstring(static_cast<int>(box.getMidX())) + L"," +
+               std::to_wstring(static_cast<int>(box.getMidY()));
+    }
     SetWindowTextW(window_, title.c_str());
   }
 
   static int TrainingPicture(deck::CardKind kind) {
-    return kind == deck::CardKind::kStrike ? 0 : kind == deck::CardKind::kGuard ? 1 : 39;
+    return kind == deck::CardKind::kStrike ? 0 : kind == deck::CardKind::kGuard ? 1 : int(act::Card::Count);
   }
   void PaintAim() {
     if (dragging_ && !drag_enemy_) {
@@ -621,7 +693,7 @@ class ArenaScene final : public cocos2d::Scene {
       aim_->removeAllChildren();
       return;
     }
-    auto target = enemy_box_.containsPoint(pointer_) ? enemy_box_ : Rect::ZERO;
+    const auto target = PointsAtEnemy(pointer_) ? world_->ActorBounds(deck::kEnemyId) : Rect::ZERO;
     motion::Aim(aim_, origin_, pointer_, aim_time_, target);
     motion::DamagePreview(aim_, target, armed_, [this] {
       auto preview = state_;
@@ -635,7 +707,13 @@ class ArenaScene final : public cocos2d::Scene {
     notice_.clear();
     Redraw();
   }
-  const Rect enemy_box_{299, 159, 103, 103};
+  presentation3d::World3D* world_ = nullptr;
+  DrawNode* hero_tag_ = nullptr;
+  DrawNode* enemy_tag_ = nullptr;
+  DrawNode* enemy_detail_ = nullptr;
+  bool journal_open_ = false;
+  bool fast_playback_ = false;
+  const bool gui_test_ = std::wstring_view(GetCommandLineW()).find(L"--gui-test") != std::wstring_view::npos;
   int armed_ = -1, hovered_slot_ = -1, pressed_ = -1;
   Vec2 press_{};
   bool dragging_ = false, drag_enemy_ = false;

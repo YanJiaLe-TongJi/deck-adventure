@@ -23,13 +23,24 @@ class BattleApplication final : public cocos2d::Application {
     prefs.Load();
     const int width = prefs.window_width ? prefs.window_width : 640 * scale;
     const int height = prefs.window_height ? prefs.window_height : 360 * scale;
+    auto context = cocos2d::GLView::getGLContextAttrs();
+    context.multisamplingCount = 4;
+    cocos2d::GLView::setGLContextAttrs(context);
     auto* view = cocos2d::GLViewImpl::createWithRect(
         "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, width, height),
         1.0f, true);
+    if (!view) {
+      context.multisamplingCount = 0;
+      cocos2d::GLView::setGLContextAttrs(context);
+      view = cocos2d::GLViewImpl::createWithRect(
+          "Deck Adventure | Battle Room", cocos2d::Rect(0, 0, width, height),
+          1.0f, true);
+    }
     if (!view) return false;
     director->setOpenGLView(view);
     if (prefs.fullscreen) view->setFullscreen();
     view->setDesignResolutionSize(640, 360, ResolutionPolicy::SHOW_ALL);
+    director->setProjection(cocos2d::Director::Projection::_2D);
     director->setDisplayStats(false);
     director->setAnimationInterval(1.0 / 60);
     const bool training=std::wstring_view(GetCommandLineW()).find(L"--training")!=std::wstring_view::npos;

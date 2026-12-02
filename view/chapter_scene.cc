@@ -23,12 +23,50 @@
 #include "view/menu_preferences.h"
 #include "view/page_transition.h"
 #include "view/pile_browser.h"
+#include "view/presentation3d/visual_registry.h"
+#include "view/presentation3d/world.h"
 #include "view/ui.h"
 
 namespace arena {
 namespace {
 using namespace ui;
 using namespace act;
+namespace world = presentation3d;
+constexpr int kHero = 0;
+constexpr int kFirstEnemy = 100;
+constexpr int kExitsPerPage = 3;
+const char* RouteKind(Room room) {
+  switch (room) {
+    case Room::Battle:
+      return "monster";
+    case Room::Unknown:
+      return "event";
+    case Room::Elite:
+      return "elite";
+    case Room::Rest:
+      return "rest";
+    case Room::Treasure:
+      return "treasure";
+    case Room::Shop:
+      return "shop";
+    case Room::Boss:
+      return "boss";
+  }
+  return "event";
+}
+const char* RegionKit(Region r) {
+  switch (r) {
+    case Region::Grove:
+      return "grove";
+    case Region::Docks:
+      return "docks";
+    case Region::Hive:
+      return "hive";
+    case Region::Glory:
+      return "glory";
+  }
+  return "grove";
+}
 using K = cocos2d::EventKeyboard::KeyCode;
 using std::to_string;
 constexpr unsigned bg = 0x161f23, paper = 0x252e31, edge = 0x495351, muted = 0xb0b6a7,
@@ -46,7 +84,7 @@ unsigned Tint(Room room) {
   return palette[int(room)];
 }
 enum class MenuPage { Home, Modes, Prepare, Settings, Timeline, Profiles, Quit, Replace };
-enum class CombatPanel { None, Pause, Map, Settings, SaveLoad, Abandon };
+enum class CombatPanel { None, Pause, Map, Settings, SaveLoad, Abandon, Log };
 struct Hit {
   Rect box;
   std::function<void()> fn;
@@ -56,6 +94,8 @@ class ChapterScene final : public cocos2d::Scene {
   CREATE_FUNC(ChapterScene);
   bool init() override {
     if (!Scene::init()) return false;
+    world_ = world::World3D::Attach(this);
+    if (!world_) return false;
     page_ = cocos2d::Node::create();
     addChild(page_);
     prefs_.Load();
@@ -67,7 +107,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
     auto* touch = cocos2d::EventListenerTouchOneByOne::create();
     touch->onTouchBegan = [this](cocos2d::Touch* t, cocos2d::Event*) {
-      if (PageTurning(this) || ending_fight_ || reward_flying_) return false;
+      if (PageTurning(this) || walking_ || ending_fight_) return false;
       press_ = t->getLocation();
       if (piles_.Visible()) return true;
       pressed_card_ = panel_ == CombatPanel::None && !menu_ && !inventory_ && !replaying_ &&
@@ -101,7 +141,7 @@ class ChapterScene final : public cocos2d::Scene {
       dragging_ = false;
     };
     touch->onTouchEnded = [this](cocos2d::Touch* t, cocos2d::Event*) {
-      if (PageTurning(this)) return;
+      if (PageTurning(this) || walking_) return;
       auto pos = t->getLocation();
       if (piles_.Visible()) {
         piles_.Click(pos);
@@ -114,7 +154,7 @@ class ChapterScene final : public cocos2d::Scene {
         dragging_ = false;
         if (selected_ < 0) return;
         int target = EnemyAt(pos);
-        if (Def(run_.fight.hand[selected_].kind).aim == Aim::Enemy ? target >= 0 : pos.y > 155)
+        if (Def(run_.fight.hand[selected_].kind).aim == Aim::Enemy ? target >= 0 : pos.y > 73)
           Do({Input::Cast, selected_, target >= 0 ? target : target_});
         else
           CancelAim();
@@ -130,31 +170,50 @@ class ChapterScene final : public cocos2d::Scene {
           fn();
           return;
         }
+      if (menu_ || inventory_ || panel_ != CombatPanel::None || replaying_ || reward_receipt_)
+        return;
+      if (Facility() && world_->PickLandmark(pos)) {
+        BrowseRoom(!browsing_);
+      } else if (run_.screen == Screen::Map) {
+        const int column = world_->PickRoute(pos);
+        if (column >= 0) SelectExit(column);
+      } else if (run_.screen == Screen::Fight) {
+        const int foe = EnemyAt(pos);
+        if (foe >= 0)
+          TargetEnemy(foe);
+        else if (selected_ >= 0 && pos.y > 65 && pos.y < 327) {
+          notice_ = "请选择可攻击的敌人";
+          Render();
+        }
+      }
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     auto* mouse = cocos2d::EventListenerMouse::create();
     mouse->onMouseMove = [this](cocos2d::EventMouse* event) {
-      if (PageTurning(this)) return;
+      if (PageTurning(this) || walking_) return;
       Vec2 pos(event->getCursorX(), event->getCursorY());
       cursor_ = pos;
       if (panel_ != CombatPanel::None) return;
       if (piles_.Visible()) return;
       if (!menu_) {
-        if (!inventory_ && run_.screen == Screen::Reward && reward_cards_ && !reward_flying_)
-          RewardHover(pos);
+        if (!inventory_ && run_.screen == Screen::Reward && reward_cards_) RewardHover(pos);
         if (!inventory_ && run_.screen == Screen::Fight) {
           if (selected_ >= 0) {
             pointer_ = pos;
             pointing_at_ = EnemyAt(pos);
-          } else
+          } else {
             HandPreview(pos);
+          }
+          const int hovered = EnemyAt(pos);
+          world_->Highlight(hovered >= 0 ? ActorId(hovered) : ActorId(target_));
         }
-        if (!reward_receipt_ && !inventory_ && run_.screen == Screen::Shop) ShopPreview(pos);
+        if (!reward_receipt_ && !inventory_ && run_.screen == Screen::Shop && browsing_)
+          ShopPreview(pos);
         if (inventory_ && tab_ <= 1) InventoryPreview(pos);
         return;
       }
       if (menu_page_ == MenuPage::Home) {
-        int count = CanContinue() ? 6 : 5;
+        const int count = static_cast<int>(HomeItems().size());
         for (int i = 0; i < count; ++i)
           if (i != home_focus_ && Rect(242, HomeY(i) - 10, 156, 20).containsPoint(pos)) {
             home_focus_ = i;
@@ -171,7 +230,8 @@ class ChapterScene final : public cocos2d::Scene {
       }
     };
     mouse->onMouseUp = [this](cocos2d::EventMouse* e) {
-      if (!piles_.Visible() && e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT && selected_ >= 0 &&
+      if (!piles_.Visible() &&
+          e->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT && selected_ >= 0 &&
           !PageTurning(this))
         CancelAim();
     };
@@ -184,7 +244,8 @@ class ChapterScene final : public cocos2d::Scene {
     return true;
   }
   void update(float dt) override {
-    if (piles_.Visible() || panel_ != CombatPanel::None) return;
+    PositionHeadLabels();
+    if (piles_.Visible() || panel_ != CombatPanel::None || walking_) return;
     if (aim_ && !ending_fight_ && !PageTurning(this)) {
       aim_time_ += dt;
       PaintAim();
@@ -229,6 +290,18 @@ class ChapterScene final : public cocos2d::Scene {
                     : white);
     if (enabled) hits_.push_back({b, std::move(fn)});
   }
+  void Glass(int x, int y, int w, int h) {
+    RoundRect(canvas_, x, y, w, h, 3.6f, cocos2d::Color4F(.56f, .49f, .35f, .76f));
+    RoundRect(canvas_, x + .55f, y + .55f, w - 1.1f, h - 1.1f, 3.1f,
+              cocos2d::Color4F(.047f, .081f, .092f, .94f));
+  }
+  void HudButton(int x, int y, int w, int h, const string& label, std::function<void()> fn,
+                 bool accent = false, bool enabled = true) {
+    Glass(x, y, w, h);
+    if (accent) Box(canvas_, x, y, w, 1, 0xbd935b);
+    T(label, x + w / 2, y + h / 2, 9, !enabled ? muted : accent ? gold : white, Align::kCenter);
+    if (enabled) ClickBox(x, y, w, h, std::move(fn));
+  }
   void ClickBox(int x, int y, int w, int h, std::function<void()> fn) {
     hits_.push_back({Rect(float(x), float(y), float(w), float(h)), std::move(fn)});
   }
@@ -250,6 +323,7 @@ class ChapterScene final : public cocos2d::Scene {
     Render();
   }
   void Fresh(bool watch = false) {
+    browsing_ = false;
     std::uint64_t value = 0;
     auto res = std::from_chars(seed_.data(), seed_.data() + seed_.size(), value);
     if (seed_.empty() || res.ec != std::errc() || res.ptr != seed_.data() + seed_.size()) {
@@ -285,6 +359,12 @@ class ChapterScene final : public cocos2d::Scene {
     replay_pos_ = 0;
     autoplay_ = replaying_;
     elapsed_ = 0;
+    world_->Skip();
+    actor_keys_.clear();
+    actor_ids_.clear();
+    selected_column_ = -1;
+    route_page_ = 0;
+    log_.clear();
     run_ = Start(value, ascension_);
     have_run_ = true;
     menu_ = editing_ = inventory_ = false;
@@ -294,6 +374,9 @@ class ChapterScene final : public cocos2d::Scene {
     Render();
   }
   void MainMenu() {
+    world_->Skip();
+    selected_column_ = -1;
+    route_page_ = 0;
     panel_ = CombatPanel::None;
     reward_cards_ = reward_receipt_ = false;
     if (replaying_) {
@@ -324,6 +407,7 @@ class ChapterScene final : public cocos2d::Scene {
       }
   }
   void Resume() {
+    browsing_ = false;
     EnsureTarget();
     if (run_.screen == Screen::Reward) BeginRewards();
     menu_ = editing_ = false;
@@ -359,7 +443,7 @@ class ChapterScene final : public cocos2d::Scene {
     Render();
   }
   void Do(Input a, bool playback_step = false) {
-    if (reward_flying_ || ending_fight_) return;
+    if (ending_fight_ || walking_) return;
     hovered_card_ = -1;
     if (replaying_ && !playback_step) return;
     auto prev = run_.screen;
@@ -367,40 +451,51 @@ class ChapterScene final : public cocos2d::Scene {
     bool cast = prev == Screen::Fight && a.type == Input::Cast && a.index >= 0 &&
                 a.index < int(run_.fight.hand.size());
     int picture = cast ? int(run_.fight.hand[a.index].kind) : 0;
-    Vec2 destination(77, 220);
-    std::vector<Vec2> impacts;
-    if (cast) {
-      auto aim = Def(run_.fight.hand[a.index].kind).aim;
-      if (aim == Aim::Enemy) destination = EnemyCenter(a.target >= 0 ? a.target : target_);
-      if (aim == Aim::All) {
-        Vec2 center{};
-        for (int i = 0; i < int(run_.fight.foes.size()); ++i)
-          if (run_.fight.foes[i].Alive()) {
-            impacts.push_back(EnemyCenter(i));
-            center += impacts.back();
-          }
-        if (!impacts.empty()) destination = center * (1.f / impacts.size());
-      }
-    }
     Vec2 cast_from = cast && a.index < int(hand_faces_.size()) ? hand_faces_[a.index]->getPosition()
                                                                : CardCenter(a.index);
-    int old_hp = run_.fight.hp;
+    const int old_hp = run_.fight.hp;
+    const int old_block = run_.fight.block;
+    const auto old_actor_ids = actor_ids_;
+    vector<EnemyCue> enemy_turn;
+    if (prev == Screen::Fight && a.type == Input::EndTurn) {
+      for (const auto& foe : run_.fight.foes)
+        enemy_turn.push_back(
+            {foe.Alive(), foe.cursor, foe.stunned, foe.block, Threat(run_.fight, foe)});
+    }
     vector<int> damage;
+    if (prev == Screen::Map && a.type == Input::Route) {
+      const auto exits = Reachable(run_);
+      const auto it = std::find(exits.begin(), exits.end(), a.index);
+      if (it != exits.end()) {
+        route_page_ = static_cast<int>(it - exits.begin()) / kExitsPerPage;
+        PrepareRoutes(exits);
+      }
+    }
     selected_ = -1;
     if (!Execute(run_, a, &damage)) {
       notice_ =
           prev == Screen::Fight ? "无法打出这张牌，请查看费用、目标或回合限制" : "当前无法选择此项";
     } else {
-      if (prev == Screen::Fight) {
-        for (int i = 0; i < int(damage.size()); ++i)
-          if (damage[i] >= 0) motion::DamageNumber(this, EnemyCenter(i) + Vec2(0, 12), damage[i]);
-        if (old_hp > run_.fight.hp) motion::DamageNumber(this, {77, 228}, old_hp - run_.fight.hp);
+      if (prev == Screen::Fight)
+        PresentAction(a, picture, old_hp, old_block, damage, old_actor_ids, enemy_turn);
+      if (prev != run_.screen) browsing_ = prev == Screen::SelectCard && Facility().has_value();
+      if (prev != Screen::Fight && run_.screen == Screen::Fight) {
+        log_.clear();
+        log_page_ = 0;
+        actor_keys_.clear();
+        actor_ids_.clear();
+        world_->Skip();
       }
       if (run_.screen == Screen::Reward && prev != Screen::Reward) BeginRewards();
-      if (cast)
-        motion::Cast(this, picture, cast_from, destination, impacts,
+      if (cast) {
+        if (a.index < static_cast<int>(hand_faces_.size())) {
+          if (auto* summary = hand_faces_[a.index]->getChildByName("summary"))
+            summary->setVisible(false);
+        }
+        motion::Cast(this, picture, cast_from,
                      a.index < int(hand_faces_.size()) ? hand_faces_[a.index] : nullptr,
-                     run_.fight.last_play_discarded ? Vec2(602, 135) : Vec2(245, 212));
+                     run_.fight.last_play_discarded ? Vec2(604, 48) : Vec2(305, 104));
+      }
       if (run_.screen == Screen::Fight) {
         deal_after_entry_ = prev != Screen::Fight;
         deal_count_ = prev != Screen::Fight || turn != run_.fight.turn
@@ -416,12 +511,23 @@ class ChapterScene final : public cocos2d::Scene {
         EnsureTarget();
       }
     }
-    if (prev == Screen::Fight && run_.screen == Screen::Reward) {
-      if (aim_) {
-        aim_->removeFromParent();
-        aim_ = nullptr;
-      }
+    if (prev == Screen::Map && a.type == Input::Route && run_.screen != Screen::Map) {
+      selected_column_ = -1;
+      walking_ = true;
+      hits_.clear();
+      world_->WalkTo(a.index, [this] {
+        walking_ = false;
+        route_page_ = 0;
+        Render();
+      });
+      return;
+    }
+    if (prev == Screen::Fight && (run_.screen == Screen::Reward || run_.screen == Screen::Won ||
+                                  run_.screen == Screen::Lost)) {
+      // The result is already saved. Render the final resources and intent in
+      // the same frame while the last hit settles beneath the incoming overlay.
       ending_fight_ = true;
+      Paint();
       runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(.40f),
                                           cocos2d::CallFunc::create([this] {
                                             ending_fight_ = false;
@@ -478,11 +584,19 @@ class ChapterScene final : public cocos2d::Scene {
       UpdateTitle();
       return;
     }
-    if (PageTurning(this) || ending_fight_ || reward_flying_) return;
+    if (k == K::KEY_V && !menu_ && !inventory_ && (walking_ || run_.screen == Screen::Fight)) {
+      world_->Skip();
+      UpdateTitle();
+      return;
+    }
+    if (PageTurning(this) || walking_ || ending_fight_) return;
     if (panel_ != CombatPanel::None) {
-      if (k == K::KEY_ESCAPE || (panel_ == CombatPanel::Map && k == K::KEY_M))
-        ShowPanel(panel_ == CombatPanel::Pause || panel_ == CombatPanel::Map ? CombatPanel::None
-                                                                             : CombatPanel::Pause);
+      if (k == K::KEY_ESCAPE || (panel_ == CombatPanel::Map && k == K::KEY_M) ||
+          (panel_ == CombatPanel::Log && k == K::KEY_L))
+        ShowPanel(panel_ == CombatPanel::Pause || panel_ == CombatPanel::Map ||
+                          panel_ == CombatPanel::Log
+                      ? CombatPanel::None
+                      : CombatPanel::Pause);
       else
         UpdateTitle();
       return;
@@ -517,6 +631,11 @@ class ChapterScene final : public cocos2d::Scene {
         return;
       }
       if (reward_receipt_ && k != K::KEY_ESCAPE) return;
+    }
+    if (!menu_ && !inventory_ && !replaying_ && Facility() &&
+        (k == K::KEY_E || k == K::KEY_ENTER || (k == K::KEY_ESCAPE && browsing_))) {
+      BrowseRoom(!browsing_);
+      return;
     }
     if (selected_ >= 0 && k == K::KEY_ESCAPE) {
       CancelAim();
@@ -593,6 +712,15 @@ class ChapterScene final : public cocos2d::Scene {
         MainMenu();
       return;
     }
+    if (run_.screen == Screen::Map && selected_column_ >= 0 && k == K::KEY_ENTER) {
+      Do({Input::Route, selected_column_});
+      return;
+    }
+    if (k == K::KEY_L && run_.screen == Screen::Fight) {
+      log_page_ = 0;
+      ShowPanel(CombatPanel::Log);
+      return;
+    }
     if (k == K::KEY_M && run_.screen == Screen::Fight) {
       ShowPanel(CombatPanel::Map);
       return;
@@ -655,21 +783,29 @@ class ChapterScene final : public cocos2d::Scene {
       int x = 248, w = 144, h = 27;
       unsigned rim = !enabled ? 0x43545a : danger ? 0xdf8679 : 0x6ebbbd;
       unsigned fill = !enabled ? 0x303a40 : danger ? 0x934e49 : 0x356a70;
-      Box(canvas_, x + 2, y - 1, w - 4, h + 1, 0x102126);
-      Box(canvas_, x + 2, y, w - 4, h, rim);
-      Box(canvas_, x, y + 2, w, h - 4, rim);
-      Box(canvas_, x + 1, y + 2, w - 2, h - 5, fill);
+      Panel(canvas_, x, y, w, h, fill, rim);
       T(name, 320, y + h / 2, 14, enabled ? white : muted, Align::kCenter);
       if (enabled) ClickBox(x, y, w, h, std::move(fn));
     };
-    if (panel_ == CombatPanel::Map) {
-      MapView(true);
+    if (panel_ == CombatPanel::Log) {
+      CombatLogView();
+    } else if (panel_ == CombatPanel::Map) {
+      ChapterProgress();
       Btn(513, 329, 115, 24, "返回战斗  M", [this] { ShowPanel(CombatPanel::None); });
     } else if (panel_ == CombatPanel::Settings) {
       Settings();
       Btn(15, 14, 88, 25, "返回暂停", [this] { ShowPanel(CombatPanel::Pause); });
     } else if (panel_ == CombatPanel::Pause) {
       DisplayText("已暂停", 320, 295, 26, gold);
+      HudButton(67, 144, 92, 22, "跳过演出  V", [this] {
+        world_->Skip();
+        ShowPanel(CombatPanel::None);
+      });
+      if (!replaying_)
+        HudButton(67, 174, 92, 22, "采用建议  H", [this] {
+          panel_ = CombatPanel::None;
+          Hint();
+        });
       action(242, "继续", [this] { ShowPanel(CombatPanel::None); });
       action(209, "设置", [this] {
         settings_tab_ = 0;
@@ -696,6 +832,10 @@ class ChapterScene final : public cocos2d::Scene {
           168, "读取手动存档",
           [this] {
             if (save_.LoadCheckpoint(run_)) {
+              world_->Skip();
+              log_.clear();
+              actor_keys_.clear();
+              actor_ids_.clear();
               target_ = 0;
               EnsureTarget();
               notice_.clear();
@@ -729,38 +869,19 @@ class ChapterScene final : public cocos2d::Scene {
     canvas_ = old_pen;
   }
   void CombatTop() {
-    Box(canvas_, 0, 325, 640, 35, 0x2d444b);
-    Box(canvas_, 0, 325, 640, 2, 0x152a31);
-    Panel(canvas_, 5, 328, 29, 29, 0x192c33, 0x758081);
-    HeroArt(canvas_, 19, 330, 25, 24);
-    T("铁甲战士", 39, 348, 11, white);
-    T("进阶 " + to_string(run_.player.ascension), 39, 334, 9, gold);
-    CombatIcon(canvas_, HudIcon::Heart, 99, 334, 0xf26c6b, 0x963d43);
-    T(to_string(run_.fight.hp) + "/" + to_string(run_.fight.max_hp), 119, 342, 13, white);
-    CombatIcon(canvas_, HudIcon::Coin, 176, 334, 0xecc66c, 0x96713f);
-    T(to_string(run_.player.gold), 196, 342, 12, gold);
-    int slots = run_.player.PotionSlots();
-    Panel(canvas_, 243, 330, 5 + 22 * slots, 25, 0x162a31, 0x51666a);
-    for (int i = 0; i < slots; ++i) {
-      int x = 247 + i * 22;
-      if (i < int(run_.fight.potions.size()))
-        ItemPicture(canvas_, int(Relic::Count) + int(run_.fight.potions[i]), x, 332, 21);
-      else
-        CombatIcon(canvas_, HudIcon::Bottle, x + 2, 334, 0x36474b, 0x58686a);
-    }
-    ClickBox(243, 330, 5 + 22 * slots, 25, [this] { OpenCollection(2); });
-    T(string(Name(run_.region)) + " · 第 " + to_string(Floor(run_)) + " 层", 326, 348, 10, white);
-    T(run_.encounter->name, 326, 334, 9, muted);
-    auto tool = [&](int x, HudIcon icon, unsigned tint, const string& label,
-                    std::function<void()> fn) {
-      CombatIcon(canvas_, icon, x + 10, 341, tint, 0x77716a);
-      T(label, x + 18, 333, 9, white, Align::kCenter);
-      ClickBox(x, 326, 37, 33, std::move(fn));
-    };
-    tool(508, HudIcon::Map, 0xe3c897, "地图", [this] { ShowPanel(CombatPanel::Map); });
-    tool(550, HudIcon::Deck, 0xf1debd, "卡组 " + to_string(run_.player.deck.size()),
-         [this] { Inventory(); });
-    tool(594, HudIcon::Gear, 0xbfcac5, "设置", [this] { ShowPanel(CombatPanel::Pause); });
+    const auto& f = run_.fight;
+    Glass(8, 332, 174, 20);
+    Box(canvas_, 8, 332, 2, 20, 0xb89b68);
+    T("第 " + to_string(Floor(run_)) + " 层", 17, 342, 9, gold);
+    T(to_string(f.hp) + "/" + to_string(f.max_hp) + " 生命", 65, 342, 9, white);
+    T(to_string(run_.player.gold) + " 金", 135, 342, 9, gold);
+    HudButton(483, 333, 34, 18, "日志", [this] {
+      log_page_ = 0;
+      ShowPanel(CombatPanel::Log);
+    });
+    HudButton(519, 333, 34, 18, "进度", [this] { ShowPanel(CombatPanel::Map); });
+    HudButton(555, 333, 34, 18, "卡组", [this] { Inventory(); });
+    HudButton(591, 333, 40, 18, "暂停", [this] { ShowPanel(CombatPanel::Pause); });
   }
   void OpenCollection(int tab) {
     inventory_ = true;
@@ -773,6 +894,18 @@ class ChapterScene final : public cocos2d::Scene {
       CombatTop();
       return;
     }
+    if (!inventory_ && !reward_receipt_ && run_.screen == Screen::Map) {
+      Glass(8, 328, 137, 24);
+      T("第 " + to_string(run_.stage) + " 章 · " + Name(run_.region), 15, 343, 10, white);
+      const int rows = Rows(run_.region);
+      const int current = std::clamp(run_.row + 1, 0, rows);
+      Meter(canvas_, 15, 330, 76, current, rows, gold);
+      T(to_string(current) + " / " + to_string(rows), 136, 338, 8, gold, Align::kRight);
+      HudButton(445, 333, 59, 18, "卡组  D", [this] { Inventory(); });
+      if (!replaying_) HudButton(508, 333, 62, 18, "采用建议 H", [this] { Hint(); });
+      HudButton(574, 333, 58, 18, "主菜单", [this] { MainMenu(); });
+      return;
+    }
     Box(canvas_, 0, 325, 640, 35, 0x28252a);
     Box(canvas_, 0, 326, 640, 1, 0xb18f59);
     Box(canvas_, 0, 325, 640, 1, edge);
@@ -781,12 +914,8 @@ class ChapterScene final : public cocos2d::Scene {
       12, 344, 16, gold);
     T("第 " + to_string(reward_receipt_ ? reward_floor_ : Floor(run_)) + " 层", 132, 342, 11,
       muted);
-    Box(canvas_, 200, 343, 4, 4, 0xdd8a78);
-    Box(canvas_, 205, 343, 4, 4, 0xdd8a78);
-    Box(canvas_, 201, 340, 7, 4, 0xc57569);
-    Box(canvas_, 203, 338, 3, 3, 0xb8665d);
-    Box(canvas_, 317, 339, 8, 7, 0xb8914d);
-    Box(canvas_, 319, 340, 4, 7, 0xf0c477);
+    Heart(canvas_, 203, 342, 4.8f, red);
+    Coin(canvas_, 318.5f, 342, 4.9f, gold);
     T("生命 " + to_string(run_.player.hp) + " / " + to_string(run_.player.max_hp), 212, 342, 12,
       red);
     bool settling =
@@ -826,18 +955,9 @@ class ChapterScene final : public cocos2d::Scene {
                   bool selected = false, bool enabled = true, bool primary = false) {
     const unsigned rim = primary ? 0xe0af69 : selected ? 0xc09963 : enabled ? 0x726251 : 0x493f38;
     const unsigned fill = primary ? 0x863c30 : selected ? 0x46443a : enabled ? 0x292c2b : 0x242625;
-    Box(canvas_, x + 2, y - 2, w - 4, h, 0x101619);
-    Box(canvas_, x + 2, y, w - 4, h, rim);
-    Box(canvas_, x, y + 2, w, h - 4, rim);
-    Box(canvas_, x + 2, y + 1, w - 4, h - 2, fill);
-    Box(canvas_, x + 1, y + 3, w - 2, h - 6, fill);
-    if (primary) {
-      Box(canvas_, x + 5, y + h - 4, w - 10, 1, 0xb96844);
-      Box(canvas_, x + 5, y + 3, w - 10, 1, 0x643028);
-      for (int end : {x + 10, x + w - 12}) Box(canvas_, end, y + h / 2 - 1, 2, 2, 0xe6b67b);
-    } else if (selected) {
-      Box(canvas_, x + 4, y + 4, 2, h - 8, 0xd8a965);
-    }
+    Panel(canvas_, x, y, w, h, fill, rim);
+    if (selected)
+      canvas_->drawSolidCircle({x + 7.f, y + h * .5f}, 1.45f, 0, 16, cocos2d::Color4F(Ink(gold)));
     T(label, x + w / 2, y + h / 2,
       primary  ? 16
       : h > 28 ? 13
@@ -919,37 +1039,33 @@ class ChapterScene final : public cocos2d::Scene {
     return list;
   }
   void Backdrop() {
-    if (auto* art = cocos2d::Sprite::create(
-            menu_page_ == MenuPage::Prepare ? "adventure/ironclad-select.png" : "menu/spire.png")) {
-      art->getTexture()->setAliasTexParameters();
+    if (auto* art = cocos2d::Sprite::create("menu/spire.png")) {
+      art->getTexture()->setAntiAliasTexParameters();
       auto size = art->getContentSize();
       art->setScale(std::max(640.f / size.width, 360.f / size.height));
-      art->setFlippedX(menu_page_ != MenuPage::Prepare);
       art->setPosition(320, 180);
       page_->addChild(art, -1);
-    } else
-      ChapterLandscape(canvas_, 0, 0, 640, 360, region_);
-    if (menu_page_ == MenuPage::Prepare) return;
-    const bool home = menu_page_ == MenuPage::Home;
-    for (int y = 0; y < 360; y += 4) {
-      float opacity = home ? .13f + .54f * (360 - y) / 360.f : .84f;
-      canvas_->drawSolidRect({0.f, float(y)}, {640.f, float(y + 4)},
-                             {.035f, .065f, .095f, opacity});
     }
+    const bool home = menu_page_ == MenuPage::Home;
+    auto* shade = cocos2d::LayerGradient::create(
+        {9, 20, 29, static_cast<unsigned char>(home ? 19 : 160)},
+        {8, 16, 22, static_cast<unsigned char>(home ? 173 : 230)}, {0, -1});
+    shade->setContentSize({640, 360});
+    page_->addChild(shade, -1);
   }
   void DisplayText(const string& name, int x, int y, int size, unsigned color) {
-    Text(page_, name, x + 1, y - 2, size, 0x11151d, Align::kCenter, "SimSun");
-    Text(page_, name, x, y, size, color, Align::kCenter, "SimSun");
+    Text(page_, name, x + 1, y - 2, size, 0x11151d, Align::kCenter, "KaiTi");
+    Text(page_, name, x, y, size, color, Align::kCenter, "KaiTi");
   }
   int HomeY(int i) const { return (CanContinue() ? 146 : 129) - i * 21; }
   void Home() {
+    Glass(10, 319, 91, 32);
     Panel(canvas_, 13, 322, 25, 26, 0x753b36, 0xc99560);
     RoomIcon(canvas_, Room::Battle, 25, 335, 2, 0xffdc93);
     T("存档 " + to_string(prefs_.slot), 43, 340, 13, gold);
     T("切换存档", 43, 327, 9, blue);
     ClickBox(10, 319, 104, 33, [this] { Go(MenuPage::Profiles); });
-    DisplayText("登塔", 264, 238, 51, 0xffce67);
-    DisplayText("之旅", 369, 238, 47, 0x94dfd7);
+    DisplayText("登 塔 之 旅", 320, 237, 43, 0xffe7b7);
     Box(canvas_, 243, 206, 50, 1, 0xc79b60);
     Box(canvas_, 347, 206, 50, 1, 0xc79b60);
     T("铁甲战士", 320, 206, 11, white, Align::kCenter);
@@ -960,8 +1076,8 @@ class ChapterScene final : public cocos2d::Scene {
       if (selected) {
         Box(canvas_, 248, y, 23, 1, 0xc99760);
         Box(canvas_, 369, y, 23, 1, 0xc99760);
-        Box(canvas_, 272, y - 1, 3, 3, 0xffdb89);
-        Box(canvas_, 365, y - 1, 3, 3, 0xffdb89);
+        canvas_->drawDot({273.f, float(y)}, 1.7f, cocos2d::Color4F(Ink(gold)));
+        canvas_->drawDot({366.f, float(y)}, 1.7f, cocos2d::Color4F(Ink(gold)));
       }
       DisplayText(items[i].first, 320, y, 16, selected ? 0xffdb89 : 0xf6eddc);
       ClickBox(242, y - 10, 156, 20, items[i].second);
@@ -1100,7 +1216,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Menu() {
-    Backdrop();
+    if (menu_page_ != MenuPage::Prepare) Backdrop();
     switch (menu_page_) {
       case MenuPage::Home:
         Home();
@@ -1147,144 +1263,188 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void Prepare() {
     const bool locked = ascension_ > save_.Unlocked();
-    const auto parchment = 0xf3ddad;
-    canvas_->drawSolidRect({0, 0}, {640, 49}, {.035f, .045f, .05f, .80f});
-    canvas_->drawSolidRect({28, 135}, {286, 297}, {.035f, .055f, .055f, .84f});
-    Box(canvas_, 29, 295, 253, 1, 0x8f7653);
-    Box(canvas_, 40, 282, 3, 7, 0xc36a48);
-    T("选择角色", 49, 285, 10, 0xbbaa8a);
-    Text(page_, "铁甲战士", 40, 259, 30, parchment, Align::kLeft, "SimSun");
-    T("生命   80 / 80", 42, 231, 12, 0xf0a090);
-    T("金币   99", 156, 231, 12, gold);
-    T("以重剑破甲，以鲜血换取力量。", 42, 207, 12, white);
-    Box(canvas_, 42, 192, 228, 1, 0x655645);
-    ItemPicture(canvas_, int(Relic::Blood), 41, 149, 35);
-    T("燃烧之血", 86, 177, 13, gold);
-    T("每场战斗结束，回复 6 点生命。", 86, 156, 10, white);
-
-    canvas_->drawSolidRect({29, 64}, {286, 129}, {.075f, .061f, .067f, .93f});
-    MenuButton(36, 94, 29, 25, "<", [this] { ChangeAscension(-1); }, false, ascension_ > 0);
-    MenuButton(
-        248, 94, 29, 25, ">", [this] { ChangeAscension(1); }, false, ascension_ < kMaxAscension);
-    T("进阶 " + to_string(ascension_) + "  ·  " + AscensionName(ascension_), 157, 107, 13,
-      locked ? muted : gold, Align::kCenter);
-    T(AscensionRule(ascension_), 157, 81, 10, white, Align::kCenter);
-    if (locked)
-      T("通关进阶 " + to_string(ascension_ - 1) + " 后解锁", 512, 59, 10, parchment,
-        Align::kCenter);
-
-    T("种子", 30, 330, 10, muted);
-    MenuButton(
-        60, 319, 148, 23, editing_ ? seed_ + " |" : seed_,
+    Glass(12, 238, 148, 74);
+    Box(canvas_, 12, 238, 2, 74, 0xb89b68);
+    T("铁甲战士", 21, 295, 16, white);
+    T("80 生命   ·   99 金", 22, 274, 10, blue);
+    T("燃烧之血 · 战后回复 6 生命", 22, 253, 9, gold);
+    Glass(12, 327, 149, 24);
+    T("种子", 19, 339, 9, muted);
+    HudButton(
+        45, 330, 71, 18, editing_ ? seed_ + " |" : seed_,
         [this] {
-          if (!editing_) {
-            old_seed_ = seed_;
-            seed_.clear();
-            editing_ = true;
-            Render();
-          }
+          if (editing_) return;
+          old_seed_ = seed_;
+          seed_.clear();
+          editing_ = true;
+          Render();
         },
         editing_);
-    MenuButton(215, 319, 52, 23, "随机", [this] { Reroll(); });
-
-    Panel(canvas_, 297, 6, 45, 49, 0x422a27, 0xdfb776);
-    if (auto* icon = cocos2d::Sprite::create("adventure/ironclad-select.png",
-                                             cocos2d::Rect(595, 8, 160, 177))) {
-      icon->getTexture()->setAliasTexParameters();
-      icon->setPosition(319.5f, 30.5f);
-      icon->setScale(.25f);
-      page_->addChild(icon);
-    }
-    MenuButton(
-        480, 10, 139, 32,
+    HudButton(119, 330, 39, 18, "随机", [this] { Reroll(); });
+    Glass(12, 62, 149, 37);
+    T("进阶 " + to_string(ascension_) + " · " + AscensionName(ascension_), 86, 87, 10,
+      locked ? muted : gold, Align::kCenter);
+    T(AscensionRule(ascension_), 86, 71, 8, white, Align::kCenter);
+    HudButton(13, 79, 19, 17, "‹", [this] { ChangeAscension(-1); }, false, ascension_ > 0);
+    HudButton(
+        141, 79, 19, 17, "›", [this] { ChangeAscension(1); }, false, ascension_ < kMaxAscension);
+    HudButton(
+        528, 12, 92, 26,
         locked       ? "尚未解锁"
         : mode_ == 1 ? "观看胜线"
-                     : "启程   →",
-        [this] { StartPrepared(); }, false, !locked, true);
-    if (!notice_.empty()) Lines(notice_, 301, 76, 300, 10, red, 2);
-  }
-  static int MapX(int c) { return 225 + c * 61; }
-  static int MapY(int r) { return 43 + r * 16; }
-  void MapView(bool preview = false) {
-    T(preview ? "本章地图" : "选择路线", 12, 301, 20);
-    T("种子 " + to_string(run_.seed) + "  ·  进阶 " + to_string(run_.player.ascension), 13, 278, 10,
-      muted);
-    Panel(canvas_, 12, 169, 179, 94, paper);
-    Landscape(canvas_, Illustration(run_.region), 14, 200, 175, 61);
-    EnemyArt(canvas_, Species(run_.boss->formation.front().front()), 103, 199, 78, 63);
-    if (!preview) ClickBox(12, 169, 179, 94, [this] { Intel(); });
-    T(preview ? "首领" : "首领  I", 21, 184, 10, muted);
-    T(run_.boss->name, 61, 184, 12, gold);
-    for (int i = 0; i < 6; ++i) {
-      auto room = Room(i);
-      int col = i % 2, row = i / 2;
-      RoomIcon(canvas_, room, 22 + col * 85, 149 - 18 * row, 1, Tint(room));
-      T(Name(room), 34 + col * 85, 149 - 18 * row, 10, muted);
+                     : "启程  →",
+        [this] { StartPrepared(); }, true, !locked);
+    if (!notice_.empty()) {
+      Glass(177, 13, 278, 20);
+      T(notice_, 186, 23, 9, red);
     }
-    T(preview ? "当前位置 · 第 " + to_string(Floor(run_)) + " 层" : "亮金节点可以前往", 13, 83, 11,
-      gold);
-    Lines(preview ? run_.encounter->name : run_.last, 13, 62, 171, 10, muted, 2);
-    Vellum(canvas_, 200, 30, 429, 283);
-    T(string(Name(run_.region)) + "地图", 213, 303, 10, 0x654a35);
-    T("登塔  ↑", 616, 303, 9, 0x654a35, Align::kRight);
-    auto line = [&](int x, int y, int xx, int yy, unsigned col, float w) {
-      auto color = Ink(col);
-      const cocos2d::Color4F pigment(color.r / 255.f, color.g / 255.f, color.b / 255.f, 1);
-      Vec2 start{float(x), float(y)};
-      Vec2 delta(float(xx - x), float(yy - y));
-      int strokes = std::max(3, int(delta.length() / 7));
-      for (int k = 0; k < strokes; ++k)
-        canvas_->drawSegment(start + delta * (float(k) / strokes),
-                             start + delta * ((k + .58f) / strokes), w, pigment);
-    };
-    for (int r = 0; r < Rows(run_.region); ++r)
-      for (int c = 0; c < kColumns; ++c)
-        if (run_.map[r][c].exists) {
-          const auto& node = run_.map[r][c];
-          for (int to : node.next) {
-            bool visited =
-                r + 1 < int(run_.path.size()) && run_.path[r] == c && run_.path[r + 1] == to;
-            bool ready = r == run_.row && c == run_.col;
-            line(MapX(c), MapY(r), MapX(to), MapY(r + 1),
-                 visited ? 0x614735
-                 : ready ? 0x91492c
-                         : 0x948266,
-                 visited || ready ? 1.2f : 0.65f);
-          }
-          if (r == Rows(run_.region) - 1)
-            line(MapX(c), MapY(r), MapX(3), MapY(Rows(run_.region)),
-                 r == run_.row && c == run_.col ? 0x91492c : 0x948266, 0.8f);
-        }
-    auto next = Reachable(run_);
-    if (run_.second_boss)
-      line(MapX(3), MapY(Rows(run_.region)), MapX(3), MapY(Rows(run_.region) + 1), 0x91492c, 1);
-    for (int r = 0; r <= Rows(run_.region) + (run_.second_boss != nullptr); ++r)
-      for (int c = 0; c < kColumns; ++c) {
-        if (r >= Rows(run_.region) ? c != 3 : !run_.map[r][c].exists) continue;
-        auto room = r >= Rows(run_.region) ? Room::Boss : run_.map[r][c].room;
-        bool current = r == run_.row && c == run_.col,
-             visited = r < int(run_.path.size()) && run_.path[r] == c;
-        auto it = std::find(next.begin(), next.end(), c);
-        bool ready = r == run_.row + 1 && it != next.end();
-        int x = MapX(c), y = MapY(r);
-        if (ready || current || visited || room == Room::Boss) {
-          auto rim = current ? 0x336a65u : ready ? 0x8d4527u : 0x806544u;
-          auto ink = Ink(rim);
-          canvas_->drawSolidCircle({float(x), float(y)}, 7.6f, 0, 12,
-                                   {ink.r / 255.f, ink.g / 255.f, ink.b / 255.f, 1});
-          auto inside = Ink(ready ? 0xffdb86 : current ? 0x98c9b5 : 0xcdb487);
-          canvas_->drawSolidCircle({float(x), float(y)}, 5.9f, 0, 12,
-                                   {inside.r / 255.f, inside.g / 255.f, inside.b / 255.f, 1});
-        }
-        RoomIcon(canvas_, room, x, y, 1, ready ? 0x62331f : 0x483a30);
-        if (ready && !preview) {
-          T(to_string(it - next.begin() + 1), x + 10, y, 9, 0x75371e);
-          ClickBox(x - 15, y - 8, 36, 16, [this, c] { Do({Input::Route, c}); });
-        }
-      }
-    T("首领", MapX(3) + 14, MapY(Rows(run_.region)), 9, 0x483325);
-    if (run_.second_boss) T("最终首领", MapX(3) + 14, MapY(Rows(run_.region) + 1), 9, 0x75371e);
-    if (!preview) Footer("点击下一层的亮金节点，或按节点旁的数字");
+  }
+  Room ExitRoom(int column) const {
+    const int row = run_.row + 1;
+    return row >= Rows(run_.region) ? Room::Boss : run_.map[row][column].room;
+  }
+  void PrepareRoutes(const vector<int>& reachable) {
+    const int pages =
+        std::max(1, (static_cast<int>(reachable.size()) + kExitsPerPage - 1) / kExitsPerPage);
+    route_page_ = std::clamp(route_page_, 0, pages - 1);
+    visible_columns_.clear();
+    vector<world::Route> roads;
+    const int first = route_page_ * kExitsPerPage;
+    const int last = std::min(static_cast<int>(reachable.size()), first + kExitsPerPage);
+    for (int index = first; index < last; ++index) {
+      const int column = reachable[index];
+      roads.push_back({column, RouteKind(ExitRoom(column))});
+      visible_columns_.push_back(column);
+    }
+    world_->SetRoutes(roads);
+  }
+  Vec2 RouteLabelPoint(int column) const {
+    // The more distant camera can project two neighboring signs closer together
+    // than their touch labels. Keep the physical exits and the labels in order.
+    constexpr float spacing = 73.f;
+    float minimum = 40.f;
+    for (size_t i = 0; i < visible_columns_.size(); ++i) {
+      const int id = visible_columns_[i];
+      const Vec2 point = world_->RoutePoint(id);
+      const float remaining = static_cast<float>(visible_columns_.size() - i - 1);
+      const float x = std::clamp(point.x, minimum, 600.f - remaining * spacing);
+      if (id == column) return {x, std::clamp(point.y + 6.f, 72.f, 299.f)};
+      minimum = x + spacing;
+    }
+    return Vec2::ZERO;
+  }
+  void SelectExit(int column) {
+    const auto reachable = Reachable(run_);
+    if (walking_ || replaying_ ||
+        std::find(reachable.begin(), reachable.end(), column) == reachable.end())
+      return;
+    if (selected_column_ == column) {
+      Do({Input::Route, column});
+    } else {
+      selected_column_ = column;
+      notice_.clear();
+      Render();
+    }
+  }
+  void ChangeRoutePage(int delta) {
+    route_page_ += delta;
+    selected_column_ = -1;
+    Render();
+  }
+  void MapView() {
+    const auto reachable = Reachable(run_);
+    Glass(8, 308, 137, 17);
+    T("首领 · " + run_.boss->name, 15, 317, 9, gold);
+    ClickBox(8, 308, 137, 17, [this] { Intel(); });
+    for (int i = 0; i < static_cast<int>(visible_columns_.size()); ++i) {
+      const int column = visible_columns_[i];
+      const Room room = ExitRoom(column);
+      const Vec2 point = RouteLabelPoint(column);
+      const int x = static_cast<int>(point.x), y = static_cast<int>(point.y);
+      const unsigned tint = Tint(room);
+      const bool selected = column == selected_column_;
+      const Vec2 anchor = world_->RoutePoint(column);
+      if (std::abs(anchor.x - point.x) > 5.f)
+        canvas_->drawSegment(anchor, {point.x, point.y - 7.f}, .7f, {.86f, .77f, .60f, .9f});
+      Glass(x - 35, y - 8, 70, 16);
+      if (selected) Box(canvas_, x - 35, y - 8, 70, 1, gold);
+      RoomIcon(canvas_, room, x - 27, y, 1, tint);
+      T(to_string(route_page_ * kExitsPerPage + i + 1) + "  " + Name(room), x + 5, y, 9,
+        selected ? gold : white, Align::kCenter);
+      ClickBox(x - 35, y - 9, 70, 18, [this, column] { SelectExit(column); });
+    }
+    const int pages = (static_cast<int>(reachable.size()) + kExitsPerPage - 1) / kExitsPerPage;
+    if (pages > 1) {
+      HudButton(12, 13, 39, 19, "上一组", [this] { ChangeRoutePage(-1); }, false, route_page_ > 0);
+      T(to_string(route_page_ + 1) + " / " + to_string(pages), 70, 23, 9, white, Align::kCenter);
+      HudButton(
+          90, 13, 39, 19, "下一组", [this] { ChangeRoutePage(1); }, false, route_page_ + 1 < pages);
+    }
+    if (!replaying_ && selected_column_ >= 0)
+      HudButton(
+          524, 12, 99, 23, string("前往") + Name(ExitRoom(selected_column_)) + "   ↵",
+          [this] { Do({Input::Route, selected_column_}); }, true);
+    if (reachable.empty()) T("本层没有可用出口", 320, 184, 15, red, Align::kCenter);
+    if (replaying_)
+      Footer("", false);
+    else if (selected_column_ < 0) {
+      Glass(247, 10, 146, 19);
+      T("选择岔路 · 再按一次确认", 320, 20, 9, white, Align::kCenter);
+    }
+  }
+  void ChapterProgress() {
+    T("章节进度", 30, 299, 23, gold);
+    const int rows = Rows(run_.region);
+    const int current = std::clamp(run_.row + 1, 0, rows);
+    T("第 " + to_string(run_.stage) + " 章   " + Name(run_.region), 31, 265, 15, white);
+    T("当前位置 · 第 " + to_string(Floor(run_)) + " 层", 31, 238, 12, blue);
+    T("首领 · " + run_.boss->name, 31, 215, 12, gold);
+    Meter(canvas_, 32, 194, 562, current, rows, gold);
+    T("已走房间", 31, 171, 12, white);
+    for (int row = 0; row < static_cast<int>(run_.path.size()); ++row) {
+      const Room room = row >= rows ? Room::Boss : run_.map[row][run_.path[row]].room;
+      const int x = 38 + (row % 6) * 96, y = 139 - (row / 6) * 30;
+      RoomIcon(canvas_, room, x, y, 1, Tint(room));
+      T(to_string(row + 1) + " " + Name(room), x + 11, y, 10, muted);
+    }
+  }
+  void CombatLogView() {
+    constexpr int per_page = 7;
+    const int pages = std::max(1, (static_cast<int>(log_.size()) + per_page - 1) / per_page);
+    log_page_ = std::clamp(log_page_, 0, pages - 1);
+    T("战斗日志", 30, 297, 22, gold);
+    const auto& f = run_.fight;
+    string status = "能量 " + to_string(f.energy) + "   护盾 " + to_string(f.block);
+    for (const auto& [name, value] :
+         std::initializer_list<std::pair<const char*, int>>{{"力量", f.strength},
+                                                            {"虚弱", f.weak},
+                                                            {"易伤", f.vulnerable},
+                                                            {"脆弱", f.frail},
+                                                            {"沙坑", f.sand},
+                                                            {"缠绕", f.tangled},
+                                                            {"限制出牌", f.ringing},
+                                                            {"限制技能", f.smoggy}})
+      if (value) status += "   " + string(name) + " " + to_string(value);
+    T(status, 32, 274, 10, blue);
+    const int end = static_cast<int>(log_.size()) - log_page_ * per_page;
+    for (int i = std::max(0, end - per_page), line = 0; i < end; ++i, ++line)
+      Lines(log_[i], 32, 253 - line * 27, 580, 11, white, 2);
+    if (log_.empty()) T("本次进入战斗后尚无行动", 32, 249, 12, muted);
+    Btn(
+        31, 34, 68, 22, "更早",
+        [this] {
+          ++log_page_;
+          Render();
+        },
+        false, log_page_ + 1 < pages);
+    Btn(
+        110, 34, 68, 22, "更新",
+        [this] {
+          --log_page_;
+          Render();
+        },
+        false, log_page_ > 0);
+    Btn(508, 34, 101, 22, "返回战斗  L", [this] { ShowPanel(CombatPanel::None); });
   }
   cocos2d::Node* CardFace(Copy card, int x, int y, int w, int h, const string& cost,
                           const string& shortcut, bool active) {
@@ -1307,7 +1467,7 @@ class ChapterScene final : public cocos2d::Scene {
       paint->drawSolidRect({float(x + 3), float(imgTop - artHeight)},
                            {float(x + w - 3), float(imgTop)}, {.08f, .07f, .09f, .48f});
     Box(paint, x + 3, imgTop - artHeight - 1, w - 6, 1, rim);
-    Panel(paint, x + 3, y + h - titleHeight, 16, titleHeight, 0x733f3c, rim);
+    Medallion(paint, x + 11, y + h - titleHeight * .5f, compact ? 8.f : 9.f, rim);
     Text(face, cost, x + 11, y + h - titleHeight / 2, compact ? 10 : 12, gold, Align::kCenter);
     Text(face, Name(card), x + 21, y + h - titleHeight / 2, compact ? 10 : 13,
          active ? white : muted);
@@ -1326,17 +1486,18 @@ class ChapterScene final : public cocos2d::Scene {
     reward_region_ = run_.region;
     reward_stage_ = run_.stage;
     reward_floor_ = Floor(run_);
+    reward_boss_ = run_.encounter && run_.encounter->rank == Rank::Boss;
     loot_ = run_.loot;
     collected_.fill(false);
   }
   void OpenRewardCards(bool open) {
-    if (replaying_ || reward_flying_) return;
+    if (replaying_ || reward_receipt_) return;
     reward_cards_ = open;
     Paint();
     UpdateTitle();
   }
   void LeaveRewards() {
-    if (replaying_ || reward_flying_) return;
+    if (replaying_) return;
     if (reward_receipt_) {
       reward_receipt_ = false;
       Render();
@@ -1345,7 +1506,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void TakeReward(int index) {
-    if (replaying_ || reward_flying_ || reward_receipt_ || opening_cards_) return;
+    if (replaying_ || reward_receipt_ || opening_cards_) return;
     const bool take = index < int(run_.offer.size());
     reward_result_ = take ? "已加入牌组  ·  " + Name(Copy{run_.offer[index], run_.upgrades[index]})
                           : "已跳过卡牌";
@@ -1356,35 +1517,29 @@ class ChapterScene final : public cocos2d::Scene {
     reward_cards_ = false;
     reward_receipt_ = true;
     page_num_ = 0;
-    if (!take || index >= int(reward_faces_.size())) {
-      Paint();
-      UpdateTitle();
-      return;
-    }
-    reward_flying_ = true;
-    for (int i = 0; i < int(reward_faces_.size()); ++i) {
-      auto* face = reward_faces_[i];
+    // Move the selected face into the receipt as a decorative child. Painting
+    // the receipt installs its Continue button immediately, independently of
+    // this flight. Leaving the page early disposes of the flight with the page.
+    cocos2d::Node* face =
+        take && index < static_cast<int>(reward_faces_.size()) ? reward_faces_[index] : nullptr;
+    if (face) {
+      face->retain();
       face->stopAllActions();
-      if (i != index) {
-        face->runAction(cocos2d::Spawn::create(cocos2d::ScaleTo::create(.18f, .81f),
-                                               cocos2d::FadeOut::create(.18f), nullptr));
-        continue;
-      }
-      face->setLocalZOrder(25);
-      auto start = face->getPosition();
+      face->removeFromParent();
+    }
+    Paint();
+    if (face) {
+      page_->addChild(face, 25);
+      face->release();
+      const auto start = face->getPosition();
       cocos2d::ccBezierConfig arc{{start.x, start.y + 64}, {414, 339}, {478, 342}};
       face->runAction(cocos2d::Sequence::create(
           cocos2d::Spawn::create(
               cocos2d::EaseSineInOut::create(cocos2d::BezierTo::create(.36f, arc)),
               cocos2d::ScaleTo::create(.36f, .08f), cocos2d::RotateTo::create(.36f, 14), nullptr),
-          cocos2d::CallFunc::create([this] {
-            reward_flying_ = false;
-            Paint();
-            motion::Impact(this, {478, 342});
-            UpdateTitle();
-          }),
-          nullptr));
+          cocos2d::RemoveSelf::create(), nullptr));
     }
+    UpdateTitle();
   }
   void RewardHover(Vec2 pos) {
     int focus = -1;
@@ -1407,19 +1562,15 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   int LootPicture(int row) const {
+    if (row == 0) return int(Relic::Count) + int(Potion::Count);
     if (row == 1) return int(loot_.relic);
     return int(Relic::Count) + int(loot_.potion);
   }
-  void LootIcon(DrawNode* pen, int row, int x, int y) {
-    if (row != 0) {
-      ItemPicture(pen, LootPicture(row), x - 7, y - 7, 15);
-      return;
-    }
-    for (int dx : {-2, 2}) {
-      Vec2 center(float(x + dx), float(y + dx / 2));
-      pen->drawSolidCircle(center, 4.5f, 0, 8, {.73f, .49f, .18f, 1});
-      pen->drawCircle(center, 3.2f, 0, 8, false, {1, .83f, .41f, 1});
-    }
+  void LootIcon(DrawNode* parent, int row, int x, int y) {
+    // The atlas sprite follows the reward row and its flight to the inventory.
+    auto* ink = DrawNode::create();
+    parent->addChild(ink);
+    ItemPicture(ink, LootPicture(row), x - 8, y - 8, 16);
   }
   void CollectLoot(int row, Vec2 from) {
     if (replaying_ || collected_[row]) return;
@@ -1449,14 +1600,12 @@ class ChapterScene final : public cocos2d::Scene {
     return strip;
   }
   void RewardView() {
-    Landscape(canvas_, Illustration(reward_region_), 0, 26, 640, 299);
-    HeroArt(canvas_, 77, 181, 105, 100);
-    auto* shade = cocos2d::LayerColor::create({7, 9, 13, 212}, 640, 299);
+    auto* shade = cocos2d::LayerColor::create({7, 9, 13, 150}, 640, 299);
     shade->setPosition(0, 26);
     page_->addChild(shade);
     if (fade_reward_) {
       shade->setOpacity(0);
-      shade->runAction(cocos2d::FadeTo::create(.22f, 212));
+      shade->runAction(cocos2d::FadeTo::create(.22f, 150));
     }
     auto* panel = DrawNode::create();
     page_->addChild(panel, 2);
@@ -1576,6 +1725,26 @@ class ChapterScene final : public cocos2d::Scene {
     T(to_string(j + 1), x + 179, y + 56, 9, muted, Align::kRight);
     if (available) ClickBox(x, y, 187, 69, [this, i] { Do({Input::Option, i}); });
   }
+  std::optional<world::Stage> Facility() const {
+    switch (run_.screen) {
+      case Screen::Rest:
+        return world::Stage::kCamp;
+      case Screen::Treasure:
+        return world::Stage::kTreasure;
+      case Screen::Shop:
+        return world::Stage::kShop;
+      default:
+        return std::nullopt;
+    }
+  }
+
+  void BrowseRoom(bool open) {
+    browsing_ = open;
+    page_num_ = 0;
+    world_->OpenLandmark(open);
+    Render();
+  }
+
   void RoomView() {
     bool select = run_.screen == Screen::SelectCard;
     string title, story;
@@ -1619,37 +1788,44 @@ class ChapterScene final : public cocos2d::Scene {
         break;
     }
 
-    DisplayText(title, 122, 301, title.size() > 26 ? 15 : 20, gold);
-    T(select ? "你的牌组" : run_.screen == Screen::Shop ? "货架" : "可选行动", 247, 300, 14, white);
-    Illustration picture = Illustration::Shrine;
-    switch (run_.screen) {
-      case Screen::Neow:
-        picture = Illustration::Ancient;
-        break;
-      case Screen::Shop:
-        picture = Illustration::Merchant;
-        break;
-      case Screen::Rest:
-        picture = Illustration::Camp;
-        break;
-      case Screen::Treasure:
-        picture = Illustration::Chest;
-        break;
-      case Screen::SelectCard:
-        picture = Illustration::Reward;
-        break;
-      default:
-        break;
+    if (Facility() && !browsing_) {
+      const bool market = run_.screen == Screen::Shop, camp = run_.screen == Screen::Rest;
+      Glass(17, 48, 202, 53);
+      T(title, 26, 85, 15, gold);
+      Lines(story, 26, 66, 185, 9, white, 2);
+      HudButton(
+          246, 48, 111, 23,
+          market ? "浏览货架   E"
+          : camp ? "在营火停留   E"
+                 : "打开宝箱   E",
+          [this] { BrowseRoom(true); }, true);
+      Footer(market ? "点击摊位查看商品"
+             : camp ? "点击火堆选择休息或锻造"
+                    : "点击宝箱查看里面的遗物");
+      return;
     }
-    Panel(canvas_, 12, 116, 218, 158, 0x241f22, 0xaa8458);
-    if (run_.screen == Screen::Event)
-      EventScene(canvas_, *run_.event, 15, 119, 212, 152);
-    else if (run_.screen == Screen::Neow)
-      AncientScene(canvas_, run_.stage, run_.ancient, 15, 119, 212, 152);
-    else
-      Landscape(canvas_, picture, 15, 119, 212, 152);
-    Box(canvas_, 14, 111, 211, 1, 0x745d44);
-    Lines(story, 14, 98, 211, 11, muted, 4);
+    if (Facility() || (select && (run_.actual == Room::Rest || run_.actual == Room::Shop))) {
+      Glass(15, 49, 191, 48);
+      T(title, 23, 82, 14, gold);
+      Lines(story, 23, 65, 177, 9, white, 2);
+      Glass(237, 27, 396, 287);
+      if (Facility()) HudButton(520, 286, 101, 20, "收起   E", [this] { BrowseRoom(false); });
+    } else {
+      const bool story_room = run_.screen == Screen::Event || run_.screen == Screen::Neow;
+      if (story_room) {
+        // Keep the illustrated subject and its caption together along the left edge.
+        Glass(12, 37, 219, 86);
+        T(title, 21, 107, title.size() > 26 ? 13 : 16, gold);
+        Lines(story, 21, 87, 202, 10, white, 4);
+        Glass(237, 27, 396, 287);
+      } else {
+        DisplayText(title, 122, 301, title.size() > 26 ? 15 : 20, gold);
+        Panel(canvas_, 12, 116, 218, 158, 0x241f22, 0xaa8458);
+        Landscape(canvas_, Illustration::Reward, 15, 119, 212, 152);
+        Lines(story, 14, 98, 211, 11, muted, 4);
+      }
+    }
+    T(select ? "你的牌组" : run_.screen == Screen::Shop ? "货架" : "可选行动", 247, 300, 14, white);
     auto choices = Choices(run_);
     const int per_page = 6;
     int pages = (int(choices.size()) + per_page - 1) / per_page;
@@ -1748,47 +1924,264 @@ class ChapterScene final : public cocos2d::Scene {
       Text(overlay, lines[k], 21, 169 - k * 14, 11, white);
   }
   Vec2 CardCenter(int index) const {
-    int count = int(run_.fight.hand.size());
-    float spacing = std::min(87.f, 394.f / std::max(1, count - 1));
-    return {267.f + (index - (count - 1) * .5f) * spacing, 98.f};
+    const int count = static_cast<int>(run_.fight.hand.size());
+    const float spacing = std::min(44.f, 325.f / std::max(1, count - 1));
+    return {305.f + (index - (count - 1) * .5f) * spacing, 31.f};
   }
-  Vec2 EnemyCenter(int i) const {
-    int n = int(run_.fight.foes.size());
-    if (!n) return {500, 225};
-    int width = std::min(175, 474 / n);
-    return {float(620 - n * width + std::clamp(i, 0, n - 1) * width + width / 2), 226};
+  struct EnemyCue {
+    bool alive;
+    int cursor;
+    int stunned;
+    int block;
+    int threat;
+  };
+  void PresentAction(Input input, int card, int old_hp, int old_block, const vector<int>& damage,
+                     const vector<int>& ids, const vector<EnemyCue>& enemy_turn) {
+    const auto& fight = run_.fight;
+    string entry = fight.last;
+    vector<std::pair<int, int>> impacts;
+    for (size_t i = 0; i < std::min(ids.size(), damage.size()); ++i) {
+      if (damage[i] < 0) continue;
+      impacts.emplace_back(ids[i], damage[i]);
+      entry += " · 目标 " + to_string(i + 1) + " 损失 " + to_string(damage[i]) + " 生命";
+    }
+    if (input.type == Input::EndTurn) {
+      // A completed move can change its cursor, clear a stun, or grant block. The
+      // chapter API reports only total player damage, even for multiple attackers.
+      for (size_t i = 0; i < std::min(ids.size(), enemy_turn.size()); ++i) {
+        const auto& before = enemy_turn[i];
+        const auto& after = fight.foes[i];
+        if (!before.alive || (before.cursor == after.cursor && before.block == after.block &&
+                              before.stunned == after.stunned))
+          continue;
+        const string kind = before.threat                ? "Attack"
+                            : after.block > before.block ? "Guard"
+                                                         : "Buff";
+        const auto& motion = p3d::IntentAction(kind);
+        world_->Play(ids[i], before.threat ? kHero : ids[i], motion.action, motion.vfx);
+      }
+      for (const auto& impact : impacts)
+        world_->Play(impact.first, impact.first, "Hit", "", impact.second);
+    } else {
+      const auto& motion = input.type == Input::Cast
+                               ? p3d::CardAction("chapter.card." + to_string(card))
+                               : p3d::IntentAction("Skill");
+      if (impacts.empty()) {
+        const bool single =
+            input.type == Input::Cast && Def(static_cast<Card>(card)).aim == Aim::Enemy;
+        const int id = single && input.target >= 0 && input.target < static_cast<int>(ids.size())
+                           ? ids[input.target]
+                           : kHero;
+        impacts.emplace_back(id, -1);
+      }
+      world_->PlayGroup(kHero, impacts, motion.action, motion.vfx);
+    }
+    if (old_hp > fight.hp) world_->Play(kHero, kHero, "Hit", "", old_hp - fight.hp);
+    if (fight.block > old_block) entry += " · 护盾 +" + to_string(fight.block - old_block);
+    log_.push_back(std::move(entry));
   }
-  Rect EnemyBounds(int i) const {
-    int count = int(run_.fight.foes.size());
-    int size = count == 1 && run_.encounter->rank == Rank::Boss ? 100 : count <= 2 ? 82 : 70;
-    int width = std::min(size, std::min(175, 474 / count) - 8);
-    return {EnemyCenter(i).x - width * .5f, 184.f, float(width), float(size)};
+  void SyncCombatActors() {
+    vector<world::Actor> cast{{kHero, "ironclad", true, run_.fight.hp > 0}};
+    const auto& foes = run_.fight.foes;
+    actor_keys_.resize(foes.size());
+    actor_ids_.resize(foes.size(), -1);
+    for (size_t i = 0; i < foes.size(); ++i) {
+      const auto& foe = foes[i];
+      const auto key = std::make_pair(foe.model->id, foe.form);
+      if (actor_ids_[i] < 0 || key != actor_keys_[i]) {
+        actor_keys_[i] = key;
+        actor_ids_[i] = next_enemy_id_++;
+      }
+      cast.push_back({actor_ids_[i], foe.model->id, false, foe.Alive()});
+    }
+    world_->SetActors(cast);
+    world_->Highlight(ActorId(target_));
   }
+  bool SyncWorld() {
+    const bool selection = menu_ && menu_page_ == MenuPage::Prepare;
+    const bool active = !menu_ && !inventory_;
+    const bool reward = active && (reward_receipt_ || run_.screen == Screen::Reward);
+    const bool fork = active && !reward && run_.screen == Screen::Map;
+    const bool fight = active && (run_.screen == Screen::Fight || ending_fight_);
+    auto facility = active ? Facility() : std::nullopt;
+    if (active && run_.screen == Screen::SelectCard) {
+      if (run_.actual == Room::Rest) facility = world::Stage::kCamp;
+      if (run_.actual == Room::Shop) facility = world::Stage::kShop;
+    }
+    const bool study = !menu_ && inventory_ && tab_ == 3;
+    const bool visible = selection || reward || fork || fight || facility.has_value() || study;
+    world_->setVisible(visible);
+    world_->SetPlaybackSpeed(prefs_.fast ? 2.f : 1.f);
+    auto region = run_.region;
+    if (selection) {
+      std::uint64_t seed = 0;
+      auto parsed = std::from_chars(seed_.data(), seed_.data() + seed_.size(), seed);
+      region = parsed.ec == std::errc() && parsed.ptr == seed_.data() + seed_.size()
+                   ? StartingRegion(seed)
+                   : region_;
+      world_->SetStage(world::Stage::kSelection, RegionKit(region));
+      world_->SetActors({{kHero, "ironclad", true, true}});
+    } else if (study) {
+      const auto& model = run_.screen == Screen::Fight
+                              ? *run_.fight.foes[target_].model
+                              : Species(run_.boss->formation.front().front());
+      world_->SetStage(world::Stage::kStudy, RegionKit(region));
+      world_->SetActors({{kFirstEnemy, model.id, false, true}});
+    } else if (facility) {
+      world_->SetStage(*facility, RegionKit(region));
+      world_->SetActors({{kHero, "ironclad", true, true}});
+      world_->OpenLandmark(browsing_);
+    } else if (fork) {
+      world_->SetStage(world::Stage::kFork, RegionKit(region));
+      world_->SetActors({{kHero, "ironclad", true, true}});
+      PrepareRoutes(Reachable(run_));
+    } else if (fight || reward) {
+      const bool boss = reward ? reward_boss_ : run_.encounter->rank == Rank::Boss;
+      world_->SetStage(boss ? world::Stage::kBoss : world::Stage::kBattle,
+                       RegionKit(reward_receipt_ ? reward_region_ : region));
+      world_->SetBattleArea({75, 103, 495, 180});
+      // A selected boss reward may already have advanced the authoritative run.
+      // Retain the previous battlefield until the player leaves the receipt.
+      if (!reward_receipt_) SyncCombatActors();
+    }
+    return visible;
+  }
+  void BuildHeadLabels() {
+    head_leaders_ = DrawNode::create();
+    page_->addChild(head_leaders_);
+    const auto& f = run_.fight;
+    auto add = [&](int id, const string& intent, int hp, int maximum, bool attacking,
+                   bool selected) {
+      const bool hero = id == kHero;
+      const int width = hero ? 27 : 43;
+      const int height = hero ? 5 : 15;
+      auto* node = DrawNode::create();
+      page_->addChild(node);
+      const int left = -width / 2;
+      node->drawSolidRect({static_cast<float>(left), 0},
+                          {static_cast<float>(left + width), static_cast<float>(height)},
+                          {.05f, .09f, .10f, .90f});
+      const int fill = maximum > 0 ? (width - 4) * std::clamp(hp, 0, maximum) / maximum : 0;
+      Box(node, left + 2, 1, width - 4, 2, 0x57413a);
+      if (fill) Box(node, left + 2, 1, fill, 2, hero ? 0x8ac7a1 : selected ? 0xe2a373 : 0xc87f70);
+      if (!hero) {
+        const Vec2 icon(static_cast<float>(left + 6), 9);
+        if (attacking) {
+          const cocos2d::Color4F ink(.99f, .72f, .54f, 1);
+          node->drawSegment(icon + Vec2(-2, -2), icon + Vec2(2, 3), .65f, ink);
+          node->drawSegment(icon + Vec2(-3, 0), icon + Vec2(0, -2), .6f, ink);
+        } else {
+          node->drawCircle(icon, 2.2f, 0, 4, false, {.53f, .84f, .78f, 1});
+        }
+        Text(node, intent, 4, 9, 8, attacking ? red : blue, Align::kCenter);
+      }
+      head_labels_.push_back({node, id, width, height});
+    };
+    add(kHero, "", f.hp, f.max_hp, false, false);
+    for (size_t i = 0; i < f.foes.size(); ++i) {
+      const auto& foe = f.foes[i];
+      if (!foe.Alive()) continue;
+      const int threat = Threat(f, foe);
+      const auto short_name = Wrapped(IntentText(f, foe), 30, 8);
+      const string intent = threat               ? to_string(threat)
+                            : short_name.empty() ? "行动"
+                                                 : short_name.front();
+      add(ActorId(static_cast<int>(i)), intent, foe.hp, foe.max_hp, threat > 0,
+          static_cast<int>(i) == target_);
+    }
+    PositionHeadLabels();
+  }
+  void PositionHeadLabels() {
+    if (head_labels_.empty()) return;
+    head_leaders_->clear();
+    float highest_enemy = 0;
+    for (auto& label : head_labels_) {
+      label.anchor = world_->HeadPoint(label.actor);
+      if (label.actor != kHero) highest_enemy = std::max(highest_enemy, label.anchor.y);
+    }
+    // Three or more enemies may occupy two depth rows. Position the HUD above
+    // the highest head and preserve the left-to-right order of their anchors.
+    std::sort(head_labels_.begin(), head_labels_.end(), [](const HeadLabel& a, const HeadLabel& b) {
+      return std::tie(a.anchor.x, a.actor) < std::tie(b.anchor.x, b.actor);
+    });
+    const bool dense = head_labels_.size() >= 5;
+    constexpr int gap = 3;
+    float previous_right = 2.f;
+    int remainder = 0;
+    for (const auto& label : head_labels_) remainder += label.width + gap;
+    for (const auto& label : head_labels_) {
+      remainder -= label.width + gap;
+      const Vec2 point = label.anchor;
+      const float left = std::max(
+          previous_right, std::min(point.x - label.width * .5f, 638.f - remainder - label.width));
+      const float baseline = dense && label.actor != kHero ? highest_enemy : point.y;
+      const float y = std::clamp(baseline + 2.f, 75.f, 304.f - label.height);
+      const float x = left + label.width * .5f;
+      label.node->setPosition(x, y);
+      if (std::abs(x - point.x) > 5.f || y - point.y > 6.f) {
+        const Vec2 end(x, y);
+        head_leaders_->drawSegment(point, end, 1.2f, {.07f, .10f, .12f, .95f});
+        head_leaders_->drawSegment(point, end, .55f, {.91f, .80f, .62f, 1.f});
+      }
+      previous_right = left + label.width + gap;
+    }
+  }
+  int ActorId(int slot) const {
+    if (slot < 0 || slot >= static_cast<int>(actor_ids_.size())) return -1;
+    return actor_ids_[slot];
+  }
+  Vec2 EnemyCenter(int slot) const {
+    const auto box = world_->ActorBounds(ActorId(slot));
+    return {box.getMidX(), box.getMidY()};
+  }
+  Rect EnemyBounds(int slot) const { return world_->ActorBounds(ActorId(slot)); }
   int EnemyAt(Vec2 pos) const {
-    for (int i = 0; i < int(run_.fight.foes.size()); ++i)
-      if (run_.fight.foes[i].Alive() && !run_.fight.foes[i].bursting &&
-          EnemyBounds(i).containsPoint(pos))
-        return i;
-    return -1;
+    if (pos.y < 65 || pos.y > 327 || pos.x < 0 || pos.x >= 640) return -1;
+    const int id = world_->PickActor(pos);
+    const auto it = std::find(actor_ids_.begin(), actor_ids_.end(), id);
+    if (it == actor_ids_.end()) return -1;
+    const int slot = static_cast<int>(it - actor_ids_.begin());
+    if (slot >= static_cast<int>(run_.fight.foes.size())) return -1;
+    const auto& enemy = run_.fight.foes[slot];
+    return enemy.Alive() && !enemy.bursting ? slot : -1;
+  }
+  void TargetEnemy(int slot) {
+    target_ = slot;
+    if (selected_ >= 0) {
+      Do({Input::Cast, selected_, slot});
+    } else {
+      notice_.clear();
+      Render();
+    }
+  }
+  void PoseHandCard(int slot, int focus, bool animated) {
+    auto* face = hand_faces_[slot];
+    const bool raised = slot == focus;
+    if (auto* summary = face->getChildByName("summary")) summary->setVisible(!raised);
+    const float side = slot - (static_cast<int>(hand_faces_.size()) - 1) * .5f;
+    Vec2 position = CardCenter(slot);
+    position.y += raised ? 55.f : -std::min(4.f, side * side * .38f);
+    if (!raised && focus >= 0) position.x += slot < focus ? -6.f : 6.f;
+    face->setLocalZOrder(raised ? 20 : 2 + slot);
+    motion::Pose(face, position, raised ? 0.f : side * 3.f, raised ? 1.03f : .50f, animated);
   }
   void ApplyFocus(int index) {
-    int focus = index;
-    for (int j = 0; j < int(hand_faces_.size()); ++j)
-      motion::Fan(hand_faces_[j], CardCenter(j), j, int(hand_faces_.size()), focus, true);
+    for (int slot = 0; slot < static_cast<int>(hand_faces_.size()); ++slot)
+      PoseHandCard(slot, index, true);
   }
   int HandAt(Vec2 pos) const {
-    if (pos.x >= 523 && pos.y >= 122 && pos.y <= 147) return -1;
     int best = -1;
-    float distance = 51.f;
-    if (pos.y >= 28 && pos.y <= 158)
-      for (int j = 0; j < int(hand_faces_.size()); ++j) {
-        float dx = std::abs(pos.x - CardCenter(j).x);
+    float distance = 25.f;
+    if (pos.y >= 0 && pos.y <= 65) {
+      for (int i = 0; i < static_cast<int>(hand_faces_.size()); ++i) {
+        const float dx = std::abs(pos.x - CardCenter(i).x);
         if (dx < distance) {
+          best = i;
           distance = dx;
-          best = j;
         }
       }
-    if (best < 0 && hovered_card_ >= 0 && hovered_card_ < int(hand_faces_.size()) &&
+    }
+    if (best < 0 && hovered_card_ >= 0 && hovered_card_ < static_cast<int>(hand_faces_.size()) &&
         hand_faces_[hovered_card_]->getBoundingBox().containsPoint(pos))
       return hovered_card_;
     return best;
@@ -1872,75 +2265,31 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void FightView() {
     const auto& f = run_.fight;
-    Landscape(canvas_, Illustration(run_.region), 0, 26, 640, 299);
-    canvas_->drawSolidRect({0, 293}, {640, 325}, {.05f, .065f, .08f, .76f});
-    canvas_->drawSolidRect({0, 26}, {640, 168}, {.05f, .065f, .08f, .65f});
-    int relics = int(run_.player.relics.size());
-    int spacing = std::min(26, 346 / std::max(1, relics));
-    for (int i = 0; i < relics; ++i)
-      ItemPicture(canvas_, int(run_.player.relics[i]), 7 + spacing * i, 297, std::min(24, spacing));
-    if (relics) ClickBox(6, 294, spacing * relics, 30, [this] { OpenCollection(1); });
-    T("回合 " + to_string(f.turn), 364, 306, 11, white);
-    int total = 0;
-    for (const auto& e : f.foes) total += Threat(f, e);
-    T("敌方预计攻击 " + to_string(total), 421, 305, 10, red);
-    Btn(548, 295, 79, 20, "敌情  I", [this] { Intel(); });
-    HeroArt(canvas_, 77, 181, 105, 100);
-    HealthBar(page_, canvas_, 77, 168, 96, f.hp, f.max_hp);
-    Panel(canvas_, 16, 270, 104, 19, dark, edge);
-    T("铁甲战士  盾 " + to_string(f.block), 23, 280, 10, blue);
-    const int count = int(f.foes.size()), width = std::min(175, 474 / count);
-    const int start = 620 - count * width;
-    for (int i = 0; i < count; ++i) {
-      const auto& e = f.foes[i];
-      int x = start + width * i, center = x + width / 2;
-      if (!e.Alive()) {
-        T("已击败", center, 208, 11, muted, Align::kCenter);
-        continue;
-      }
-      const bool boss = run_.encounter->rank == Rank::Boss;
-      int size = count == 1 && boss ? 100 : count <= 2 ? 82 : 70;
-      EnemyArt(canvas_, *e.model, center, 184, width - 8, size);
-      const bool attacking = Threat(f, e) > 0;
-      Panel(canvas_, x + 3, 268, width - 6, 20, attacking ? 0x492d30 : 0x24393d,
-            i == target_ ? gold : edge);
-      T(IntentText(f, e), center, 278, count > 2 ? 9 : 10, attacking ? 0xffbd99 : blue,
-        Align::kCenter);
-      Panel(canvas_, x + 3, 170, width - 6, 19, dark, i == target_ ? gold : edge);
-      T(e.model->name + " " + to_string(e.hp) + "/" + to_string(e.max_hp), center, 182,
-        count > 2 ? 9 : 10, white, Align::kCenter);
-      Meter(canvas_, x + 9, 171, width - 18, e.hp, e.max_hp, i == target_ ? 0xda856b : 0xaa7265);
-      auto hit = EnemyBounds(i);
-      ClickBox(int(hit.getMinX()), int(hit.getMinY()), int(hit.size.width), int(hit.size.height),
-               [this, i] {
-                 if (replaying_ || run_.fight.foes[i].bursting) return;
-                 target_ = i;
-                 if (selected_ >= 0) {
-                   Do({Input::Cast, selected_, i});
-                   return;
-                 }
-                 motion::Impact(this, EnemyCenter(i));
-                 notice_.clear();
-                 Render();
-               });
-    }
-    string stats = "能量 " + to_string(f.energy) + "   ·   弃 " + to_string(f.discard.size());
-    if (f.strength) stats += "   力量 " + to_string(f.strength);
-    if (f.weak) stats += "   虚弱 " + to_string(f.weak);
-    if (f.vulnerable) stats += "   易伤 " + to_string(f.vulnerable);
-    if (f.frail) stats += "   脆弱 " + to_string(f.frail);
-    if (f.sand) stats += "   沙坑 " + to_string(f.sand);
-    if (f.ringing) stats += "   限 1 张";
-    if (f.tangled) stats += "   缠绕";
-    if (f.smoggy) stats += "   限 1 技能";
-    if (prefs_.hand_count) stats += "   手牌 " + to_string(f.hand.size());
-    T(stats, 13, 159, 10, blue);
+    const int count = static_cast<int>(f.foes.size());
+    HudButton(8, 309, 49, 16, "遗物 " + to_string(run_.player.relics.size()),
+              [this] { OpenCollection(1); });
+    HudButton(59, 309, 49, 16, "药水 " + to_string(f.potions.size()),
+              [this] { OpenCollection(2); });
+    Glass(8, 8, 66, 43);
+    T("能量 " + to_string(f.energy), 16, 36, 11, gold);
+    T("盾 " + to_string(f.block), 16, 17, 9, blue);
+    T("回合 " + to_string(f.turn), 66, 17, 8, white, Align::kRight);
+    if (prefs_.hand_count) T(to_string(f.hand.size()) + " 张", 67, 36, 8, muted, Align::kRight);
+    BuildHeadLabels();
     if (target_ >= 0 && target_ < count) {
-      auto status = EnemyStatus(f.foes[target_]);
-      T(status.empty() ? "" : status, 626, 159, 9, gold, Align::kRight);
+      const auto& foe = f.foes[target_];
+      const string identity =
+          foe.model->name + "  " + to_string(foe.hp) + "/" + to_string(foe.max_hp);
+      const string intent = IntentText(f, foe) + (foe.block ? " · 盾 " + to_string(foe.block) : "");
+      Glass(503, 300, 128, 30);
+      T(identity, 509, 320, 8, white);
+      T(intent, 509, 307, 8, gold);
+      ClickBox(503, 300, 128, 30, [this] { Intel(); });
     }
-    Btn(523, 122, 54, 24, "抽牌堆 " + to_string(f.draw.size()), [this] { OpenPile(Pile::Draw); });
-    Btn(579, 122, 55, 24, "弃牌堆 " + to_string(f.discard.size()), [this] { OpenPile(Pile::Discard); });
+    HudButton(525, 39, 51, 17, "抽牌 " + to_string(f.draw.size()),
+              [this] { OpenPile(Pile::Draw); });
+    HudButton(578, 39, 53, 17, "弃牌 " + to_string(f.discard.size()),
+              [this] { OpenPile(Pile::Discard); });
     const int n = int(f.hand.size());
     for (int j = 0; j < n; ++j) {
       int i = j, x = int(CardCenter(i).x) - 49;
@@ -1952,10 +2301,31 @@ class ChapterScene final : public cocos2d::Scene {
                             : cost < 0 ? "X"
                                        : to_string(cost),
                             to_string((i + 1) % 10), ok);
+      auto* summary = cocos2d::Node::create();
+      face->addChild(summary, 6, "summary");
+      // CardPicture adds its sprite as the pen's sibling and advances the pen.
+      // Keep both pen layers, the cropped artwork and the labels in one group.
+      auto* ink = DrawNode::create();
+      summary->addChild(ink);
+      const unsigned rim = ok ? RarityInk(Grade(card.kind)) : edge;
+      Panel(ink, 0, 0, 98, 119, 0x22282c, rim);
+      CardPicture(ink, static_cast<int>(card.kind), 3, 24, 92, 65);
+      Medallion(ink, 13, 104, 11, rim);
+      Text(summary,
+           cost == 99 ? "—"
+           : cost < 0 ? "X"
+                      : to_string(cost),
+           13, 104, 17, gold, Align::kCenter);
+      const auto names = Wrapped(Name(card), 69, 14);
+      if (!names.empty()) Text(summary, names.front(), 27, 104, 14, ok ? white : muted);
+      Text(summary, to_string((i + 1) % 10), 7, 12, 13, muted);
+      Text(summary, Name(Grade(card.kind)), 89, 12, 13, rim, Align::kRight);
       hand_faces_.push_back(face);
-      motion::Fan(face, CardCenter(i), j, n, selected_, false);
-      if (deal_count_ && i >= int(f.hand.size()) - deal_count_)
-        motion::Deal(face, {549, 135}, i - std::max(0, int(f.hand.size()) - deal_count_),
+    }
+    for (int i = 0; i < n; ++i) {
+      PoseHandCard(i, selected_, false);
+      if (deal_count_ && i >= n - deal_count_)
+        motion::Deal(hand_faces_[i], {550, 48}, i - std::max(0, n - deal_count_),
                      deal_after_entry_ ? .15f : 0.f);
     }
     deal_count_ = 0;
@@ -1964,10 +2334,21 @@ class ChapterScene final : public cocos2d::Scene {
       page_->addChild(aim_, 22);
       PaintAim();
     }
-    Btn(527, 83, 100, 36, "结束回合", [this] { Do({Input::EndTurn}); }, true);
-    if (count > 1) Btn(527, 51, 100, 24, "切换目标 Tab", [this] { CycleTarget(); });
-    Footer(selected_ >= 0 ? "点击敌人出牌 · 右键或 Esc 取消 · Tab 切换目标，Enter 确认"
-                          : f.last + "   ·   拖向敌人或点牌后点目标");
+    HudButton(525, 10, 106, 25, "结束回合", [this] { Do({Input::EndTurn}); }, true);
+    if (count > 1) HudButton(525, 58, 60, 15, "目标 Tab", [this] { CycleTarget(); });
+    HudButton(587, 58, 44, 15, prefs_.fast ? "2×" : "1×", [this] { Toggle(prefs_.fast); });
+    if (replaying_) {
+      HudButton(218, 333, 52, 18, autoplay_ ? "暂停 P" : "自动 P", [this] { TogglePlayback(); });
+      HudButton(273, 333, 59, 18, "下一步", [this] {
+        autoplay_ = false;
+        ReplayStep();
+      });
+      HudButton(335, 333, 55, 18, "退出回放", [this] { MainMenu(); });
+    } else if (!notice_.empty() || selected_ >= 0) {
+      const string text = notice_.empty() ? "点选目标 · Esc 取消" : notice_;
+      Glass(198, 74, 216, 16);
+      T(text, 306, 82, 8, notice_.empty() ? white : red, Align::kCenter);
+    }
   }
   void Finish() {
     const bool won = run_.screen == Screen::Won;
@@ -2024,15 +2405,18 @@ class ChapterScene final : public cocos2d::Scene {
       const bool fighting = run_.screen == Screen::Fight;
       const auto& model = fighting ? *run_.fight.foes[target_].model
                                    : Species(run_.boss->formation.front().front());
-      Panel(canvas_, 14, 85, 214, 176, paper);
-      Landscape(canvas_, Illustration(run_.region), 16, 87, 210, 172);
-      EnemyArt(canvas_, model, 120, 90, 175, 156);
+      Glass(236, 50, 394, 221);
       T(model.name, 247, 243, 20, gold);
       string hint = MonsterTip(model.id);
       if (hint.empty())
         hint =
             "敌人头顶显示下一次行动。攻击意图中的乘号表示连续攻击次数。格挡会在新回合开始时清空。";
       Lines(hint, 247, 203, 367, 13, white, 5);
+      if (fighting) {
+        const auto& enemy = run_.fight.foes[target_];
+        T("本轮意图 · " + IntentText(run_.fight, enemy), 247, 135, 12, gold);
+        T(EnemyStatus(enemy), 247, 154, 10, blue);
+      }
       T("下一步可能见到的行动", 247, 112, 11, muted);
       string moves;
       for (const auto& m : model.moves) {
@@ -2145,6 +2529,8 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Paint() {
+    head_labels_.clear();
+    head_leaders_ = nullptr;
     hovered_card_ = reward_hover_ = -1;
     hand_faces_.clear();
     reward_faces_.clear();
@@ -2161,13 +2547,30 @@ class ChapterScene final : public cocos2d::Scene {
     page_->removeAllChildren();
     canvas_ = DrawNode::create();
     page_->addChild(canvas_);
-    if (!menu_) {
-      Landscape(canvas_, Illustration(run_.region), 0, 0, 640, 360);
-      canvas_->drawSolidRect({0, 0}, {640, 360}, {.055f, .065f, .085f, .90f});
+    const bool uses_world = SyncWorld();
+    if (!menu_ && !uses_world) {
+      bool narrative = !inventory_ && (run_.screen == Screen::Event || run_.screen == Screen::Neow);
+      if (narrative) {
+        if (run_.screen == Screen::Event)
+          EventScene(canvas_, *run_.event, 0, 0, 640, 360);
+        else
+          AncientScene(canvas_, run_.stage, run_.ancient, 0, 0, 640, 360);
+        auto* wash = cocos2d::LayerGradient::create({13, 20, 25, 18}, {10, 18, 23, 216}, {1, 0});
+        wash->setContentSize({640, 360});
+        page_->addChild(wash);
+        canvas_ = DrawNode::create();
+        page_->addChild(canvas_);
+      } else {
+        Landscape(canvas_, Illustration(run_.region), 0, 0, 640, 360);
+        canvas_->drawSolidRect({0, 0}, {640, 360}, {.055f, .065f, .085f, .83f});
+      }
     }
     if (menu_)
       Menu();
-    else {
+    else if (ending_fight_) {
+      CombatTop();
+      FightView();
+    } else {
       Top();
       if (inventory_)
         Collection();
@@ -2183,6 +2586,37 @@ class ChapterScene final : public cocos2d::Scene {
         RoomView();
       if (panel_ != CombatPanel::None) PaintCombatPanel();
     }
+  }
+  std::optional<Vec2> RouteTestPoint(int column) const {
+    const auto anchor = world_->RoutePoint(column);
+    const int origin_x = static_cast<int>(std::lround(anchor.x));
+    const int origin_y = static_cast<int>(std::lround(anchor.y));
+    vector<Vec2> interior;
+    Vec2 sum;
+    for (int dy = 12; dy <= 60; dy += 4) {
+      for (int dx = -16; dx <= 16; dx += 4) {
+        const Vec2 point(static_cast<float>(origin_x + dx), static_cast<float>(origin_y - dy));
+        if (world_->PickRoute(point) == column) {
+          interior.push_back(point);
+          sum += point;
+        }
+      }
+    }
+    if (interior.empty()) return std::nullopt;
+    const Vec2 center = sum / static_cast<float>(interior.size());
+    std::sort(interior.begin(), interior.end(), [center](Vec2 a, Vec2 b) {
+      return (a - center).lengthSquared() < (b - center).lengthSquared();
+    });
+    for (const Vec2 point : interior) {
+      bool safe = true;
+      for (int dy : {-2, 0, 2})
+        for (int dx : {-2, 0, 2})
+          if (world_->PickRoute(point + Vec2(static_cast<float>(dx), static_cast<float>(dy))) !=
+              column)
+            safe = false;
+      if (safe) return point;
+    }
+    return std::nullopt;
   }
   void UpdateTitle() {
     if (!isRunning()) return;
@@ -2202,6 +2636,7 @@ class ChapterScene final : public cocos2d::Scene {
                      " hp=" + to_string(have_run_ ? run_.player.hp : 0) +
                      " turn=" + to_string(run_.fight.turn) + " target=" + to_string(target_) +
                      " tick=" + to_string(++tick_);
+      if (!menu_ && !inventory_ && Facility()) title += browsing_ ? " browsing=1" : " browsing=0";
       title += " asc=" + to_string(menu_ ? ascension_ : run_.player.ascension);
       if (panel_ != CombatPanel::None) title += " panel=" + to_string(int(panel_));
       if (menu_) title += " page=" + to_string(int(menu_page_));
@@ -2210,6 +2645,17 @@ class ChapterScene final : public cocos2d::Scene {
                  : opening_cards_ ? " reward=opening"
                  : reward_cards_  ? " reward=cards"
                                   : " reward=list";
+      if (!menu_ && !inventory_ && !reward_receipt_ && run_.screen == Screen::Map) {
+        title += " page3d=" + to_string(route_page_) + " route=" + to_string(selected_column_);
+        for (const int column : visible_columns_) {
+          const Vec2 pt = RouteLabelPoint(column);
+          title += " e" + to_string(column) + "=" + to_string(static_cast<int>(pt.x)) + "," +
+                   to_string(static_cast<int>(pt.y));
+          if (const auto road = RouteTestPoint(column))
+            title += " r" + to_string(column) + "=" + to_string(static_cast<int>(road->x)) + "," +
+                     to_string(static_cast<int>(road->y));
+        }
+      }
       if (!menu_ && !inventory_ && run_.screen == Screen::Reward && !reward_cards_)
         title += " cardY=" + to_string(reward_card_y_);
       if (piles_.Visible())
@@ -2218,11 +2664,43 @@ class ChapterScene final : public cocos2d::Scene {
                   : piles_.ShowingDraw() ? "draw"
                                          : "discard") +
                  " count=" + to_string(piles_.Total());
+      if (!menu_ && !inventory_ && run_.screen == Screen::Fight) {
+        if (!run_.fight.hand.empty())
+          title += " h0=" + to_string(static_cast<int>(std::lround(CardCenter(0).x))) +
+                   " spacing=" +
+                   to_string(static_cast<int>(std::lround(CardCenter(1).x - CardCenter(0).x)));
+        for (int i = 0; i < static_cast<int>(actor_ids_.size()); ++i) {
+          if (!run_.fight.foes[i].Alive()) continue;
+          const Vec2 p = EnemyCenter(i);
+          title += " f" + to_string(i) + "=" + to_string(static_cast<int>(std::lround(p.x))) + "," +
+                   to_string(static_cast<int>(std::lround(p.y)));
+        }
+      }
       if (selected_ >= 0) title += " selected=" + to_string(selected_);
       if (replaying_) title += " replay=" + to_string(replay_pos_) + "/" + to_string(line_.size());
       SetWindowTextA(hwnd_, title.c_str());
     }
   }
+  struct HeadLabel {
+    cocos2d::Node* node;
+    int actor;
+    int width;
+    int height;
+    Vec2 anchor{};
+  };
+  DrawNode* head_leaders_ = nullptr;
+  world::World3D* world_ = nullptr;
+  vector<HeadLabel> head_labels_;
+  vector<std::pair<string, int>> actor_keys_;
+  vector<int> actor_ids_;
+  int next_enemy_id_ = kFirstEnemy;
+  vector<string> log_;
+  int log_page_ = 0;
+  int route_page_ = 0, selected_column_ = -1;
+  vector<int> visible_columns_;
+  bool browsing_ = false;
+  bool walking_ = false;
+  bool reward_boss_ = false;
   PileBrowser piles_;
   CombatPanel panel_ = CombatPanel::None;
   string panel_message_;
@@ -2235,7 +2713,7 @@ class ChapterScene final : public cocos2d::Scene {
   Vec2 pointer_{};
   DrawNode* aim_ = nullptr;
   int hovered_card_ = -1, pressed_card_ = -1, reward_hover_ = -1;
-  bool dragging_ = false, reward_cards_ = false, reward_receipt_ = false, reward_flying_ = false;
+  bool dragging_ = false, reward_cards_ = false, reward_receipt_ = false;
   bool opening_cards_ = false, ending_fight_ = false, fade_reward_ = false;
   int reward_stage_ = 1, reward_floor_ = 1;
   Region reward_region_ = Region::Grove;

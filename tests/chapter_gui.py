@@ -9,6 +9,41 @@ import tempfile
 from game_window import game_window
 
 
+def choose_road(w, column):
+    """Choose by backend column across the pages of actual 3D signs."""
+    for _ in range(3):
+        match = re.search(rf" e{column}=(\d+),(\d+)", w.read())
+        if match:
+            x, y = map(int, match.groups())
+            ground = re.search(rf" r{column}=(\d+),(\d+)", w.read())
+            assert ground, f"No selectable 3D entrance below road {column}: {w.read()}"
+            w.click(*map(int, ground.groups()))
+            w.observe([f"route={column}"])
+            return w.click(x, y)
+        w.click(109, 23)
+    raise AssertionError(f"Missing road to column {column}: {w.read()}")
+
+
+def check_compact_card_art(evidence, state):
+    if not evidence:
+        return
+    from PIL import Image
+    fan = re.search(r" h0=(\d+) spacing=(\d+)", state)
+    assert fan, state
+    with Image.open(evidence / "battle.png") as image:
+        scale = min(image.width / 640, image.height / 360)
+        left = (image.width - 640 * scale) / 2
+        bottom = (image.height + 360 * scale) / 2
+        # The art occupies the middle of each miniature, away from text and borders.
+        for i in range(2):
+            x = int(fan[1]) + i * int(fan[2])
+            area = (int(left + (x - 10) * scale), int(bottom - 40 * scale),
+                    int(left + (x + 10) * scale), int(bottom - 24 * scale))
+            chips = {tuple(v // 32 for v in rgb)
+                     for rgb in image.crop(area).convert("RGB").getdata()}
+            assert len(chips) > 4, f"Card {i + 1} has no visible artwork on its compact face"
+
+
 def run(game, region, seed, evidence):
     with tempfile.TemporaryDirectory(prefix="deck-gui-") as work:
         base = Path(work)
@@ -53,12 +88,12 @@ def run(game, region, seed, evidence):
             w.observe(["page=1"])
             w.click(149, 203)
             w.observe(["page=2"])
-            w.click(263, 105)
+            w.click(150, 87)
             w.observe(["page=2", "asc=1"])
-            w.click(50, 105)
+            w.click(22, 87)
             w.observe(["page=2", "asc=0"])
             if seed != 42:
-                w.click(131, 330)
+                w.click(81, 339)
                 for digit in str(seed):
                     w.key(ord(digit))
                 w.key(13)
@@ -77,11 +112,24 @@ def run(game, region, seed, evidence):
             w.observe(["ACT1 MAP"])
             assert save.read_text().splitlines()[-2] == control[1]
             w.screenshot("map")
+            before_inspection = save.read_bytes()
+            w.click(71, 317)
+            w.observe(["ACT1 DECK"])
+            w.key(ord("I"))
+            w.observe(["ACT1 MAP"])
+            assert save.read_bytes() == before_inspection, "Inspecting the boss chose a route"
             _, column, _, _ = steps[1]
-            w.click(225 + column * 61, 43)
+            choose_road(w, column)
             w.observe(["ACT1 FIGHT"])
             assert save.read_text().splitlines()[-2] == control[2]
             w.screenshot("battle")
+            check_compact_card_art(evidence, w.read())
+            preserved = save.read_bytes()
+            w.key(ord("L"))
+            w.observe(["panel=6"])
+            w.key(ord("L"))
+            w.key(ord("V"))
+            assert save.read_bytes() == preserved, "Viewing the log or skipping animation changed the run"
             w.click(526, 342)
             w.observe(["panel=2"])
             w.screenshot("combat-map")
@@ -107,7 +155,7 @@ def run(game, region, seed, evidence):
             w.click(320, 181)
             assert "panel=" not in w.read() and manual_save == save.read_bytes()
             saved_before_piles = save.read_bytes()
-            w.click(549, 135)
+            w.click(550, 48)
             w.observe(["pile=draw count=5" if seed == 42 else "pile=draw count="])
             w.screenshot("draw-pile")
             w.click(220, 308)
@@ -157,8 +205,15 @@ def run(game, region, seed, evidence):
                 if floor in (17, 33, 48) and f"boss{floor}" not in captured:
                     w.screenshot(f"boss{floor}")
                     captured.add(f"boss{floor}")
+                if kind == 1 and screen in {"REST", "SHOP", "TREASURE"} and "browsing=1" not in state:
+                    # Click the model itself, then exercise the original mouse and keyboard options.
+                    w.click(198,204 if screen=="SHOP" else 184)
+                    w.observe(["browsing=1"])
+                    if screen+"-open" not in captured:
+                        w.screenshot(screen.lower()+"-open")
+                        captured.add(screen+"-open")
                 if kind == 0:
-                    w.click(225 + index * 61, 43 + (floor - (34 if floor >= 34 else 18 if floor >= 18 else 1)) * 16)
+                    choose_road(w, index)
                 elif kind == 1:
                     if index >= 6:
                         for _ in range(index // 6):
@@ -195,10 +250,15 @@ def run(game, region, seed, evidence):
                             w.key(9)
                         assert f"target={target} " in w.read(), (step, w.read())
                     if step == 3 and index < 5:
-                        after = w.click(93 + index * 87, 75)
+                        fan = re.search(r" h0=(\d+) spacing=(\d+)", state)
+                        assert fan, state
+                        after = w.click(int(fan[1]) + index * int(fan[2]), 30)
                         if "selected=" in after:
+                            w.screenshot("card-detail")
                             assert save.read_text().splitlines()[-2] == control[step - 1]
-                            w.key(13)
+                            point = re.search(rf" f{target}=(\d+),(\d+)", after)
+                            assert point, f"Missing projected enemy {target}: {after}"
+                            w.click(*map(int, point.groups()))
                     else:
                         w.key(ord(str((index + 1) % 10)))
                 elif kind == 4:

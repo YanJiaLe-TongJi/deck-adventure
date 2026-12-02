@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][string]$BuildDir,
   [Parameter(Mandatory=$true)][string]$SdkDir,
-  [string]$Destination = (Join-Path $PSScriptRoot '..\dist\campaign\windows')
+  [string]$Destination = (Join-Path $PSScriptRoot '..\dist\biomes\windows')
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path -LiteralPath $BuildDir).Path
@@ -22,7 +22,13 @@ New-Item -ItemType Directory -Path $menuArt -Force | Out-Null
 foreach ($file in 'spire.png','select.wav') {
   Copy-Item -LiteralPath (Join-Path $build "Resources/menu/$file") -Destination $menuArt -Force
 }
-Copy-Item -LiteralPath (Join-Path $build 'Resources/adventure') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/adventure') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+foreach ($name in 'events-1.png','events-2.png','scenes.png') {
+  $retiredAtlas = Join-Path $Destination "Resources/adventure/$name"
+  if (Test-Path -LiteralPath $retiredAtlas -PathType Leaf) { Remove-Item -LiteralPath $retiredAtlas }
+}
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/illustrations') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/3d') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
 foreach ($script in 'verify_solver.cmd','verify_chapter.cmd') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $Destination -Force
 }
@@ -31,7 +37,7 @@ $docs = Join-Path $Destination 'docs'
 $sources = Join-Path $Destination 'third_party'
 New-Item -ItemType Directory -Path $docs,$sources -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $build 'wiki.html') -Destination $docs -Force
-foreach ($file in 'battle.png','battle-motion.gif','reward-motion.gif','title-menu.png','character-select.png','chapter-map.png','chapter-boss.png','development.md','chapter.md','training.md','campaign.md') {
+foreach ($file in 'battle.png','title-menu.png','character-select.png','chapter-battle.png','chapter-map.png','chapter-boss.png','biomes.jpg','rooms.jpg','card-and-event.jpg','idle-motion.webp','development.md','chapter.md','training.md','campaign.md') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\docs\$file") -Destination $docs -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\third_party\README.md') -Destination $sources -Force

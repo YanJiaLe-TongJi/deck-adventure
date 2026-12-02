@@ -38,64 +38,8 @@ function makeNav() {
           '') +
       '<div class="navlabel">规则与训练</div>' + entry('rules') + entry('training');
 }
-function landscape() {
-  const canvas = document.querySelector('#landscape');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const w = canvas.width, h = canvas.height;
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#465657');
-  grad.addColorStop(.66, '#a58c71');
-  grad.addColorStop(1, '#596e5d');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-  function rect(x, y, a, b, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, a, b);
-  }
-  for (let i = 0; i < 55; i++) rect((i * 71 + 31) % w, (i * 17 + 9) % 53, 1, 1, '#bcb59c');
-  for (let dy = -14; dy < 15; dy++) {
-    const half = Math.floor(Math.sqrt(210 - dy * dy));
-    rect(335 - half, 34 + dy, half * 2, 1, '#e1c68f');
-  }
-  function ridge(base, amp, step, color, phase) {
-    for (let x = 0; x < w; x += step) {
-      const peak = Math.abs(Math.sin(x * .017 + phase) * .61 + Math.sin(x * .048 + phase) * .39);
-      const y = base - Math.round(peak * amp);
-      rect(x, y, step, h - y, color);
-    }
-  }
-  ridge(89, 52, 3, '#687977', .5);
-  ridge(99, 33, 2, '#4c6861', 1.3);
-  const tower = '#435853';
-  rect(284, 60, 18, 42, tower);
-  rect(282, 57, 22, 7, tower);
-  rect(284, 52, 3, 7, tower);
-  rect(291, 51, 3, 7, tower);
-  rect(299, 53, 3, 7, tower);
-  rect(303, 76, 10, 25, tower);
-  rect(289, 66, 2, 6, '#b09b72');
-  for (let layer = 0; layer < 2; layer++) {
-    const color = layer ? '#263f37' : '#38544b';
-    const base = layer ? 112 : 103;
-    for (let n = 0; n < 33; n++) {
-      const x = (n * 37 + layer * 19) % w, ht = 9 + ((n * 19) % 25);
-      for (let y = 0; y < ht; y += 2) {
-        const half = Math.floor(y * .22) + (y % 8 === 0 ? 1 : 0);
-        rect(x - half, base - ht + y, 2 * half + 1, 2, color);
-      }
-    }
-  }
-  ridge(119, 10, 2, '#263b30', .4);
-  rect(0, 120, w, 8, '#1d3028');
-  const art = JSON.parse(document.querySelector('#hero-art').textContent);
-  art.rows.forEach((row, y) => [...row].forEach((v, x) => {
-    if (v !== '.') rect(307 + x * 2, 78 + y * 2, 2, 2, art.colors[Number(v)]);
-  }));
-}
 function cover() {
-  return '<section class="hero"><canvas aria-hidden="true" width="400" height="128" id="landscape"></canvas><div><span class="eyebrow">铁甲战士 · 三章冒险</span><h1>登塔档案</h1><p>查阅牌面、追踪敌人招式，了解每一步如何结算。</p><a class="action" href="' +
+  return '<section class="hero">' + document.querySelector('#archive-cover').innerHTML + '<div><span class="eyebrow">铁甲战士 · 三章冒险</span><h1>登塔档案</h1><p>查阅牌面、追踪敌人招式，了解每一步如何结算。</p><a class="action" href="' +
       groupUrl('cards') + '">查阅卡牌</a><a class="action secondary" href="' + entryUrl('turn') +
       '">回合结算</a></div></section>';
 }
@@ -119,7 +63,6 @@ function home() {
       '</div></section><section class="sect"><div class="sectionhead"><h2>机制手册</h2><a href="' +
       groupUrl('rules') + '">全部机制</a></div><div class="rulegrid">' +
       ['turn', 'events-order', 'rewards', 'maps'].map(ruleTile).join('') + '</div></section>';
-  landscape();
 }
 function results(list) {
   return list.length ? '<div class="results">' +

@@ -2,9 +2,9 @@
 
 #include <algorithm>
 #include <iterator>
+#include <list>
 #include <string_view>
 
-#include "view/chapter_art.h"
 #include "view/ui.h"
 
 namespace arena {
@@ -21,7 +21,7 @@ bool Tile(DrawNode*& ink, const char* file, int columns, int rows, int index, in
   cocos2d::Rect uv((index % columns) * cw + (cw - sw) / 2, (index / columns) * ch + (ch - sh) / 2,
                    sw, sh);
   auto* sprite = cocos2d::Sprite::createWithTexture(texture, uv);
-  texture->setAliasTexParameters();
+  texture->setAntiAliasTexParameters();
   sprite->setScale(scale);
   sprite->setPosition(x + w / 2.f, y + h / 2.f);
   auto* page = ink->getParent();
@@ -31,26 +31,41 @@ bool Tile(DrawNode*& ink, const char* file, int columns, int rows, int index, in
   page->addChild(ink);
   return true;
 }
+void Backdrop(DrawNode*& ink, const char* group, int index, int x, int y, int w, int h) {
+  const auto file = cocos2d::StringUtils::format("adventure/%s/%02d.png", group, index);
+  // The timeline displays several illustrations together. Keep the current spread warm
+  // while allowing a long campaign to release full-screen textures from earlier rooms.
+  static std::list<std::string> recent;
+  if (recent.empty() || recent.front() != file) {
+    recent.remove(file);
+    recent.push_front(file);
+    if (recent.size() > 6) {
+      cocos2d::Director::getInstance()->getTextureCache()->removeTextureForKey(recent.back());
+      recent.pop_back();
+    }
+  }
+  Tile(ink, file.c_str(), 1, 1, 0, x, y, w, h);
+}
 }  // namespace
 void Landscape(DrawNode*& c, Illustration theme, int x, int y, int w, int h) {
-  Tile(c, "adventure/scenes.png", 4, 4, int(theme), x, y, w, h);
+  Backdrop(c, "scenes", int(theme), x, y, w, h);
 }
 void HeroArt(DrawNode*& c, int cx, int baseline, int w, int h) {
-  if (!Tile(c, "adventure/hero.png", 1, 1, 0, cx - w / 2, baseline, w, h, true))
-    IroncladArt(c, cx, baseline, std::max(1, std::min(w / 22, h / 18)));
+  Tile(c, "adventure/hero.png", 1, 1, 0, cx - w / 2, baseline, w, h, true);
 }
 void CardPicture(DrawNode*& c, int index, int x, int y, int w, int h) {
-  if (index == int(act::Card::AscendersBane)) index = int(act::Card::BadLuck);
-  Tile(c, "adventure/cards.png", 8, 5, index, x, y, w, h);
+  if (index == int(act::Card::Count)) {
+    Landscape(c, Illustration::Venom, x, y, w, h);
+    return;
+  }
+  // The compact fan, shop thumbnails and enlarged cards have different aspect ratios.
+  // Continue the SVG's flat ink color to the edge and keep its whole silhouette visible.
+  Box(c, x, y, w, h, 0x203039);
+  Tile(c, "adventure/cards.png", 8, 5, index, x, y, w, h, true);
 }
 void ItemPicture(DrawNode*& c, int index, int x, int y, int size) {
   Tile(c, "adventure/items.png", 6, 5, index, x, y, size, size, true);
 }
-namespace {
-void StoryTile(DrawNode*& c, int i, int x, int y, int w, int h) {
-  Tile(c, i < 30 ? "adventure/events-1.png" : "adventure/events-2.png", 6, 5, i % 30, x, y, w, h);
-}
-}  // namespace
 void EventScene(DrawNode*& c, const act::Event& event, int x, int y, int w, int h) {
   static constexpr std::string_view names[]{"丛林迷宫奇遇",
                                             "真理石板",
@@ -108,13 +123,13 @@ void EventScene(DrawNode*& c, const act::Event& event, int x, int y, int w, int 
   if (it == std::end(names))
     Landscape(c, Illustration::Shrine, x, y, w, h);
   else
-    StoryTile(c, int(it - std::begin(names)), x, y, w, h);
+    Backdrop(c, "events", int(it - std::begin(names)), x, y, w, h);
 }
 void AncientScene(DrawNode*& c, int stage, int ancient, int x, int y, int w, int h) {
   if (stage == 1)
     Landscape(c, Illustration::Ancient, x, y, w, h);
   else
-    StoryTile(c, 52 + (stage - 2) * 3 + ancient, x, y, w, h);
+    Backdrop(c, "events", 52 + (stage - 2) * 3 + ancient, x, y, w, h);
 }
 unsigned RarityInk(act::Rarity r) {
   using R = act::Rarity;
@@ -132,129 +147,5 @@ unsigned RarityInk(act::Rarity r) {
     default:
       return 0xc5bba9;
   }
-}
-void EnemyArt(DrawNode*& c, const act::Monster& monster, int cx, int baseline, int w, int h) {
-  static constexpr std::string_view ids[]{"ASSASSIN_RUBY_RAIDER",
-                                          "AXE_RUBY_RAIDER",
-                                          "BRUTE_RUBY_RAIDER",
-                                          "BYGONE_EFFIGY",
-                                          "BYRDONIS",
-                                          "CALCIFIED_CULTIST",
-                                          "CEREMONIAL_BEAST",
-                                          "CORPSE_SLUG",
-                                          "CROSSBOW_RUBY_RAIDER",
-                                          "CUBEX_CONSTRUCT",
-                                          "DAMP_CULTIST",
-                                          "EYE_WITH_TEETH",
-                                          "FAT_GREMLIN",
-                                          "FLYCONID",
-                                          "FOGMOG",
-                                          "FOSSIL_STALKER",
-                                          "FUZZY_WURM_CRAWLER",
-                                          "GAS_BOMB",
-                                          "GREMLIN_MERC",
-                                          "HAUNTED_SHIP",
-                                          "INKLET",
-                                          "KIN_FOLLOWER",
-                                          "KIN_PRIEST",
-                                          "LAGAVULIN_MATRIARCH",
-                                          "LEAF_SLIME_M",
-                                          "LEAF_SLIME_S",
-                                          "LIVING_FOG",
-                                          "MAWLER",
-                                          "NIBBIT",
-                                          "PHANTASMAL_GARDENER",
-                                          "PHROG_PARASITE",
-                                          "PUNCH_CONSTRUCT",
-                                          "SEAPUNK",
-                                          "SEWER_CLAM",
-                                          "SHRINKER_BEETLE",
-                                          "SKULKING_COLONY",
-                                          "SLITHERING_STRANGLER",
-                                          "SLUDGE_SPINNER",
-                                          "SNAPPING_JAXFRUIT",
-                                          "SNEAKY_GREMLIN",
-                                          "SOUL_FYSH",
-                                          "TERROR_EEL",
-                                          "TOADPOLE",
-                                          "TRACKER_RUBY_RAIDER",
-                                          "TWIG_SLIME_M",
-                                          "TWIG_SLIME_S",
-                                          "TWO_TAILED_RAT",
-                                          "VANTOM",
-                                          "VINE_SHAMBLER",
-                                          "WATERFALL_GIANT",
-                                          "WRIGGLER",
-                                          "BOWLBUG_EGG",
-                                          "BOWLBUG_NECTAR",
-                                          "BOWLBUG_ROCK",
-                                          "BOWLBUG_SILK",
-                                          "CHOMPER",
-                                          "DECIMILLIPEDE_SEGMENT_BACK",
-                                          "DECIMILLIPEDE_SEGMENT_FRONT",
-                                          "DECIMILLIPEDE_SEGMENT_MIDDLE",
-                                          "ENTOMANCER",
-                                          "EXOSKELETON",
-                                          "HUNTER_KILLER",
-                                          "CRUSHER",
-                                          "ROCKET",
-                                          "INFESTED_PRISM",
-                                          "KNOWLEDGE_DEMON",
-                                          "LOUSE_PROGENITOR",
-                                          "MYTE",
-                                          "OVICOPTER",
-                                          "TOUGH_EGG",
-                                          "SLUMBERING_BEETLE",
-                                          "SPINY_TOAD",
-                                          "THE_INSATIABLE",
-                                          "PARAFRIGHT",
-                                          "THE_OBSCURA",
-                                          "THIEVING_HOPPER",
-                                          "TUNNELER",
-                                          "AXEBOT",
-                                          "DEVOTED_SCULPTOR",
-                                          "AEONGLASS",
-                                          "FABRICATOR",
-                                          "FROG_KNIGHT",
-                                          "GLOBE_HEAD",
-                                          "FLAIL_KNIGHT",
-                                          "MAGI_KNIGHT",
-                                          "SPECTRAL_KNIGHT",
-                                          "MECHA_KNIGHT",
-                                          "OWL_MAGISTRATE",
-                                          "QUEEN",
-                                          "TORCH_HEAD_AMALGAM",
-                                          "SCROLL_OF_BITING",
-                                          "SLIMED_BERSERKER",
-                                          "SOUL_NEXUS",
-                                          "TEST_SUBJECT",
-                                          "THE_FORGOTTEN",
-                                          "THE_LOST",
-                                          "LIVING_SHIELD",
-                                          "TURRET_OPERATOR",
-                                          "BIG_DUMMY"};
-  auto it = std::find(std::begin(ids), std::end(ids), std::string_view(monster.id));
-  if (it != std::end(ids)) {
-    int index = int(it - std::begin(ids));
-    const char* plates[]{"adventure/beasts-1.png", "adventure/beasts-2.png",
-                         "adventure/beasts-3.png", "adventure/beasts-4.png"};
-    if (Tile(c, plates[index / 25], 5, 5, index % 25, cx - w / 2, baseline, w, h, true)) return;
-  }
-  MonsterArt(c, monster, cx, baseline, std::max(1, std::min(h / 18, w / 22)));
-}
-void Vellum(DrawNode* c, int x, int y, int w, int h) {
-  ui::Panel(c, x, y, w, h, 0xc4aa7e, 0x654c38);
-  for (int j = 2; j < h - 2; ++j) {
-    unsigned v = (j * 11u + 7) % 19;
-    Box(c, x + 1, y + j, 2 + v % 4, 1, 0xa58763);
-    Box(c, x + w - 4 - v % 3, y + j, 3 + v % 3, 1, 0xb19971);
-  }
-  for (int i = 0; i < w * h / 95; ++i) {
-    unsigned a = unsigned(i + 1) * 2654435761u, b = (a ^ (a >> 15)) * 2246822519u;
-    Box(c, x + 5 + a % unsigned(w - 12), y + 3 + b % unsigned(h - 7), 1 + (b >> 16) % 4, 1,
-        i % 3 ? 0xbba278 : 0xcfb68b);
-  }
-  Box(c, x + 6, y + 3, w - 12, 1, 0x9b805d);
-  Box(c, x + 7, y + h - 4, w - 14, 1, 0xe0c99d);
 }
 }  // namespace arena

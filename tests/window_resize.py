@@ -4,8 +4,10 @@ import ctypes
 from ctypes import wintypes
 import os
 from pathlib import Path
+import re
 import tempfile
 
+from chapter_gui import choose_road
 from game_window import game_window, until
 
 
@@ -40,7 +42,11 @@ def run(exe):
                     w.observe(["page=1"])
                     w.click(149, 203)
                     w.observe(["page=2"])
-                    w.click(550, 26)
+                    w.click(150, 87)  # Compact difficulty selector on a wide viewport.
+                    w.observe(["asc=1"])
+                    w.click(22, 87)
+                    w.observe(["asc=0"])
+                    w.click(574, 25)  # Start in the lower-right corner.
                     w.observe(["ACT1 NEOW"])
                 else:
                     w.click(380, 251)
@@ -48,12 +54,16 @@ def run(exe):
             restored = w.bounds()[2:]
             user.ShowWindow(w.hwnd, 3)
             until(lambda: user.IsZoomed(w.hwnd), bool)
-            w.click(475, 343)
+            w.click(475, 342)  # Floating deck control on the fork.
             w.observe(["ACT1 DECK"])
             user.ShowWindow(w.hwnd, 9)
             until(lambda: w.bounds()[2:], lambda s: s == restored)
             w.click(568, 298)
-            w.observe(["ACT1 MAP"])
+            state = w.observe(["ACT1 MAP", " e"])
+            first = re.search(r" e(\d+)=", state)
+            assert first, state
+            choose_road(w, int(first[1]))
+            w.observe(["ACT1 FIGHT", "floor=2"])
     print("PASS: native resize border, wide and tall mouse input, maximize and restore")
 
 
