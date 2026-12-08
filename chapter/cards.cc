@@ -1,6 +1,17 @@
 #include "chapter/model.h"
 
+#include "chapter/poison_cards.h"
+
 namespace act {
+const char* Name(Character c) {
+  static const char* names[]{"铁甲战士", "瘴医"};
+  return names[int(c)];
+}
+const char* CharacterTip(Character c) {
+  static const char* tips[]{"以力量与格挡正面碾压，燃烧之血每次胜利回复 6 点生命。",
+                            "以中毒绕过护盾削弱敌人，自毒换取卡牌与格挡。"};
+  return tips[int(c)];
+}
 const char* AncientName(int stage, int index) {
   static const char* names[]{"欧洛巴斯", "佩尔", "特兹卡塔拉", "诺奴佩普", "坦克斯", "瓦库"};
   return stage == 1 ? "涅奥" : names[(stage - 2) * 3 + index];
@@ -58,6 +69,10 @@ Rarity Grade(Card c) {
     case Card::Strategy:
     case Card::Scrawl:
       return G::Rare;
+    case Card::Pandemic:
+    case Card::VenomMastery:
+    case Card::UndyingMiasma:
+      return G::Rare;
     case Card::Inflame:
     case Card::Trance:
     case Card::Uppercut:
@@ -70,6 +85,15 @@ Rarity Grade(Card c) {
     case Card::Finesse:
     case Card::Flash:
       return G::Uncommon;
+    case Card::Catalyze:
+    case Card::Detonate:
+    case Card::VenomSpray:
+    case Card::Plague:
+    case Card::ToxicBlood:
+    case Card::Symbiosis:
+      return G::Uncommon;
+    case Card::PoisonBoil:
+      return G::Status;
     default:
       return G::Common;
   }
@@ -135,15 +159,59 @@ const CardDef& Def(Card c) {
       {"开悟", 0, A::None, "手中超过 1 费的牌本回合降到 1，消耗", "降费持续本场战斗，消耗"},
       {"进阶之灾", 99, A::None, "无法打出或移除。虚无：回合末在手中时消耗。",
        "无法打出或移除。虚无。"},
+      // Miasma pool. 卡面文字由 poison_cards.cc 的 Describe 生成，
+      // 这里的 base/upgraded 只是 Description() 不会走到的占位
+      // （Description() 对毒牌直接转发到 Describe()）。保留它们是为了让
+      // Def() 表保持「一张牌一行」的整齐形状，方便对照 Card 枚举读。
+      {"淬毒", 1, A::Enemy, "施加 4 层中毒", "施加 6 层中毒"},
+      {"毒刃", 1, A::Enemy, "伤害 5，施加 2 层中毒", "伤害 7，施加 3 层中毒"},
+      {"瘴气", 1, A::All, "全体施加 2 层中毒", "全体施加 3 层中毒"},
+      {"腐蚀", 1, A::Enemy, "施加 3 层中毒；若已中毒再 +2", "施加 4 层；再 +3"},
+      {"蒸馏", 1, A::Enemy, "取走 3 层中毒，获得 5 格挡", "取走 3 层，获得 8 格挡"},
+      {"毒雾护体", 1, A::None, "格挡 8，本回合攻击你的敌人中毒 2", "格挡 11，中毒 3"},
+      {"催化", 1, A::Enemy, "目标中毒层数 ×2，消耗", "目标中毒层数 ×3，消耗"},
+      {"引爆", 2, A::Enemy, "立即结算未来 3 回合的毒伤，消耗", "结算 4 回合，消耗"},
+      {"毒液喷溅", 2, A::All, "全体伤害 6 并施加 3 层中毒", "全体伤害 8 并施加 4 层"},
+      {"瘴疠", 2, A::All, "全体 2 层中毒，每名敌人给 3 格挡", "全体 3 层，每名 4 格挡"},
+      {"毒血", 1, A::None, "自身中毒 2 层，抽 2 张", "自身中毒 2 层，抽 3 张"},
+      {"共生", 1, A::None, "失去 4 生命，每次施毒额外 +1", "失去 2 生命，每次施毒 +1"},
+      {"瘟疫", 3, A::All, "全体 5 层中毒；毒死的敌人传染", "全体 6 层中毒；毒死传染"},
+      {"万毒归宗", 2, A::None, "每次施毒额外 +1 层", "每次施毒额外 +2 层"},
+      {"不死瘴", 3, A::None, "回合末随机施毒，自身毒伤 -1", "随机施毒，自身毒伤 -2"},
+      {"毒疮", 99, A::None, "状态。回合末在手中时自身中毒 2 层", "状态。自身中毒 2 层"},
   };
   static_assert(std::size(cards) == int(Card::Count));
   return cards[static_cast<int>(c)];
 }
 string Name(Copy c) { return string(Def(c.kind).name) + (c.plus ? "+" : ""); }
-string Description(Copy c) { return c.plus ? Def(c.kind).upgraded : Def(c.kind).base; }
+
+namespace {
+// Card 的毒牌段与 PoisonCard 一一对应（两个枚举的声明顺序一致，
+// 由下面的 static_assert 绑定）。这样 poison_cards.cc 的效果表就是唯一真相：
+// 改 Spec() 里的数值，卡面文字自动跟着变，不存在"表改了文案没改"的漂移。
+PoisonCard AsPoisonCard(Card c) { return PoisonCard(int(c) - int(Card::Quench)); }
+
+static_assert(int(Card::PoisonBoil) - int(Card::Quench) + 1 == int(PoisonCard::Count),
+              "Card 的毒牌段长度必须与 PoisonCard::Count 一致");
+}  // namespace
+
+string Description(Copy c) {
+  if (IsPoisonCard(c.kind)) return Describe(AsPoisonCard(c.kind), c.plus);
+  return c.plus ? Def(c.kind).upgraded : Def(c.kind).base;
+}
 bool Upgradeable(Copy c) { return !c.plus && Def(c.kind).cost != 99; }
-vector<Card> RewardPool() {
+bool IsPoisonCard(Card c) {
+  return int(c) >= int(Card::Quench) && int(c) <= int(Card::PoisonBoil);
+}
+vector<Card> RewardPool(Character who) {
   vector<Card> v;
+  if (who == Character::Miasma) {
+    for (int i = int(Card::Quench); i <= int(Card::PoisonBoil); ++i) {
+      // 毒疮是状态牌，不能进奖励池。
+      if (Grade(Card(i)) != Rarity::Status) v.push_back(Card(i));
+    }
+    return v;
+  }
   for (int i = int(Card::Anger); i <= int(Card::DemonForm); ++i) v.push_back(Card(i));
   v.insert(v.end(), {Card::Impervious, Card::Offering, Card::FiendFire});
   return v;
@@ -153,7 +221,7 @@ const char* Name(Relic r) {
       "燃烧之血",       "金刚杵", "锚",       "准备背包",   "铜制鳞片", "弹珠袋",
       "草莓",           "灯笼",   "奥利哈钢", "自成型黏土", "开心小花", "小血瓶",
       "会员卡",         "梨",     "芒果",     "李家华夫饼", "锚？？？", "芒果？？？",
-      "奥利哈钢？？？", "大蘑菇", "芳香蘑菇", "王室猛毒",   "迷失鬼火"};
+      "奥利哈钢？？？", "大蘑菇", "芳香蘑菇", "王室猛毒",   "迷失鬼火", "瘴气之心"};
   static_assert(std::size(names) == int(Relic::Count));
   return names[int(r)];
 }
@@ -180,7 +248,8 @@ const char* Description(Relic r) {
                             "生命上限增加 20，每场开战少抽 2 张",
                             "拾取时失去 15 生命，随机升级两张牌",
                             "开战失去 4 生命",
-                            "每打出一张能力牌，对所有敌人造成 8 伤害"};
+                            "每打出一张能力牌，对所有敌人造成 8 伤害",
+                            "每场战斗开始时，给予所有敌人 2 层中毒；战斗获胜后回复 4 生命"};
   static_assert(std::size(text) == int(Relic::Count));
   return text[int(r)];
 }

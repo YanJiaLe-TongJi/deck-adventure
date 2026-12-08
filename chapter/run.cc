@@ -30,7 +30,15 @@ int RelicPrice(Relic item) {
   if (item == Relic::Membership || item == Relic::Waffle) return 200;
   return 175;
 }
-Relic RollRelic(Run& r, Relic excluded = Relic::Blood) {
+// 初始遗物按角色分：铁甲是燃烧之血，瘴医是瘴气之心。两件都不进随机池
+// （遍历范围只到 Relic::Mango），所以这里的回退值必须跟着角色走。
+// 定义放在匿名命名空间之外，视图层的准备页也要用它。
+Relic RollRelic(Run& r, Relic excluded);
+Relic RollRelic(Run& r) {
+  return RollRelic(r, StartingRelic(r.player.character));
+}
+// 商店一次摆三件遗物，第二件要额外避开第一件，所以保留一个能多排除一件的重载。
+Relic RollRelic(Run& r, Relic excluded) {
   int roll = r.rng.Below(100), price = roll < 50 ? 175 : roll < 83 ? 225 : 275;
   vector<Relic> eligible, tier;
   for (int i = int(Relic::Vajra); i <= int(Relic::Mango); ++i) {
@@ -40,16 +48,21 @@ Relic RollRelic(Run& r, Relic excluded = Relic::Blood) {
     if (RelicPrice(item) == price) tier.push_back(item);
   }
   auto& pool = tier.empty() ? eligible : tier;
-  return pool.empty() ? Relic::Blood : pool[r.rng.Below(int(pool.size()))];
+  return pool.empty() ? excluded : pool[r.rng.Below(int(pool.size()))];
 }
 enum class Slot { Any, Attack, Skill, Power };
 Slot Type(Card c) {
-  if (c == Card::DemonForm || c == Card::Inflame) return Slot::Power;
+  // 能力牌（打出后留在场上的持久效果）必须在这里登记。
+  // 漏登记会被当成 Skill：既有"瘴气"状态下禁打技能牌的规则会误伤它，
+  // 而且奖励池的类型筛选（"获得一张能力牌"）也筛不到。
+  if (c == Card::DemonForm || c == Card::Inflame || c == Card::Pandemic ||
+      c == Card::VenomMastery || c == Card::UndyingMiasma)
+    return Slot::Power;
   return Def(c).aim == Aim::None ? Slot::Skill : Slot::Attack;
 }
 Card PickCard(Run& r, Rarity rarity, Slot slot) {
   vector<Card> pool;
-  for (auto c : RewardPool())
+  for (auto c : RewardPool(r.player.character))
     if ((slot == Slot::Any || slot == Type(c)) &&
         std::find(r.offer.begin(), r.offer.end(), c) == r.offer.end())
       pool.push_back(c);
@@ -267,7 +280,7 @@ void Select(Run& r, int i) {
     r.last = "移除了 " + old;
   }
   if (r.selection == E::Transform) {
-    auto pool = RewardPool();
+    auto pool = RewardPool(r.player.character);
     pool.erase(std::remove(pool.begin(), pool.end(), deck[i].kind), pool.end());
     deck[i] = Copy{pool[r.rng.Below(static_cast<int>(pool.size()))]}.AsNew(r.player.last_acquired);
     r.last = old + " 变化为 " + Name(deck[i]);
@@ -276,6 +289,10 @@ void Select(Run& r, int i) {
 }
 }  // namespace
 
+Relic StartingRelic(Character who) {
+  return who == Character::Miasma ? Relic::VenomHeart : Relic::Blood;
+}
+
 Region StartingRegion(std::uint64_t seed) {
   Random region_rng{seed};
   return region_rng.Below(2) ? Region::Grove : Region::Docks;
@@ -283,10 +300,15 @@ Region StartingRegion(std::uint64_t seed) {
 Run Start(std::uint64_t seed, int ascension) {
   return Start(seed, StartingRegion(seed), ascension);
 }
-Run Start(std::uint64_t seed, Region region, int ascension) {
+Run Start(std::uint64_t seed, int ascension, Character who) {
+  return Start(seed, StartingRegion(seed), ascension, who);
+}
+Run Start(std::uint64_t seed, Region region, int ascension, Character who) {
   Run r;
   if (ascension < 0 || ascension > kMaxAscension) throw std::invalid_argument("Invalid ascension");
   r.player.ascension = ascension;
+  r.player.character = who;
+  r.player.relics = {StartingRelic(who)};
   if (ascension >= 7) r.rare_offset = -500;
   r.seed = seed;
   r.origin = r.region = region;
@@ -295,12 +317,25 @@ Run Start(std::uint64_t seed, Region region, int ascension) {
   r.map = GenerateMap(map_rng, kRows, ascension);
   r.rng.state = map_rng.Next();
   r.boss = PickEncounter(r, Rank::Boss);
-  for (int i = 0; i < 5; ++i) r.player.AddCard({Card::Strike});
-  for (int i = 0; i < 4; ++i) r.player.AddCard({Card::Defend});
-  r.player.AddCard({Card::Bash});
-  if (ascension >= 5) r.player.AddCard({Card::AscendersBane});
+  // 初始牌组按角色分流：铁甲是打击/防御/重击，瘴医是淬毒/防御/瘴气。
+  // 瘴医起手必须带一张「立刻能打伤害」的牌（毒刃），否则前十张里没有一张
+  // 能在当回合造成伤害，前两场战斗会被小怪活活磨死 —— 实测就是卡在 29-33 层。
+  if (who == Character::Miasma) {
+    for (int i = 0; i < 4; ++i) r.player.AddCard({Card::Quench});
+    for (int i = 0; i < 4; ++i) r.player.AddCard({Card::Defend});
+    r.player.AddCard({Card::VenomBlade});
+    r.player.AddCard({Card::Miasma});
+  } else {
+    for (int i = 0; i < 5; ++i) r.player.AddCard({Card::Strike});
+    for (int i = 0; i < 4; ++i) r.player.AddCard({Card::Defend});
+    r.player.AddCard({Card::Bash});
+  }
+  // 进阶之灾对瘴医是毒疮：同样是「留在手里就付出代价」的诅咒，
+  // 但把代价换成自毒，和角色主题一致。
+  if (ascension >= 5)
+    r.player.AddCard({who == Character::Miasma ? Card::PoisonBoil : Card::AscendersBane});
   r.prize = RollRelic(r);
-  r.last = "铁甲战士抵达涅奥的居所";
+  r.last = string(Name(who)) + "抵达涅奥的居所";
   return r;
 }
 int Floor(const Run& r) { return (r.stage == 1 ? 0 : r.stage == 2 ? 17 : 33) + r.row + 2; }
@@ -361,7 +396,13 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   }
   if (r.fight.outcome != Outcome::Won) return true;
   ++r.battles;
-  const int healed = std::min(6, r.player.max_hp - r.player.hp);
+  // 战后回复来自初始遗物：铁甲的燃烧之血回 6，瘴医的瘴气之心不回血。
+  // 续航：燃烧之血每战回 6 血，这是长线生存的地基。
+  // 瘴气之心改成每战回 4 血 —— 数值比铁甲低，但换来开局全体 2 层毒。
+  // 没有这 4 点，瘴医会在第二章被逐场磨死（实测卡在 33 层 Boss 前）。
+  const bool heals = r.player.Has(Relic::Blood) || r.player.Has(Relic::VenomHeart);
+  const int heal_relic = heals ? (r.player.Has(Relic::Blood) ? 6 : 4) : 0;
+  const int healed = std::min(heal_relic, r.player.max_hp - r.player.hp);
   r.loot = {};
   r.loot.healed = healed;
   r.player.hp += healed;
@@ -389,8 +430,9 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   const int gold = minimum + r.rng.Below(maximum - minimum + 1);
   r.loot.gold = gold;
   r.player.gold += gold;
-  r.last =
-      "获得 " + std::to_string(gold) + " 金  ·  燃烧之血回复 " + std::to_string(healed) + " 生命";
+  // 文案跟着实际生效的遗物走：瘴医没有燃烧之血，不该显示「回复 0 生命」。
+  r.last = "获得 " + std::to_string(gold) + " 金";
+  if (healed > 0) r.last += "  ·  燃烧之血回复 " + std::to_string(healed) + " 生命";
   if (elite) {
     ++r.elites;
     const auto relic = RollRelic(r);
@@ -596,7 +638,7 @@ bool Choose(Run& r, int i) {
       case E::RandomCard:
       case E::PowerCard:
       case E::ZeroCard: {
-        auto pool = RewardPool();
+        auto pool = RewardPool(r.player.character);
         if (c.type != E::RandomCard)
           pool.erase(std::remove_if(pool.begin(), pool.end(),
                                     [&](Card k) {

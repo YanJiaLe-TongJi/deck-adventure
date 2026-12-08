@@ -342,7 +342,7 @@ class ChapterScene final : public cocos2d::Scene {
       std::ostringstream encoded;
       string result;
       Run verified;
-      if (!WriteWinningRun(encoded, value, region_, 32, result, ascension_)) {
+      if (!WriteWinningRun(encoded, value, region_, 32, result, ascension_, character_)) {
         notice_ = "此种子在本次搜索预算内未找到胜线";
         Render();
         return;
@@ -365,7 +365,7 @@ class ChapterScene final : public cocos2d::Scene {
     selected_column_ = -1;
     route_page_ = 0;
     log_.clear();
-    run_ = Start(value, ascension_);
+    run_ = Start(value, ascension_, character_);
     have_run_ = true;
     menu_ = editing_ = inventory_ = false;
     tab_ = page_num_ = 0;
@@ -1068,7 +1068,7 @@ class ChapterScene final : public cocos2d::Scene {
     DisplayText("登 塔 之 旅", 320, 237, 43, 0xffe7b7);
     Box(canvas_, 243, 206, 50, 1, 0xc79b60);
     Box(canvas_, 347, 206, 50, 1, 0xc79b60);
-    T("铁甲战士", 320, 206, 11, white, Align::kCenter);
+    T(Name(character_), 320, 206, 11, white, Align::kCenter);
     auto items = HomeItems();
     for (int i = 0; i < int(items.size()); ++i) {
       int y = HomeY(i);
@@ -1087,7 +1087,7 @@ class ChapterScene final : public cocos2d::Scene {
   void Modes() {
     DisplayText("单人模式", 320, 310, 25, gold);
     const char* names[]{"标准冒险", "胜线回放", "单场训练"};
-    const char* desc[]{"扮演铁甲战士，挑战三章首领。", "从指定开局逐步观看通关路线。",
+    const char* desc[]{"扮演所选角色，挑战三章首领。", "从指定开局逐步观看通关路线。",
                        "练习出牌，查看战斗胜线。"};
     const unsigned tones[]{0x574535, 0x354952, 0x4b3943};
     for (int i = 0; i < 3; ++i) {
@@ -1261,13 +1261,24 @@ class ChapterScene final : public cocos2d::Scene {
     notice_.clear();
     Render();
   }
+  // 角色只在准备页切换，切换后种子不变：同一个种子在不同角色下是两局
+  // 不同的冒险（开局牌组、初始遗物、奖励池都不一样）。
+  void ChangeCharacter(int delta) {
+    const int count = int(Character::Count);
+    character_ = Character((int(character_) + delta + count) % count);
+    notice_.clear();
+    Render();
+  }
   void Prepare() {
     const bool locked = ascension_ > save_.Unlocked();
     Glass(12, 238, 148, 74);
     Box(canvas_, 12, 238, 2, 74, 0xb89b68);
-    T("铁甲战士", 21, 295, 16, white);
+    T(Name(character_), 21, 295, 16, white);
     T("80 生命   ·   99 金", 22, 274, 10, blue);
-    T("燃烧之血 · 战后回复 6 生命", 22, 253, 9, gold);
+    T(string(Name(StartingRelic(character_))) + " · " + Description(StartingRelic(character_)), 22,
+      253, 9, gold);
+    HudButton(116, 240, 19, 17, "‹", [this] { ChangeCharacter(-1); });
+    HudButton(139, 240, 19, 17, "›", [this] { ChangeCharacter(1); });
     Glass(12, 327, 149, 24);
     T("种子", 19, 339, 9, muted);
     HudButton(
@@ -2623,7 +2634,9 @@ class ChapterScene final : public cocos2d::Scene {
     if (!hwnd_) EnumThreadWindows(GetCurrentThreadId(), FindGame, reinterpret_cast<LPARAM>(&hwnd_));
     if (hwnd_ &&
         std::wstring_view(GetCommandLineW()).find(L"--gui-test") == std::wstring_view::npos) {
-      std::wstring title = L"Deck Adventure  |  铁甲战士 · 登塔之旅";
+      const Character shown = menu_ ? character_ : run_.player.character;
+      const wchar_t* who = shown == Character::Miasma ? L"瘴医" : L"铁甲战士";
+      std::wstring title = L"Deck Adventure  |  " + std::wstring(who) + L" · 登塔之旅";
       if (!menu_)
         title += (std::wstring(L" · 第 ") + std::to_wstring(run_.stage) + L" 章") + L" · 第 " +
                  std::to_wstring(Floor(run_)) + L" 层";
@@ -2735,6 +2748,7 @@ class ChapterScene final : public cocos2d::Scene {
   bool replaying_ = false, autoplay_ = false;
   float elapsed_ = 0;
   int ascension_ = 0;
+  Character character_ = Character::Ironclad;
   Region region_ = Region::Grove;
   bool menu_ = true, editing_ = false, have_run_ = false, inventory_ = false;
   int page_num_ = 0, tab_ = 0, target_ = 0, tick_ = 0;

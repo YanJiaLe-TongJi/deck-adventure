@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-base",
+      "description": "Windows + MSVC + Ninja 的公共基座，不要直接选它。",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl.exe",
+        "CMAKE_CXX_COMPILER": "cl.exe",
+        "BUILD_TESTING": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "x86-debug",
+      "displayName": "Win32 Debug（带图形，能看画面）",
+      "description": "Cocos2d-x 4.0 的 Windows 预编译库只有 32 位，必须 x86。",
+      "inherits": "windows-base",
+      "architecture": { "value": "x86", "strategy": "external" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DECK_BUILD_GAME": "ON"
+      }
+    },
+    {
+      "name": "x86-release",
+      "displayName": "Win32 Release（带图形，交付用）",
+      "inherits": "x86-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "headless-debug",
+      "displayName": "纯逻辑层 Debug（不编引擎，秒级）",
+      "inherits": "windows-base",
+      "architecture": { "value": "x86", "strategy": "external" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DECK_BUILD_GAME": "OFF"
+      }
+    },
+    {
+      "name": "headless-release",
+      "displayName": "纯逻辑层 Release（跑测试用）",
+      "inherits": "headless-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "x86-debug", "configurePreset": "x86-debug" },
+    { "name": "x86-release", "configurePreset": "x86-release" },
+    { "name": "headless-debug", "configurePreset": "headless-debug" },
+    { "name": "headless-release", "configurePreset": "headless-release" }
+  ],
+  "testPresets": [
+    {
+      "name": "headless-release",
+      "configurePreset": "headless-release",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

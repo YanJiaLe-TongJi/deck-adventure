@@ -46,7 +46,8 @@ if(MSVC)
   target_compile_options(battle_core PUBLIC /utf-8)
 endif()
 add_library(chapter STATIC chapter/map.cc chapter/cards.cc chapter/bestiary.cc chapter/combat.cc
-  chapter/events.cc chapter/run.cc chapter/advisor.cc chapter/replay.cc)
+  chapter/events.cc chapter/run.cc chapter/advisor.cc chapter/replay.cc chapter/poison.cc
+  chapter/poison_cards.cc chapter/poison_bridge.cc)
 target_include_directories(chapter PUBLIC "${PROJECT_SOURCE_DIR}")
 target_compile_features(chapter PUBLIC cxx_std_17)
 if(MSVC)

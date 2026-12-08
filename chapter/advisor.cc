@@ -34,6 +34,29 @@ double Value(const Fight& f) {
   value += (f.strength * 3.5 + f.demon * 7.5) * std::min(4.0, 0.6 + max_hp / 33.0);
   if (f.sand > 0) value -= f.sand == 1 ? 250 : f.sand == 2 ? 60 : 0;
   value += f.hand.size() * 0.09 + f.energy * 0.04;
+  // 毒层是延迟伤害：每回合结算「当前层数」的伤害，然后层数衰减 1，
+  // 所以 n 层的总伤害是 n + (n-1) + ... + 1 = n(n+1)/2，不是 n。
+  // 之前按每层 0.85 估，4 层只值 3.4 分（真实 10 分），求解器自然把淬毒当空过。
+  // 护盾会吃掉一部分，所以打完折 0.9；同时不能超过敌人剩余血量（溢出伤害无意义）。
+  double poison_damage = 0;
+  for (const auto& e : f.foes) {
+    if (!e.Alive()) continue;
+    const int n = e.poison;
+    const double total = 0.9 * n * (n + 1) / 2.0;
+    const double capped = std::min(total, double(e.hp + e.block));
+    poison_damage += capped;
+    // 瘟疫让毒死的敌人把层数传给同伴，残局里价值更高。
+    if (f.pandemic > 0) poison_damage += 0.4 * capped;
+  }
+  value += poison_damage * (max_hp <= 16 && alive == 1 ? 1.25 : 1.0);
+  // 自身毒层同样是三角和，穿透护盾、每回合固定掉血；不死瘴能抵掉一部分。
+  {
+    const int n = std::min(f.poison, 20);
+    value -= 0.9 * n * (n + 1) / 2.0 * (f.undying > 0 ? 0.55 : 1.0);
+  }
+  // 持续型能力按「还剩几回合能吃到」估，粗略折算成固定分。
+  value += f.venom * 6.0 + f.symbiosis * 5.0 + f.undying * 7.0 + f.pandemic * 9.0;
+  value += std::min(f.poison_attackers, 6) * 1.2;
   return value;
 }
 struct Candidate {
@@ -90,6 +113,40 @@ int CardValue(Card c) {
       return 34;
     case Card::Defend:
       return 38;
+    // 瘴医牌池。估值口径和铁甲牌对齐（34~91），按「这张牌自己造成多少分」折算：
+    // 毒卡的价值来自毒层三角和（n(n+1)/2），1 费 4 层 = 10 分伤害，对标打击 6 伤。
+    case Card::Quench:
+      return 62;  // 淬毒：1 费 4 层
+    case Card::VenomBlade:
+      return 70;  // 毒刃：5 伤 + 2 层
+    case Card::Miasma:
+      return 66;  // 瘴气：1 费全体 2 层
+    case Card::Corrode:
+      return 69;  // 腐蚀：3 层，已中毒再 +2
+    case Card::Distill:
+      return 54;  // 蒸馏：3 层换 5 格挡
+    case Card::MiasmicWard:
+      return 72;  // 毒雾护体：1 费 8 格挡 + 攻击者 2 层
+    case Card::Catalyze:
+      return 79;  // 催化：毒层翻倍
+    case Card::Detonate:
+      return 77;  // 引爆：一次结算 3 回合
+    case Card::VenomSpray:
+      return 74;  // 毒液喷溅：全体 6 伤 + 3 层
+    case Card::Plague:
+      return 71;  // 瘴疠：全体 2 层 + 每敌格挡
+    case Card::ToxicBlood:
+      return 56;  // 毒血：自毒 2 抽 2
+    case Card::Symbiosis:
+      return 73;  // 共生：失 4 血换永久加成
+    case Card::Pandemic:
+      return 86;  // 瘟疫：毒死传染
+    case Card::VenomMastery:
+      return 84;  // 万毒归宗：所有施毒 +1
+    case Card::UndyingMiasma:
+      return 82;  // 不死瘴：回合末随机施毒
+    case Card::PoisonBoil:
+      return -20;  // 毒疮是诅咒，拿到就是负资产
     default:
       return -10;
   }

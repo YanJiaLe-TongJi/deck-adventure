@@ -1,4 +1,8 @@
 #include "chapter/model.h"
+#define POISON_TRACE 1
+
+#include "chapter/poison_bridge.h"
+#include "chapter/poison_cards.h"
 
 namespace act {
 namespace {
@@ -12,6 +16,7 @@ int Innate(const Enemy& e, const char* id) {
   return 0;
 }
 bool Skill(Card c) {
+  if (c == Card::MiasmicWard || c == Card::ToxicBlood || c == Card::Symbiosis) return true;
   return c == Card::Defend || c == Card::Shrug || c == Card::BloodWall || c == Card::Bloodletting ||
          c == Card::Trance || c == Card::Barrier || c == Card::Impervious || c == Card::Offering ||
          c == Card::Enlightenment || c == Card::Metamorphosis || c == Card::Finesse ||
@@ -315,6 +320,8 @@ void EndTurn(Fight& f, vector<int>* totals) {
     if (c.kind == Card::Disintegrate || c.kind == Card::Decay)
       HurtPlayer(f, Absorb(f.block, c.kind == Card::Decay ? 2 : 6));
     if (c.kind == Card::BadLuck) HurtPlayer(f, 13);
+    // 毒疮：留在手里就继续往自己身上灌毒。状态牌的代价延迟到回合末兑现。
+    if (c.kind == Card::PoisonBoil) f.poison += 2;
   }
   for (auto* pile : {&f.hand, &f.draw, &f.discard})
     for (auto& card : *pile) {
@@ -328,6 +335,9 @@ void EndTurn(Fight& f, vector<int>* totals) {
   f.hand.clear();
   if (!f.block) f.block = (Has(f, Relic::Orichalcum) ? 6 : 0) + (Has(f, Relic::FakeSteel) ? 3 : 0);
   HurtPlayer(f, Absorb(f.block, f.constrict));
+  // 自身毒：发作在自己回合末，先于敌人行动。走的是"发作"管道，
+  // 只按 block_percent 抵扣护盾，不吃 Absorb 的全额吸收。
+  TickSelfPoison(f);
   if (f.weak) --f.weak;
   // Vulnerable still modifies the incoming attack; new stacks start next turn.
   const bool had_vulnerable = f.vulnerable > 0;
@@ -335,13 +345,19 @@ void EndTurn(Fight& f, vector<int>* totals) {
   if (f.tangled) --f.tangled;
   if (f.smoggy) --f.smoggy;
   f.ringing = 0;
+  // 敌方毒：在自己回合末、敌人行动之前发作。顺序很关键 ——
+  // 毒先杀掉敌人，它这一回合就不会再出手；反过来玩家会白挨一刀。
+  TickEnemyPoison(f);
   for (int i = 0, n = static_cast<int>(f.foes.size()); i < n && f.outcome == Outcome::Active; ++i) {
     auto& e = f.foes[i];
     if (!e.Alive()) {
       if (Is(e, "EYE_WITH_TEETH") && f.foes.front().Alive()) e = CreateEnemy(f, e.model->id);
       continue;
     }
+    const int hp_before = f.hp;
     EnemyTurn(f, e, totals);
+    // 毒雾护体：本回合真正打到你身上的敌人吃一层毒。
+    if (f.hp < hp_before && f.poison_attackers > 0) PoisonEnemy(f, i, f.poison_attackers);
     Result(f);
   }
   if (had_vulnerable) --f.vulnerable;
@@ -351,12 +367,15 @@ void EndTurn(Fight& f, vector<int>* totals) {
   ++f.turn;
   f.block = f.clay;
   f.clay = f.thorns = f.played = f.skills_played = 0;
+  f.poison_attackers = 0;  // 毒雾护体只护这一回合
   for (auto& e : f.foes) {
     e.hit_this_turn = false;
     e.lost_this_turn = 0;
   }
   f.energy = 3;
   Flower(f);
+  // 不死瘴：回合末随机向一名存活敌人施毒，且减免自身毒伤（减免在 TickSelfPoison 里）。
+  TickUndyingMiasma(f);
   f.strength += f.demon;
   f.draw_locked = false;
   Draw(f, 5);
@@ -367,6 +386,7 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   Fight f;
   f.rng.state = seed;
   f.ascension = p.ascension;
+  f.character = p.character;
   f.hp = std::min(p.max_hp, p.hp + (p.Has(Relic::BloodVial) ? 2 : 0));
   f.max_hp = p.max_hp;
   f.relics = p.relics;
@@ -388,6 +408,9 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   if (p.Has(Relic::Anchor)) f.block += 10;
   if (p.Has(Relic::FakeAnchor)) f.block += 4;
   if (p.Has(Relic::Lantern)) ++f.energy;
+  // 瘴气之心：开战给全体上毒。放在抽牌前，毒层先落地，
+  // 第一回合的"毒先发作"才不会漏掉这一场。
+  if (p.Has(Relic::VenomHeart)) PoisonAllEnemies(f, 2);
   Draw(f, 5 + (p.Has(Relic::Bag) ? 2 : 0) - (p.Has(Relic::BigMushroom) ? 2 : 0));
   if (p.Has(Relic::RoyalPoison)) {
     HurtPlayer(f, 4);
@@ -418,6 +441,8 @@ string EnemyStatus(const Enemy& e) {
   add("盾", e.block);
   add("力", e.strength);
   add("易伤", e.vulnerable);
+  // 毒排在易伤之后：两者都是"受伤放大类"状态，放一起便于玩家对读。
+  add("毒", e.poison);
   add("弱", e.weak);
   add("滑", e.slippery);
   add("无实体", e.intangible);
@@ -503,6 +528,29 @@ bool Apply(Fight& f, Action a, vector<int>* totals) {
   bool discard = true;
   auto hit = [&](int n, int count = 1) { Attack(f, a.target, n, count, totals); };
   switch (card.kind) {
+    // 毒系卡牌统一走数据表解释器：这里只有一份转发，加牌不用改战斗代码。
+    case Card::Quench:
+    case Card::VenomBlade:
+    case Card::Miasma:
+    case Card::Corrode:
+    case Card::Distill:
+    case Card::MiasmicWard:
+    case Card::Catalyze:
+    case Card::Detonate:
+    case Card::VenomSpray:
+    case Card::Plague:
+    case Card::ToxicBlood:
+    case Card::Symbiosis:
+    case Card::Pandemic:
+    case Card::VenomMastery:
+    case Card::UndyingMiasma:
+    case Card::PoisonBoil: {
+      const PoisonCard poison_card = PoisonCard(int(card.kind) - int(Card::Quench));
+      FightContext ctx(f);
+      PlayCard(poison_card, card.plus, ctx, a.target);
+      if (Spec(poison_card).exhaust) discard = false;
+      break;
+    }
     case Card::Impervious:
       Guard(f, 30 + 10 * u);
       discard = false;
@@ -548,7 +596,7 @@ bool Apply(Fight& f, Action a, vector<int>* totals) {
       break;
     case Card::Metamorphosis: {
       vector<Card> pool;
-      for (auto k : RewardPool())
+      for (auto k : RewardPool(f.character))
         if (Def(k).aim != Aim::None) pool.push_back(k);
       for (int j = 0; j < 3 + 2 * u; ++j) {
         Copy made{pool[f.rng.Below(int(pool.size()))]};
@@ -665,4 +713,24 @@ bool Apply(Fight& f, Action a, vector<int>* totals) {
       Name(card) + (Def(card.kind).aim == Aim::Enemy ? " → " + f.foes[a.target].model->name : "");
   return true;
 }
+
+// ---------------------------------------------------------------------------
+// 战斗钩子 —— 毒子系统（poison_bridge.cc）通过这四个函数访问战斗内部。
+//
+// 为什么用钩子而不是把 Draw/HurtPlayer/DamageEnemy/Result 直接暴露：
+// 这四个函数都在匿名命名空间里，是"只有本文件能改战斗状态"的封装。
+// 毒子系统要复用它们，又不该把封装拆掉 —— 钩子就是那道窄门：
+// 对外只多四个符号，对内仍然只有 combat.cc 能碰 Fight 的细节。
+// ---------------------------------------------------------------------------
+void HookDrawCards(Fight& f, int count) { Draw(f, count); }
+
+void HookHurtPlayer(Fight& f, int amount) { HurtPlayer(f, amount); }
+
+void HookResolveDeaths(Fight& f) { Result(f); }
+
+void HookDamageEnemy(Fight& f, int index, int amount) {
+  if (index < 0 || index >= int(f.foes.size())) return;
+  DamageEnemy(f, f.foes[index], amount, nullptr);
+}
+
 }  // namespace act

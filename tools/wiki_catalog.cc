@@ -55,11 +55,16 @@ string Join(const vector<string>& parts, const string& sep) {
   return out;
 }
 void Items() {
-  auto pool = RewardPool();
+  // 两个职业各有一份奖励池；图鉴要把来源分开写，否则瘴医的卡会被
+  // 标成铁甲战士的奖励牌。
+  auto ironclad_pool = RewardPool(Character::Ironclad);
+  auto miasma_pool = RewardPool(Character::Miasma);
   for (int i = 0; i < int(Card::Count); ++i) {
     Card c = Card(i);
     auto& def = Def(c);
-    Entry("cards", CardId(c), def.name, Name(Grade(c)), def.base);
+    // 毒牌的卡面文字由效果表生成，Def 里的 base/upgraded 是占位；
+    // 图鉴要与游戏内卡面一致，所以同样走 Description()。
+    Entry("cards", CardId(c), def.name, Name(Grade(c)), Description({c, false}));
     Field("费用", def.cost == 99 ? "无法主动打出"
                   : def.cost < 0 ? "X · 消耗当前全部能量"
                                  : to_string(def.cost));
@@ -67,9 +72,16 @@ void Items() {
                       : def.aim == Aim::Enemy ? "一名敌人"
                                               : "无需选择敌方目标");
     if (c == Card::AscendersBane) Field("获取", "进阶 5 起加入铁甲战士的初始牌组。");
-    if (Upgradeable({c})) Field("升级效果", def.upgraded);
-    if (std::find(pool.begin(), pool.end(), c) != pool.end())
+    if (c == Card::PoisonBoil) Field("获取", "进阶 5 起加入瘴医的初始牌组。");
+    if (Upgradeable({c})) Field("升级效果", Description({c, true}));
+    const bool in_ironclad = std::find(ironclad_pool.begin(), ironclad_pool.end(), c) != ironclad_pool.end();
+    const bool in_miasma = std::find(miasma_pool.begin(), miasma_pool.end(), c) != miasma_pool.end();
+    if (in_ironclad && in_miasma)
+      Field("获取", "两个职业共有的奖励池；亦可在符合类型的商店货位中出现。");
+    else if (in_ironclad)
       Field("获取", "铁甲职业奖励池；亦可在符合类型的商店货位中出现。");
+    else if (in_miasma)
+      Field("获取", "瘴医职业奖励池；亦可在符合类型的商店货位中出现。");
     else if (c == Card::Finesse || c == Card::Flash || c == Card::Strategy || c == Card::Scrawl)
       Field("获取", "商店无色牌货位");
   }

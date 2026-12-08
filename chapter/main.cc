@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
 #endif
   const std::vector<std::filesystem::path> args(argv, argv + argc);
   using namespace act;
-  if ((argc == 5 || argc == 6) && args[1] == "solve") {
+  if ((argc >= 5 && argc <= 7) && args[1] == "solve") {
     std::uint64_t seed = 0;
     string raw = args[2].u8string(), region = args[3].u8string();
     auto parsed = std::from_chars(raw.data(), raw.data() + raw.size(), seed);
@@ -22,11 +22,20 @@ int main(int argc, char** argv) {
         (region != "grove" && region != "docks" && region != "auto"))
       return 2;
     int level = 0;
-    if (argc == 6) {
+    if (argc >= 6) {
       auto raw_level = args[5].u8string();
       auto read = std::from_chars(raw_level.data(), raw_level.data() + raw_level.size(), level);
       if (read.ec != std::errc() || read.ptr != raw_level.data() + raw_level.size() || level < 0 ||
           level > kMaxAscension)
+        return 2;
+    }
+    // 第七个参数选角色，缺省仍是铁甲，老脚本不用改。
+    Character who = Character::Ironclad;
+    if (argc == 7) {
+      const string name = args[6].u8string();
+      if (name == "miasma")
+        who = Character::Miasma;
+      else if (name != "ironclad")
         return 2;
     }
     std::ostringstream recording;
@@ -35,7 +44,7 @@ int main(int argc, char** argv) {
                               region == "auto"    ? StartingRegion(seed)
                               : region == "grove" ? Region::Grove
                                                   : Region::Docks,
-                              32, result, level);
+                              32, result, level, who);
     std::cout << result << "\n";
     if (!ok) return 1;
     if (!deck::SaveRecording(args[4], recording.str())) {
@@ -61,7 +70,8 @@ int main(int argc, char** argv) {
     std::cout << "\n";
     return 0;
   }
-  std::cout << "deck_act1 solve <seed> <auto|grove|docks> <output.act1> [ascension 0-10]\n"
+  std::cout << "deck_act1 solve <seed> <auto|grove|docks> <output.act1> [ascension 0-10] "
+               "[ironclad|miasma]\n"
                "deck_act1 replay <output.act1>\n";
   return 2;
 }

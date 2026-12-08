@@ -40,6 +40,8 @@ struct Hash {
 std::uint64_t Fingerprint(const Run& r) {
   Hash h;
   h.Num(r.seed);
+  // The class is part of the opening state: same seed, different class, different run.
+  h.Num(int(r.player.character));
   if (r.player.ascension) {
     h.Num(r.player.ascension);
     h.Text(r.second_boss ? r.second_boss->id : "");
@@ -86,6 +88,9 @@ std::uint64_t Fingerprint(const Run& r) {
             f.ringing,       f.constrict,   f.clay,        f.played, f.tangled, f.smoggy,
             f.skills_played, f.draw_locked, int(f.outcome)});
     h.List({f.sand, f.chains, f.cards_drawn, f.bound_played});
+    // Poison lives on the fight, not in a side table, so it must be hashed here
+    // or a divergence in poison would replay silently.
+    h.List({f.poison, f.venom, f.symbiosis, f.undying, f.pandemic, f.poison_attackers});
     h.Pile(f.hand);
     h.Pile(f.draw);
     h.Pile(f.discard);
@@ -100,24 +105,24 @@ std::uint64_t Fingerprint(const Run& r) {
               e.artifact,   e.asleep,        e.steam,
               e.plow,       e.vigor,         e.broken,
               e.bursting,   e.fuse,          e.lost_this_turn,
-              e.stunned,    e.hit_this_turn, e.death_resolved});
+              e.stunned,    e.hit_this_turn, e.death_resolved, e.poison});
     }
   }
   return h.value;
 }
 string RunHeader(const Run& r) {
   std::ostringstream out;
-  out << (r.player.ascension ? "CAMPAIGN 3 " : "CAMPAIGN 2 ") << r.seed << " " << int(r.origin)
-      << " ";
-  if (r.player.ascension) out << r.player.ascension << " ";
-  out << Fingerprint(r) << "\n";
+  // Version 4 adds the class to the header. Version 3 files still replay: they
+  // predate the second class, so they are read back as Ironclad.
+  out << "CAMPAIGN 4 " << r.seed << " " << int(r.origin) << " " << r.player.ascension << " "
+      << int(r.player.character) << " " << Fingerprint(r) << "\n";
   return out.str();
 }
 bool WriteWinningRun(std::ostream& out, std::uint64_t seed, Region region, int attempts,
-                     string& result, int ascension) {
+                     string& result, int ascension, Character who) {
   int reached = 1;
   for (int strategy = 0; strategy < attempts; ++strategy) {
-    auto r = Start(seed, region, ascension);
+    auto r = Start(seed, region, ascension, who);
     std::ostringstream log;
     log << RunHeader(r);
     int steps = 0;
@@ -148,16 +153,30 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
                     vector<Input>* actions) {
   vector<Input> verified;
   string token;
-  int version, region, ascension = 0;
+  int version, region, ascension = 0, character = 0;
   std::uint64_t seed, key;
   if (!(in >> token >> version >> seed >> region) || token != "CAMPAIGN" ||
-      (version != 2 && version != 3) ||
-      (version == 3 && (!(in >> ascension) || ascension < 1 || ascension > kMaxAscension)) ||
-      !(in >> key) || region < 0 || region > 1) {
+      (version != 2 && version != 3 && version != 4) || region < 0 || region > 1) {
     error = "Invalid replay header";
     return false;
   }
-  Run r = Start(seed, Region(region), ascension);
+  // Version 3 introduced the ascension field; version 4 added the class and
+  // always writes the ascension, including 0. Version 3 only wrote it for
+  // ascension runs, so there the field must still be at least 1.
+  if (version >= 3 && (!(in >> ascension) || ascension > kMaxAscension ||
+                       (version == 3 && ascension < 1))) {
+    error = "Invalid replay header";
+    return false;
+  }
+  if (version >= 4 && (!(in >> character) || character < 0 || character >= int(Character::Count))) {
+    error = "Invalid replay header";
+    return false;
+  }
+  if (!(in >> key)) {
+    error = "Invalid replay header";
+    return false;
+  }
+  Run r = Start(seed, Region(region), ascension, Character(character));
   if (key != Fingerprint(r)) {
     error = "Opening mismatch";
     return false;

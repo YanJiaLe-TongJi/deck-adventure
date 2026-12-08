@@ -35,6 +35,12 @@ enum class Rank { Weak, Normal, Elite, Boss };
 const char* Name(Region);
 const char* Name(Room);
 
+// The playable classes. Adding a character means: a starter deck and relic in
+// Start(), a reward pool in RewardPool(), and an entry in the art/copy tables.
+enum class Character { Ironclad, Miasma, Count };
+const char* Name(Character);
+const char* CharacterTip(Character);
+
 enum class Card {
   Strike,
   Defend,
@@ -76,6 +82,23 @@ enum class Card {
   Metamorphosis,
   Enlightenment,
   AscendersBane,
+  // Miasma (瘴医) pool. Order must match the effect table in poison_cards.cc.
+  Quench,
+  VenomBlade,
+  Miasma,
+  Corrode,
+  Distill,
+  MiasmicWard,
+  Catalyze,
+  Detonate,
+  VenomSpray,
+  Plague,
+  ToxicBlood,
+  Symbiosis,
+  Pandemic,
+  VenomMastery,
+  UndyingMiasma,
+  PoisonBoil,
   Count
 };
 struct Copy {
@@ -101,7 +124,10 @@ const CardDef& Def(Card);
 string Name(Copy);
 string Description(Copy);
 bool Upgradeable(Copy);
-vector<Card> RewardPool();
+// Card pools are per character: a Miasma run must never be offered Ironclad cards.
+vector<Card> RewardPool(Character = Character::Ironclad);
+// True when the card belongs to the Miasma poison pool; its text lives in poison_cards.cc.
+bool IsPoisonCard(Card);
 enum class Rarity { Basic, Common, Uncommon, Rare, Event, Status, Curse };
 Rarity Grade(Card);
 const char* Name(Rarity);
@@ -133,16 +159,20 @@ enum class Relic {
   FragrantMushroom,
   RoyalPoison,
   LostWisp,
+  VenomHeart,
   Count
 };
 const char* Name(Relic);
 const char* Description(Relic);
+// 每个角色的初始遗物；视图层的准备页要用它显示当前角色带什么。
+Relic StartingRelic(Character);
 enum class Potion { Fire, Block, Strength, Energy, Explosive, Swift, Count };
 const char* Name(Potion);
 const char* Description(Potion);
 inline constexpr int kPotionSlots = 3;
 struct Player {
   int ascension = 0;
+  Character character = Character::Ironclad;
   int PotionSlots() const { return kPotionSlots - (ascension >= 4); }
   int hp = 80, max_hp = 80, gold = 99, flower_turns = 0;
   int last_acquired = 0;
@@ -190,6 +220,7 @@ struct Enemy {
   int hp = 0, max_hp = 0, block = 0, cursor = 0, strength = 0, ritual = 0;
   int weak = 0, vulnerable = 0, frail = 0, intangible = 0, slippery = 0;
   int thorns = 0, artifact = 0, asleep = 0, steam = 0, plow = 0, vigor = 0;
+  int poison = 0;  // Stacks; dealt as damage at the start of the enemy's turn.
   int form = 0;
   int fuse = 0, lost_this_turn = 0, stunned = 0;
   bool broken = false, bursting = false, hit_this_turn = false, death_resolved = false;
@@ -198,12 +229,19 @@ struct Enemy {
 enum class Outcome { Active, Won, Lost };
 struct Fight {
   int ascension = 0;
+  Character character = Character::Ironclad;
   Random rng;
   int turn = 1, hp = 0, max_hp = 0, energy = 3, block = 0;
   int strength = 0, dexterity = 0, weak = 0, vulnerable = 0, frail = 0;
   int thorns = 0, demon = 0, ringing = 0, constrict = 0, clay = 0, played = 0;
   int tangled = 0, smoggy = 0, skills_played = 0, flower_turns = 0;
   int sand = 0, chains = 0, cards_drawn = 0;
+  int poison = 0;          // Self-poison stacks carried into the next turn.
+  int venom = 0;           // 万毒归宗：每次施毒额外 +N 层。
+  int symbiosis = 0;       // 共生：每次施毒额外 +N 层（代价是自损生命）。
+  int undying = 0;         // 不死瘴：回合末随机施毒，自身毒伤 -N。
+  int pandemic = 0;        // 瘟疫：敌人因毒死亡时向同伴传染。
+  int poison_attackers = 0;  // 毒雾护体：本回合攻击你的敌人中毒 N 层。
   bool bound_played = false;
   bool draw_locked = false;
   int last_acquired = 0;
@@ -325,8 +363,8 @@ constexpr int kMaxAscension = 10;
 Region StartingRegion(std::uint64_t seed);
 const char* AscensionName(int level);
 const char* AscensionRule(int level);
-Run Start(std::uint64_t seed, int ascension = 0);
-Run Start(std::uint64_t, Region, int ascension = 0);
+Run Start(std::uint64_t seed, int ascension = 0, Character who = Character::Ironclad);
+Run Start(std::uint64_t, Region, int ascension = 0, Character who = Character::Ironclad);
 vector<int> Reachable(const Run&);
 bool Travel(Run&, int column);
 bool CombatAction(Run&, Action, vector<int>* enemy_damage = nullptr);

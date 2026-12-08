@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include "chapter/advisor.h"
+#include "chapter/poison.h"
 
 namespace {
 using namespace act;
@@ -489,10 +490,83 @@ void Victories() {
   }
   Check(bosses.size() == 12, "boss coverage");
 }
+// 瘴医是第二个可选角色，开局牌组、初始遗物、进阶诅咒都和铁甲不同。
+// 这里单独测，不塞进 Maps 的 512 次种子循环：那个循环验的是地图一致性，
+// 混进角色断言会让失败原因指向不明。
+void MiasmaStart() {
+  auto r = Start(42, Region::Grove, 0, Character::Miasma);
+  Check(r.player.character == Character::Miasma && r.player.relics.size() == 1 &&
+            r.player.relics.front() == Relic::VenomHeart,
+        "miasma relic");
+  Check(r.player.deck.size() == 10 && r.player.deck.back().kind == Card::Miasma,
+        "miasma starter size");
+  int quench = 0, defend = 0, miasma = 0, blade = 0;
+  for (const auto& card : r.player.deck) {
+    quench += card.kind == Card::Quench;
+    defend += card.kind == Card::Defend;
+    miasma += card.kind == Card::Miasma;
+    blade += card.kind == Card::VenomBlade;
+  }
+  // 起手必须有一张当回合就能造成伤害的牌，否则前两场战斗打不动小怪。
+  Check(quench == 4 && defend == 4 && miasma == 1 && blade == 1, "miasma starter mix");
+  // 同一个种子在两个角色下必须生成同一张地图，否则「换角色不换关卡」不成立。
+  auto iron = Start(42, Region::Grove, 0, Character::Ironclad);
+  Check(iron.map.size() == r.map.size() && iron.boss == r.boss, "same seed same campaign");
+  // 进阶 5 的诅咒换成毒疮：同样是留在手里要付代价，但代价改成自毒。
+  auto a5 = Start(42, Region::Grove, 5, Character::Miasma);
+  Check(a5.player.deck.size() == 11 && a5.player.deck.back().kind == Card::PoisonBoil,
+        "miasma ascension curse");
+  // 瘴气之心在开战瞬间给所有敌人 2 层毒。
+  auto fight = BeginFight(r.player, *r.boss, 7);
+  bool all_poisoned = !fight.foes.empty();
+  for (const auto& foe : fight.foes)
+    if (foe.poison != 2) all_poisoned = false;
+  Check(all_poisoned, "venom heart opens with poison");
+  // 存档要认得角色：指纹含 character，读回来必须还是瘴医。
+  // 这里验的是「角色接进存档」这件事本身，不验求解器能不能打通 ——
+  // 通关与否是数值平衡问题，改动一张牌的费用就会变，不该当作结构正确性的断言。
+  std::istringstream log(RunHeader(r) + "SAVE 0\n");
+  Run copy;
+  string error;
+  Check(Restore(log, copy, error) && copy.player.character == Character::Miasma &&
+            Fingerprint(r) == Fingerprint(copy),
+        "miasma save round trip");
+  // 换角色不能换关卡：同一个种子下地图与首领必须一致，否则回放会错位。
+  auto again = Start(42, Region::Grove, 0, Character::Ironclad);
+  Check(again.map.size() == r.map.size() && again.boss == r.boss, "character does not reseed map");
+}
+
+// 毒结算是纯函数，可以脱离战斗单独验。
+// 这条测试的价值在于：它不依赖敌人、卡牌、随机数，只验规则本身 ——
+// 这正是把「规则」和「状态」拆开之后换来的可测试性。
+void PoisonRules() {
+  const PoisonPolicy policy;  // 默认：护盾吃两成，每回合衰减 1 层
+  // 5 层毒打 0 护盾：5 点全穿透，剩 4 层。
+  const PoisonTick plain = ComputePoisonTick(PoisonStacks(5), 0, policy);
+  Check(plain.raw == 5 && plain.through == 5 && plain.absorbed == 0 &&
+            plain.after == PoisonStacks(4),
+        "poison ticks through unshielded");
+  // 同样 5 层，带 10 点护盾：只有两成（1 点）被吃掉，护盾也只掉 1 点。
+  const PoisonTick shielded = ComputePoisonTick(PoisonStacks(5), 10, policy);
+  Check(shielded.absorbed == 1 && shielded.through == 4 && shielded.block_spent == 1,
+        "poison mostly bypasses block");
+  // 1 层毒时两成向下取整为 0 —— 薄毒完全无视护盾，这是有意的规则。
+  const PoisonTick thin = ComputePoisonTick(PoisonStacks(1), 99, policy);
+  Check(thin.absorbed == 0 && thin.through == 1, "thin poison ignores block");
+  // 引爆 3 回合：5+4+3 = 12，层数一次扣掉 3。
+  const PoisonTick boom = ComputeDetonation(PoisonStacks(5), 0, policy, 3);
+  Check(boom.raw == 12 && boom.through == 12 && boom.after == PoisonStacks(2),
+        "detonation sums the triangle");
+  // 自毒兑现：掉 10 血换 3 张牌（首点必给 1 张，其后每 4 血一张，上限 3 张）。
+  const ReapResult reap = ComputeReap(10, ReapRule{});
+  Check(reap.cards == 3 && reap.hp_lost == 10, "reap converts pain to cards");
+}
 }  // namespace
 int main() {
   try {
     Maps();
+    MiasmaStart();
+    PoisonRules();
     CardAcquisitionOrder();
     SpecialMoves();
     RoomsAndDeck();
