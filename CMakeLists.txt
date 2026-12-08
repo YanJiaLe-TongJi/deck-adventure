@@ -45,9 +45,23 @@ target_compile_features(battle_core PUBLIC cxx_std_17)
 if(MSVC)
   target_compile_options(battle_core PUBLIC /utf-8)
 endif()
-add_library(chapter STATIC chapter/map.cc chapter/cards.cc chapter/bestiary.cc chapter/combat.cc
+foreach(map_name chapter1_map chapter1_legacy chapter1_streets_v4)
+  set(chapter_map_file "${PROJECT_SOURCE_DIR}/assets/maps/${map_name}.json")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${chapter_map_file}")
+  file(READ "${chapter_map_file}" CHAPTER_MAP_JSON)
+  string(REPLACE "\n" "\n)CHAPTER_MAP\"\nR\"CHAPTER_MAP(" CHAPTER_MAP_JSON "${CHAPTER_MAP_JSON}")
+  configure_file(core/exploration/chapter_map_data.inc.in "generated/${map_name}.inc" @ONLY)
+endforeach()
+add_library(exploration_core STATIC core/exploration/exploration.cc core/exploration/chapter_map.cc)
+target_include_directories(exploration_core PUBLIC "${PROJECT_SOURCE_DIR}" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_features(exploration_core PUBLIC cxx_std_17)
+if(MSVC)
+  target_compile_options(exploration_core PUBLIC /utf-8)
+endif()
+add_library(chapter STATIC chapter/map.cc chapter/cards.cc chapter/bestiary.cc chapter/combat.cc chapter/valley.cc
   chapter/events.cc chapter/run.cc chapter/advisor.cc chapter/replay.cc)
-target_include_directories(chapter PUBLIC "${PROJECT_SOURCE_DIR}")
+target_include_directories(chapter PUBLIC "${PROJECT_SOURCE_DIR}" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_link_libraries(chapter PUBLIC exploration_core)
 target_compile_features(chapter PUBLIC cxx_std_17)
 if(MSVC)
   target_compile_options(chapter PUBLIC /utf-8)
@@ -65,12 +79,24 @@ if(MINGW)
 endif()
 
 if(DECK_BUILD_GAME)
-  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/ui_geometry.cc
+  add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
+    view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
+    view/hd2d/hd2d_scene_base.cc view/hd2d/presentation_data.cc view/hd2d/landmark_stage.cc
+    view/hd2d/town_stage.cc)
+  target_compile_definitions(deck_hd2d PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(deck_hd2d PUBLIC battle_core exploration_core cocos2d)
+  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/hd2d/preview.cc
     view/chapter_scene.cc view/adventure_art.cc view/chapter_art.cc view/chapter_save.cc
-    view/presentation3d/world.cc view/presentation3d/visual_registry.cc)
+    view/presentation3d/world.cc view/presentation3d/visual_registry.cc view/presentation3d/diorama_map_scene_3d.cc)
   target_compile_definitions(deck_game PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-  target_link_libraries(deck_game PRIVATE chapter course_solver cocos2d winmm shell32)
+  target_link_libraries(deck_game PRIVATE chapter course_solver deck_hd2d winmm shell32)
   add_custom_target(menu_art
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/hd2d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${PROJECT_SOURCE_DIR}/art/hd2d/HD2D_Ch1_DioramaMap.png"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d/locations/overview.png"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/maps"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/maps"
     COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/3d"
       "$<TARGET_FILE_DIR:deck_game>/Resources/3d"
     COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/adventure"
@@ -102,6 +128,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(exploration_tests tests/exploration_test.cc)
+  target_link_libraries(exploration_tests PRIVATE exploration_core)
+  add_test(NAME exploration_rules COMMAND exploration_tests assets/maps/chapter1_map.json)
+  set_tests_properties(exploration_rules PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+  add_executable(valley_campaign_tests tests/valley_campaign_test.cc)
+  target_link_libraries(valley_campaign_tests PRIVATE chapter)
+  add_test(NAME valley_campaign COMMAND valley_campaign_tests)
   if(DECK_BUILD_GAME)
     add_executable(animation_quality tests/animation_quality.cc view/presentation3d/visual_registry.cc)
     target_compile_definitions(animation_quality PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -110,6 +143,11 @@ if(BUILD_TESTING)
     target_link_libraries(animation_quality PRIVATE cocos2d)
     add_dependencies(animation_quality menu_art)
     add_test(NAME skeletal_playback COMMAND animation_quality)
+    add_executable(hd2d_frame_test tests/hd2d_frame_test.cc)
+    target_compile_definitions(hd2d_frame_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(hd2d_frame_test PRIVATE deck_hd2d)
+    add_dependencies(hd2d_frame_test menu_art)
+    add_test(NAME hd2d_framebuffer COMMAND hd2d_frame_test)
   endif()
   add_executable(chapter_tests tests/chapter_test.cc)
   target_link_libraries(chapter_tests PRIVATE chapter)

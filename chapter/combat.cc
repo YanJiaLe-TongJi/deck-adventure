@@ -35,6 +35,12 @@ const Move& NamedMove(const Enemy& e, const char* id) {
 const Move& Intent(const Enemy& e) {
   static const Move stunned{"STUNNED", "晕眩", 0, 1, 0, 0, {}};
   if (e.stunned) return stunned;
+  if (Is(e, "VALLEY_GUARD") && e.hp * 2 <= e.max_hp && e.cursor % 2 == 0)
+    return NamedMove(e, "RIPOSTE");
+  if (e.chase_mode && Is(e, "VALLEY_BARLOK")) {
+    static const char* chase[]{"CHASE_RUSH", "RALLY", "CHASE_BRAND", "AXE"};
+    return NamedMove(e, chase[e.cursor % 4]);
+  }
   if (e.bursting) return NamedMove(e, e.fuse > 1 ? "ABOUT_TO_BLOW" : "EXPLODE");
   if (Is(e, "CEREMONIAL_BEAST")) {
     if (!e.broken) return NamedMove(e, e.cursor == 0 ? "STAMP" : "PLOW");

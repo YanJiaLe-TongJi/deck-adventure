@@ -55,7 +55,7 @@ def run(game, region, seed, evidence):
         assert int(control[0].split()[3]) == ["grove", "docks"].index(region), "Seed generates a different starting region"
         steps = [tuple(map(int, line.split())) for line in control[1:-1]]
         save = base / "DeckAdventure" / "campaign-v2.save"
-        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+        with game_window(game, evidence, ["--gui-test","--classic-map"], env=env) as w:
             w.observe(["ACT1 MENU"])
             if region == "grove":
                 w.click(320, 87)
@@ -187,7 +187,7 @@ def run(game, region, seed, evidence):
                 w.key(ord("C"))
                 w.observe(["ACT1 FIGHT", "floor=2"])
         # Closing the actual game and restarting must preserve this exact fight.
-        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+        with game_window(game, evidence, ["--gui-test","--classic-map"], env=env) as w:
             w.observe(["ACT1 MENU"])
             w.click(320, 146)
             w.observe(["ACT1 FIGHT", "floor=2"])
@@ -278,14 +278,14 @@ def run(game, region, seed, evidence):
             assert (save.parent / (save.name + ".ascension")).read_text().strip() == "1"
         assert after_reward is not None
         save.write_bytes(after_reward)
-        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+        with game_window(game, evidence, ["--gui-test","--classic-map"], env=env) as w:
             w.observe(["ACT1 MENU"])
             w.key(ord("C"))
             w.observe(["ACT1 MAP"])
             assert save.read_bytes() == after_reward, "A collected reward changed on reload"
         assert later_save is not None
         save.write_bytes(later_save[0])
-        with game_window(game, evidence, ["--gui-test"], env=env) as w:
+        with game_window(game, evidence, ["--gui-test","--classic-map"], env=env) as w:
             w.observe(["ACT1 MENU"])
             w.click(320, 146)
             w.observe(["ACT1 FIGHT", f"floor={later_save[1]}"])

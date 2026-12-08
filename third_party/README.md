@@ -2,6 +2,8 @@
 
 | 依赖 | 用途 | 获取与许可 |
 |---|---|---|
+| RapidJSON | 独立 C++ 探索库解析章节 JSON，以头文件形式随源码提供 | SDK 同版本的解析器，包含 MIT 许可和第三方头文件声明。[许可](rapidjson/LICENSE) |
+| 河谷小镇建筑与道具 | 第一章沙盘运行时地形使用原 Blender 场景内的房屋、货摊、货箱和烟囱 | Quaternius 的 Medieval Village Pack 与 Kenney 的 Fantasy Town Kit，均为 CC0。[原模型与素材记录](../art/chapter1/blender/素材来源.md) |
 | Cocos2d-x 4.0 | Windows 图形窗口、场景、输入、渲染 | 官方标签 `cocos2d-x-4.0`，MIT。[上游源码](https://github.com/cocos2d/cocos2d-x/tree/cocos2d-x-4.0) |
 | Cocos2d-x 第三方二进制包 | 图形引擎在 Win32 使用的图像、字体等库 | 引擎 `external/config.json` 指定 `metal-support-22`。各库适用各自许可。[上游依赖](https://github.com/cocos2d/cocos2d-x-3rd-party-libs-bin/tree/metal-support-22) |
 | Microsoft Visual C++ x86 运行库 | 运行 MSVC 编译的 Windows 程序 | 通过 Visual Studio 官方可再发行运行库目录随本机验收包提供。[Microsoft 部署说明](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) |

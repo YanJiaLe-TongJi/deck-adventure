@@ -215,6 +215,35 @@ Input Recommend(const Run& r, int strategy) {
     return {a.kind == Action::Play ? Input::Cast : Input::EndTurn, a.index, a.target};
   }
   if (r.screen == Screen::Map) {
+    if (InValley(r)) {
+      const auto& map = *r.exploration;
+      const auto path = map.ShortestPath(map.current(), map.config().boss);
+      // Alternate strategies can develop the deck at an unvisited landmark, as long
+      // as the remaining AP still covers both that detour and the trip to the plaza.
+      if (strategy % 4 && map.remaining_ap() > static_cast<int>(path.size()) - 1) {
+        double best = 0;
+        int first = path.at(1);
+        for (int i = 0; i < static_cast<int>(map.states().size()); ++i) {
+          if (map.states()[i] != exploration::NodeState::kUnvisited) continue;
+          const auto there = map.ShortestPath(map.current(), i);
+          if (std::find(there.begin(), there.end(), map.config().boss) != there.end()) continue;
+          const auto home = map.ShortestPath(i, map.config().boss);
+          if (static_cast<int>(there.size() + home.size()) - 2 > map.remaining_ap()) continue;
+          using Kind = exploration::NodeKind;
+          auto type = map.config().nodes[i].kind;
+          double utility = type == Kind::kEvent   ? (strategy % 4 == 1 ? 8 : 4)
+                           : type == Kind::kElite ? (r.player.hp > 40 && strategy % 4 == 2 ? 10 : 2)
+                                                  : 5;
+          double score = (utility + ((i + strategy) % 5) * .23) / (there.size() - 1);
+          if (score > best) {
+            best = score;
+            first = there.at(1);
+          }
+        }
+        return {Input::Route, first};
+      }
+      return {Input::Route, path.at(1)};
+    }
     int pick = 0;
     double best = -1;
     for (int x : Reachable(r)) {

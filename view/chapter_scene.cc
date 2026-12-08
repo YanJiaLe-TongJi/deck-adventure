@@ -20,9 +20,11 @@
 #include "view/chapter_art.h"
 #include "view/chapter_save.h"
 #include "view/combat_icons.h"
+#include "view/hd2d/landmark_stage.h"
 #include "view/menu_preferences.h"
 #include "view/page_transition.h"
 #include "view/pile_browser.h"
+#include "view/presentation3d/diorama_map_scene_3d.h"
 #include "view/presentation3d/visual_registry.h"
 #include "view/presentation3d/world.h"
 #include "view/ui.h"
@@ -94,8 +96,13 @@ class ChapterScene final : public cocos2d::Scene {
   CREATE_FUNC(ChapterScene);
   bool init() override {
     if (!Scene::init()) return false;
+    classic_map_ =
+        std::wstring_view(GetCommandLineW()).find(L"--classic-map") != std::wstring_view::npos;
     world_ = world::World3D::Attach(this);
     if (!world_) return false;
+    diorama_ = world::DioramaMapScene3D::Attach(this);
+    if (!diorama_) return false;
+    landmarks_ = hd2d::LandmarkStage::Attach(this);
     page_ = cocos2d::Node::create();
     addChild(page_);
     prefs_.Load();
@@ -175,8 +182,26 @@ class ChapterScene final : public cocos2d::Scene {
       if (Facility() && world_->PickLandmark(pos)) {
         BrowseRoom(!browsing_);
       } else if (run_.screen == Screen::Map) {
-        const int column = world_->PickRoute(pos);
-        if (column >= 0) SelectExit(column);
+        if (LocationArt()) {
+          const auto& map = *run_.exploration;
+          if (viewed_site_ >= 0 && viewed_site_ != map.current()) return;
+          int picked = landmarks_->Pick(map.config(), viewed_site_, pos);
+          if (picked >= 0) InspectOrWalk(picked);
+          return;
+        }
+        const int column = InValley(run_) ? diorama_->PickNode(pos) : world_->PickRoute(pos);
+        if (column >= 0)
+          SelectExit(column);
+        else if (InValley(run_)) {
+          const int blocked = diorama_->PickRoadblock(pos);
+          if (blocked >= 0) {
+            const auto& c = run_.exploration->config();
+            const auto& road = c.edges[blocked];
+            selected_column_ = -1;
+            notice_ = c.nodes[road.from].name + " 至 " + c.nodes[road.to].name + " 已封堵";
+            Render();
+          }
+        }
       } else if (run_.screen == Screen::Fight) {
         const int foe = EnemyAt(pos);
         if (foe >= 0)
@@ -189,6 +214,13 @@ class ChapterScene final : public cocos2d::Scene {
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     auto* mouse = cocos2d::EventListenerMouse::create();
+    mouse->onMouseScroll = [this](cocos2d::EventMouse* event) {
+      if (!menu_ && !inventory_ && !walking_ && !replaying_ && !piles_.Visible() &&
+          run_.screen == Screen::Map && InValley(run_) && !LocationArt() && !PageTurning(this)) {
+        diorama_->ZoomAt({event->getCursorX(), event->getCursorY()}, -event->getScrollY());
+        Render();
+      }
+    };
     mouse->onMouseMove = [this](cocos2d::EventMouse* event) {
       if (PageTurning(this) || walking_) return;
       Vec2 pos(event->getCursorX(), event->getCursorY());
@@ -337,12 +369,12 @@ class ChapterScene final : public cocos2d::Scene {
       Render();
       return;
     }
-    region_ = StartingRegion(value);
+    region_ = classic_map_ ? StartingRegion(value) : Region::Grove;
     if (watch && !replaying_) {
       std::ostringstream encoded;
       string result;
       Run verified;
-      if (!WriteWinningRun(encoded, value, region_, 32, result, ascension_)) {
+      if (!WriteWinningRun(encoded, value, region_, 32, result, ascension_, !classic_map_)) {
         notice_ = "此种子在本次搜索预算内未找到胜线";
         Render();
         return;
@@ -363,9 +395,10 @@ class ChapterScene final : public cocos2d::Scene {
     actor_keys_.clear();
     actor_ids_.clear();
     selected_column_ = -1;
+    viewed_site_ = -1;
     route_page_ = 0;
     log_.clear();
-    run_ = Start(value, ascension_);
+    run_ = classic_map_ ? Start(value, region_, ascension_) : StartValley(value, ascension_);
     have_run_ = true;
     menu_ = editing_ = inventory_ = false;
     tab_ = page_num_ = 0;
@@ -408,6 +441,8 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void Resume() {
     browsing_ = false;
+    viewed_site_ = LocationArt() ? run_.exploration->current() : -1;
+    selected_column_ = -1;
     EnsureTarget();
     if (run_.screen == Screen::Reward) BeginRewards();
     menu_ = editing_ = false;
@@ -463,7 +498,9 @@ class ChapterScene final : public cocos2d::Scene {
             {foe.Alive(), foe.cursor, foe.stunned, foe.block, Threat(run_.fight, foe)});
     }
     vector<int> damage;
-    if (prev == Screen::Map && a.type == Input::Route) {
+    const bool valley_move = prev == Screen::Map && InValley(run_) && a.type == Input::Route;
+    const int previous_alert = valley_move ? run_.exploration->overtime_steps() : 0;
+    if (prev == Screen::Map && a.type == Input::Route && !valley_move) {
       const auto exits = Reachable(run_);
       const auto it = std::find(exits.begin(), exits.end(), a.index);
       if (it != exits.end()) {
@@ -509,6 +546,30 @@ class ChapterScene final : public cocos2d::Scene {
       if (run_.screen == Screen::Fight) {
         if (prev != Screen::Fight) target_ = 0;
         EnsureTarget();
+      }
+      if (valley_move) {
+        const bool inside = viewed_site_ >= 0;
+        selected_column_ = -1;
+        walking_ = true;
+        hits_.clear();
+        TravelHud(previous_alert, false);
+        const auto cue = [this](int level) {
+          TravelHud(level, true);
+          if (level != 1 || !prefs_.sound) return;
+          const auto sound = GameDirectory() / L"Resources/3d/valley/warning.wav";
+          PlaySoundW(sound.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+        };
+        const auto arrive = [this] {
+          if (LocationArt()) viewed_site_ = run_.exploration->current();
+          walking_ = false;
+          Render();
+        };
+        auto events = run_.exploration->TakeEvents();
+        if (LocationArt())
+          landmarks_->Travel(*run_.exploration, events, prefs_.fast, inside, cue, arrive);
+        else
+          diorama_->Play(events, prefs_.fast, cue, arrive);
+        return;
       }
     }
     if (prev == Screen::Map && a.type == Input::Route && run_.screen != Screen::Map) {
@@ -571,6 +632,8 @@ class ChapterScene final : public cocos2d::Scene {
     if (run_.screen == Screen::Fight && n < int(run_.fight.hand.size()))
       Do({Input::Cast, n, target_});
     else if (run_.screen == Screen::Map) {
+      if (LocationArt() && viewed_site_ >= 0 && viewed_site_ != run_.exploration->current())
+        return;
       auto v = Reachable(run_);
       if (n < int(v.size())) Do({Input::Route, v[n]});
     } else if (n < 6) {
@@ -579,6 +642,7 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   void Key(K k) {
+    if (walking_ && InValley(run_)) return;
     if (piles_.Visible()) {
       piles_.Key(k);
       UpdateTitle();
@@ -714,6 +778,10 @@ class ChapterScene final : public cocos2d::Scene {
     }
     if (run_.screen == Screen::Map && selected_column_ >= 0 && k == K::KEY_ENTER) {
       Do({Input::Route, selected_column_});
+      return;
+    }
+    if (k == K::KEY_M && run_.screen == Screen::Map && LocationArt() && !replaying_) {
+      FlipMap();
       return;
     }
     if (k == K::KEY_L && run_.screen == Screen::Fight) {
@@ -872,7 +940,9 @@ class ChapterScene final : public cocos2d::Scene {
     const auto& f = run_.fight;
     Glass(8, 332, 174, 20);
     Box(canvas_, 8, 332, 2, 20, 0xb89b68);
-    T("第 " + to_string(Floor(run_)) + " 层", 17, 342, 9, gold);
+    T(InValley(run_) ? "第 " + to_string(run_.path.size()) + " 步"
+                     : "第 " + to_string(Floor(run_)) + " 层",
+      17, 342, 9, gold);
     T(to_string(f.hp) + "/" + to_string(f.max_hp) + " 生命", 65, 342, 9, white);
     T(to_string(run_.player.gold) + " 金", 135, 342, 9, gold);
     HudButton(483, 333, 34, 18, "日志", [this] {
@@ -889,12 +959,42 @@ class ChapterScene final : public cocos2d::Scene {
     page_num_ = 0;
     Render();
   }
+  void MapMeters(int tier) {
+    const auto& map = *run_.exploration;
+    const char* levels[]{"日间", "黄昏警戒", "全面戒严", "督军追击"};
+    Glass(8, 326, 154, 26);
+    T("河谷小镇", 15, 343, 11, white);
+    T("行动 " + to_string(map.remaining_ap()) + " / " + to_string(map.config().initial_ap), 153,
+      343, 10, gold, Align::kRight);
+    Meter(canvas_, 16, 329, 136, map.remaining_ap(), map.config().initial_ap, gold);
+    Glass(170, 331, 107, 21);
+    T(levels[tier], 177, 342, 10, tier ? red : blue);
+    for (int i = 0; i < 3; ++i) Box(canvas_, 240 + i * 11, 338, 8, 6, i < tier ? red : edge);
+  }
+  void TravelHud(int tier, bool changed) {
+    page_->removeAllChildren();
+    canvas_ = DrawNode::create();
+    page_->addChild(canvas_);
+    MapMeters(tier);
+    const auto& e = *run_.exploration;
+    const char* cues[]{"", "广场烽火升起", "巴洛克的战吼响彻小镇", "巴洛克已离开广场"};
+    Glass(8, 10, 183, 20);
+    T(changed ? string(cues[tier]) : "前往 · " + e.config().nodes[e.current()].name, 15, 20, 10,
+      changed ? gold : white);
+  }
   void Top() {
     if (run_.screen == Screen::Fight && !inventory_) {
       CombatTop();
       return;
     }
     if (!inventory_ && !reward_receipt_ && run_.screen == Screen::Map) {
+      if (InValley(run_)) {
+        MapMeters(run_.exploration->overtime_steps());
+        HudButton(445, 333, 59, 18, "卡组  D", [this] { Inventory(); });
+        if (!replaying_) HudButton(508, 333, 62, 18, "采用建议 H", [this] { Hint(); });
+        HudButton(574, 333, 58, 18, "主菜单", [this] { MainMenu(); });
+        return;
+      }
       Glass(8, 328, 137, 24);
       T("第 " + to_string(run_.stage) + " 章 · " + Name(run_.region), 15, 343, 10, white);
       const int rows = Rows(run_.region);
@@ -910,7 +1010,9 @@ class ChapterScene final : public cocos2d::Scene {
     Box(canvas_, 0, 326, 640, 1, 0xb18f59);
     Box(canvas_, 0, 325, 640, 1, edge);
     T(("第 " + to_string(reward_receipt_ ? reward_stage_ : run_.stage) + " 章 / ") +
-          Name(reward_receipt_ ? reward_region_ : run_.region),
+          ((run_.exploration && (reward_receipt_ ? reward_stage_ : run_.stage) == 1)
+               ? "河谷小镇"
+               : Name(reward_receipt_ ? reward_region_ : run_.region)),
       12, 344, 16, gold);
     T("第 " + to_string(reward_receipt_ ? reward_floor_ : Floor(run_)) + " 层", 132, 342, 11,
       muted);
@@ -1124,7 +1226,9 @@ class ChapterScene final : public cocos2d::Scene {
       bool found = slot.Load(progress);
       int y = 230 - (i - 1) * 57;
       string detail =
-          found ? string(Name(progress.region)) + " · 第 " + to_string(Floor(progress)) + " 层"
+          found ? (InValley(progress) ? "河谷小镇 · 已走 " + to_string(progress.path.size()) + " 步"
+                                      : string(Name(progress.region)) + " · 第 " +
+                                            to_string(Floor(progress)) + " 层")
                 : "空存档";
       MenuButton(
           132, y - 18, 376, 38, "存档 " + to_string(i) + "     " + detail,
@@ -1142,8 +1246,9 @@ class ChapterScene final : public cocos2d::Scene {
       Landscape(canvas_, Illustration(chapters[i]), x + 3, 162, 142, 78);
       RoomIcon(canvas_, Room::Boss, x + 74, 200, 3, reached ? gold : muted);
       Box(canvas_, x + 70, 127, 8, 8, reached ? gold : edge);
-      T("第 " + to_string(i + 1) + " 章 · " + Name(chapters[i]), x + 74, 105, 13, white,
-        Align::kCenter);
+      T("第 " + to_string(i + 1) + " 章 · " +
+            (i == 0 && (!have_run_ || run_.exploration) ? "河谷小镇" : Name(chapters[i])),
+        x + 74, 105, 13, white, Align::kCenter);
       string status = !reached                                           ? "未抵达"
                       : run_.stage > i + 1 || run_.screen == Screen::Won ? "已通关"
                       : run_.screen == Screen::Lost ? "冒险结束"
@@ -1300,6 +1405,18 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   Room ExitRoom(int column) const {
+    if (InValley(run_)) {
+      switch (run_.exploration->config().nodes.at(column).kind) {
+        case exploration::NodeKind::kBoss:
+          return Room::Boss;
+        case exploration::NodeKind::kElite:
+          return Room::Elite;
+        case exploration::NodeKind::kCombat:
+          return Room::Battle;
+        default:
+          return Room::Unknown;
+      }
+    }
     const int row = run_.row + 1;
     return row >= Rows(run_.region) ? Room::Boss : run_.map[row][column].room;
   }
@@ -1319,6 +1436,8 @@ class ChapterScene final : public cocos2d::Scene {
     world_->SetRoutes(roads);
   }
   Vec2 RouteLabelPoint(int column) const {
+    if (LocationArt()) return landmarks_->Point(run_.exploration->config(), viewed_site_, column);
+    if (InValley(run_)) return diorama_->ScreenPoint(column);
     // The more distant camera can project two neighboring signs closer together
     // than their touch labels. Keep the physical exits and the labels in order.
     constexpr float spacing = 73.f;
@@ -1333,11 +1452,128 @@ class ChapterScene final : public cocos2d::Scene {
     }
     return Vec2::ZERO;
   }
+  bool LocationArt() const {
+    return landmarks_ && run_.exploration &&
+           (InValley(run_) || (reward_receipt_ && reward_stage_ == 1)) &&
+           landmarks_->Supports(run_.exploration->config());
+  }
+  void FlipMap() {
+    selected_column_ = -1;
+    viewed_site_ = viewed_site_ < 0 ? run_.exploration->current() : -1;
+    notice_.clear();
+    Render();
+  }
+  void InspectOrWalk(int destination) {
+    if (walking_ || replaying_) return;
+    const auto& map = *run_.exploration;
+    const auto legal = map.GetLegalMoves();
+    const bool open = std::find(legal.begin(), legal.end(), destination) != legal.end();
+    if (viewed_site_ < 0) {
+      viewed_site_ = destination;
+      selected_column_ = open ? destination : -1;
+      notice_.clear();
+      Render();
+    } else if (viewed_site_ == map.current() && open) {
+      Do({Input::Route, destination});
+    } else {
+      notice_ = "道路已封，请选择其他出口";
+      Render();
+    }
+  }
+  void IllustratedMapView(const vector<int>& reachable) {
+    const auto& map = *run_.exploration;
+    const auto& cfg = map.config();
+    visible_columns_.clear();
+    const bool overview = viewed_site_ < 0;
+    const bool preview = !overview && viewed_site_ != map.current();
+    const auto name = [&](int id) -> const string& { return cfg.nodes[id].name; };
+    if (!replaying_)
+      HudButton(300, 333, 89, 18, overview ? "队伍近景   M" : "地图总览   M",
+                [this] { FlipMap(); });
+    if (overview) {
+      visible_columns_ = reachable;
+      for (int i = 0; i < static_cast<int>(cfg.nodes.size()); ++i) {
+        const Vec2 p = landmarks_->Point(cfg, -1, i);
+        const bool open = std::find(reachable.begin(), reachable.end(), i) != reachable.end();
+        const bool party = i == map.current();
+        const auto color = party ? 0x81eee2 : open ? 0xffd38b : 0xb2b7ac;
+        const auto ring = cocos2d::Color4F(Ink(color));
+        canvas_->drawDot(p, open || party ? 5.3f : 2.5f, {.055f, .08f, .10f, .85f});
+        canvas_->drawCircle(p, open || party ? 4.3f : 1.8f, 0, 12, false, ring);
+        if (party) canvas_->drawDot(p, 2, ring);
+      }
+      for (size_t i = 0; i < cfg.edges.size(); ++i) {
+        if (!map.blocked()[i]) continue;
+        const auto& road = cfg.edges[i];
+        const auto p = landmarks_->Roadblock(cfg, road);
+        const cocos2d::Color4F color(.97f, .42f, .31f, 1);
+        canvas_->drawDot(p, 5, {.12f, .08f, .08f, .9f});
+        canvas_->drawSegment(p - Vec2(2.5f, 2.5f), p + Vec2(2.5f, 2.5f), .9f, color);
+        canvas_->drawSegment(p - Vec2(-2.5f, 2.5f), p + Vec2(-2.5f, 2.5f), .9f, color);
+      }
+      T("队伍所在", 541, 302, 9, blue);
+      Lines(name(map.current()), 541, 284, 94, 11, white, 2);
+      T("相邻目的地", 541, 245, 9, gold);
+      for (int i = 0; i < static_cast<int>(reachable.size()); ++i) {
+        const int n = reachable[i];
+        HudButton(536, 211 - i * 26, 99, 21, name(n), [this, n] { InspectOrWalk(n); });
+      }
+      T("金环  可前往", 541, 66, 9, gold);
+      T("红叉  已封路", 541, 48, 9, red);
+      T("点击地标看近景", 541, 24, 9, white);
+      return;
+    }
+    const int id = viewed_site_;
+    Glass(9, 8, 239, 39);
+    T((preview ? string("预览 · ") : string("所在 · ")) + name(id), 17, 34, 12, white);
+    if (preview) {
+      const int edge = cfg.FindEdge(map.current(), id);
+      const string text = selected_column_ >= 0              ? "相邻地标 · 前往消耗 1 步"
+                          : edge >= 0 && map.blocked()[edge] ? "道路已封，请从其他路口绕行"
+                                                             : "与队伍不相邻，可回总览选择路线";
+      T(text, 17, 18, 9, selected_column_ < 0 ? muted : gold);
+      if (!replaying_ && selected_column_ >= 0)
+        HudButton(
+            518, 12, 111, 24, "进入此地  ↵", [this] { Do({Input::Route, selected_column_}); },
+            true);
+      return;
+    }
+    T(notice_.empty() ? "点击路口前往相邻地点" : notice_, 17, 18, 9, notice_.empty() ? muted : red);
+    for (size_t i = 0; i < cfg.edges.size(); ++i) {
+      const auto& e = cfg.edges[i];
+      if (e.from != id && e.to != id) continue;
+      const int dest = e.from == id ? e.to : e.from;
+      const bool open = std::find(reachable.begin(), reachable.end(), dest) != reachable.end();
+      const auto p = landmarks_->Point(cfg, id, dest);
+      const int width =
+          std::max(58, static_cast<int>(name(dest).size() / 3) * 9 + (open ? 18 : 40));
+      const int x = std::clamp(static_cast<int>(p.x) - width / 2, 4, 636 - width);
+      const int y = std::clamp(static_cast<int>(p.y) + 11, 55, 305);
+      const cocos2d::Color4F ink(Ink(open ? gold : red));
+      canvas_->drawSegment(p, {float(x + width / 2), float(y)}, .8f, ink);
+      canvas_->drawDot(p, 3.8f, {.09f, .12f, .14f, 1});
+      canvas_->drawCircle(p, 3.4f, 0, 12, false, ink);
+      HudButton(
+          x, y, width, 16, (open ? string("› ") : string("封路 · ")) + name(dest),
+          [this, dest] { InspectOrWalk(dest); }, open);
+      if (open) visible_columns_.push_back(dest);
+    }
+  }
   void SelectExit(int column) {
     const auto reachable = Reachable(run_);
-    if (walking_ || replaying_ ||
-        std::find(reachable.begin(), reachable.end(), column) == reachable.end())
+    if (walking_ || replaying_) return;
+    if (std::find(reachable.begin(), reachable.end(), column) == reachable.end()) {
+      if (InValley(run_)) {
+        const auto& map = *run_.exploration;
+        const int edge_id = map.config().FindEdge(map.current(), column);
+        selected_column_ = -1;
+        notice_ = column == map.current()                  ? "队伍在这里"
+                  : edge_id >= 0 && map.blocked()[edge_id] ? "这条路已被封堵，请绕行"
+                                                           : "这个地标需要经相邻道路抵达";
+        Render();
+      }
       return;
+    }
     if (selected_column_ == column) {
       Do({Input::Route, column});
     } else {
@@ -1353,6 +1589,42 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void MapView() {
     const auto reachable = Reachable(run_);
+    if (LocationArt()) {
+      IllustratedMapView(reachable);
+      return;
+    }
+    if (InValley(run_)) {
+      visible_columns_ = reachable;
+      const auto& map = *run_.exploration;
+      const bool selection = selected_column_ >= 0;
+      const int id = selection ? selected_column_ : map.current();
+      Glass(8, 8, 223, 37);
+      T((selection ? string("前往 · ") : string("所在 · ")) + map.config().nodes[id].name, 16, 33,
+        11, white);
+      const string help = selection ? (map.states()[id] == exploration::NodeState::kCleared
+                                           ? "已探索 · 再次经过仍消耗一步"
+                                           : "首次探索 · " + string(Name(ExitRoom(id))))
+                                    : (map.config().baked_scenery.empty() ? "金环可达  ·  青环队伍  ·  红色路障封路"
+                                                                         : "金环可达  ·  红环封路  ·  滚轮缩放");
+      T(notice_.empty() ? help : notice_, 16, 17, 9, notice_.empty() ? muted : red);
+      if (replaying_) {
+        Footer("", false);
+        return;
+      }
+      if (selection)
+        HudButton(
+            524, 12, 99, 23, "前往地标  ↵", [this] { Do({Input::Route, selected_column_}); }, true);
+      // Keep labels off the 3D buildings. Number keys and the compact destination list
+      // remain usable when two inner-city streets project close to each other.
+      const int left = 640 - 9 - 95;
+      for (int i = 0; i < static_cast<int>(reachable.size()); ++i) {
+        const int n = reachable[i];
+        HudButton(
+            left, 298 - i * 21, 95, 17, to_string(i + 1) + "  " + map.config().nodes[n].name,
+            [this, n] { SelectExit(n); }, n == selected_column_);
+      }
+      return;
+    }
     Glass(8, 308, 137, 17);
     T("首领 · " + run_.boss->name, 15, 317, 9, gold);
     ClickBox(8, 308, 137, 17, [this] { Intel(); });
@@ -1394,6 +1666,19 @@ class ChapterScene final : public cocos2d::Scene {
   }
   void ChapterProgress() {
     T("章节进度", 30, 299, 23, gold);
+    if (InValley(run_)) {
+      const auto& e = *run_.exploration;
+      T(e.config().name, 32, 265, 15, white);
+      T("已走 " + to_string(run_.path.size()) + " 步   ·   行动力 " + to_string(e.remaining_ap()) +
+            "   ·   超时 " + to_string(e.overtime_steps()),
+        32, 238, 12, blue);
+      T("首领 · " + run_.boss->name, 32, 211, 12, gold);
+      for (size_t i = 0; i < run_.path.size(); ++i) {
+        int x = 34 + static_cast<int>(i % 4) * 150, y = 168 - static_cast<int>(i / 4) * 28;
+        T(to_string(i + 1) + "  " + e.config().nodes.at(run_.path[i]).name, x, y, 9, muted);
+      }
+      return;
+    }
     const int rows = Rows(run_.region);
     const int current = std::clamp(run_.row + 1, 0, rows);
     T("第 " + to_string(run_.stage) + " 章   " + Name(run_.region), 31, 265, 15, white);
@@ -2002,7 +2287,29 @@ class ChapterScene final : public cocos2d::Scene {
     const bool active = !menu_ && !inventory_;
     const bool reward = active && (reward_receipt_ || run_.screen == Screen::Reward);
     const bool fork = active && !reward && run_.screen == Screen::Map;
+    const bool illustrated = LocationArt();
+    const bool location_room = illustrated && active &&
+        (fork || reward || run_.screen == Screen::Fight || run_.screen == Screen::Event ||
+         run_.screen == Screen::SelectCard || ending_fight_);
+    if (location_room) {
+      landmarks_->Show(*run_.exploration, fork ? viewed_site_ : run_.exploration->current(),
+                       fork || run_.screen == Screen::Event);
+    } else if (landmarks_) {
+      landmarks_->Hide();
+    }
+    if (fork && InValley(run_)) {
+      world_->setVisible(false);
+      if (illustrated) diorama_->Hide();
+      else diorama_->Show(*run_.exploration);
+      return true;
+    }
     const bool fight = active && (run_.screen == Screen::Fight || ending_fight_);
+    const bool valley_site = run_.exploration && (fight || reward) &&
+                             (InValley(run_) || (reward_receipt_ && reward_stage_ == 1));
+    if (valley_site && !illustrated)
+      diorama_->Show(*run_.exploration, true);
+    else
+      diorama_->Hide();
     auto facility = active ? Facility() : std::nullopt;
     if (active && run_.screen == Screen::SelectCard) {
       if (run_.actual == Room::Rest) facility = world::Stage::kCamp;
@@ -2014,11 +2321,13 @@ class ChapterScene final : public cocos2d::Scene {
     world_->SetPlaybackSpeed(prefs_.fast ? 2.f : 1.f);
     auto region = run_.region;
     if (selection) {
-      std::uint64_t seed = 0;
-      auto parsed = std::from_chars(seed_.data(), seed_.data() + seed_.size(), seed);
-      region = parsed.ec == std::errc() && parsed.ptr == seed_.data() + seed_.size()
-                   ? StartingRegion(seed)
-                   : region_;
+      region = Region::Grove;
+      if (classic_map_) {
+        std::uint64_t seed = 0;
+        auto parsed = std::from_chars(seed_.data(), seed_.data() + seed_.size(), seed);
+        if (parsed.ec == std::errc() && parsed.ptr == seed_.data() + seed_.size())
+          region = StartingRegion(seed);
+      }
       world_->SetStage(world::Stage::kSelection, RegionKit(region));
       world_->SetActors({{kHero, "ironclad", true, true}});
     } else if (study) {
@@ -2037,14 +2346,21 @@ class ChapterScene final : public cocos2d::Scene {
       PrepareRoutes(Reachable(run_));
     } else if (fight || reward) {
       const bool boss = reward ? reward_boss_ : run_.encounter->rank == Rank::Boss;
-      world_->SetStage(boss ? world::Stage::kBoss : world::Stage::kBattle,
-                       RegionKit(reward_receipt_ ? reward_region_ : region));
-      world_->SetBattleArea({75, 103, 495, 180});
+      world_->SetStage(
+          boss ? world::Stage::kBoss : world::Stage::kBattle,
+          valley_site ? "landmark" : RegionKit(reward_receipt_ ? reward_region_ : region));
+      world_->SetBattleArea(location_room ? landmarks_->BattleArea(*run_.exploration)
+                                          : Rect(75, 103, 495, 180));
       // A selected boss reward may already have advanced the authoritative run.
       // Retain the previous battlefield until the player leaves the receipt.
-      if (!reward_receipt_) SyncCombatActors();
+      if (!reward_receipt_) {
+        if (reward && valley_site && run_.actual == Room::Unknown)
+          world_->SetActors({{kHero, "ironclad", true, true}});
+        else
+          SyncCombatActors();
+      }
     }
-    return visible;
+    return visible || location_room;
   }
   void BuildHeadLabels() {
     head_leaders_ = DrawNode::create();
@@ -2588,6 +2904,11 @@ class ChapterScene final : public cocos2d::Scene {
     }
   }
   std::optional<Vec2> RouteTestPoint(int column) const {
+    if (LocationArt()) return landmarks_->Point(run_.exploration->config(), viewed_site_, column);
+    if (InValley(run_)) {
+      const auto p = diorama_->ScreenPoint(column);
+      return diorama_->PickNode(p) == column ? std::optional<Vec2>(p) : std::nullopt;
+    }
     const auto anchor = world_->RoutePoint(column);
     const int origin_x = static_cast<int>(std::lround(anchor.x));
     const int origin_y = static_cast<int>(std::lround(anchor.y));
@@ -2647,6 +2968,13 @@ class ChapterScene final : public cocos2d::Scene {
                                   : " reward=list";
       if (!menu_ && !inventory_ && !reward_receipt_ && run_.screen == Screen::Map) {
         title += " page3d=" + to_string(route_page_) + " route=" + to_string(selected_column_);
+        if (InValley(run_))
+          title += " landmark=" + to_string(run_.exploration->current()) +
+                   " ap=" + to_string(run_.exploration->remaining_ap()) +
+                   " alert=" + to_string(run_.exploration->overtime_steps());
+        if (LocationArt())
+          title += string(" view=") + (viewed_site_ < 0 ? "overview" : "near") +
+                   " site=" + to_string(viewed_site_);
         for (const int column : visible_columns_) {
           const Vec2 pt = RouteLabelPoint(column);
           title += " e" + to_string(column) + "=" + to_string(static_cast<int>(pt.x)) + "," +
@@ -2690,6 +3018,10 @@ class ChapterScene final : public cocos2d::Scene {
   };
   DrawNode* head_leaders_ = nullptr;
   world::World3D* world_ = nullptr;
+  world::DioramaMapScene3D* diorama_ = nullptr;
+  hd2d::LandmarkStage* landmarks_ = nullptr;
+  int viewed_site_ = -1;
+  bool classic_map_ = false;
   vector<HeadLabel> head_labels_;
   vector<std::pair<string, int>> actor_keys_;
   vector<int> actor_ids_;

@@ -118,6 +118,12 @@
     "BIG_DUMMY": {"model": "3d/actors/big_dummy.c3t", "height": 1.59, "style": "golem", "palette": "steel"}
   },
   "actorAliases": {
+    "VALLEY_RAIDER": "AXE_RUBY_RAIDER",
+    "VALLEY_PATROL": "TRACKER_RUBY_RAIDER",
+    "VALLEY_SPIDER": "SLUDGE_SPINNER",
+    "VALLEY_THROWER": "CROSSBOW_RUBY_RAIDER",
+    "VALLEY_GUARD": "FLAIL_KNIGHT",
+    "VALLEY_BARLOK": "BRUTE_RUBY_RAIDER",
     "ironclad": "hero",
     "IRONCLAD": "hero",
     "player": "hero",
@@ -221,6 +227,11 @@
     "LANTERN": {"icon": "lantern", "vfx": "Aura", "color": 15583084}
   },
   "props": {
+    "willow_bridge_timber": "3d/props/fence.c3t",
+    "stone_bridge_cart": "3d/props/supplies.c3t",
+    "plaza_stair_barricade": "3d/props/ruin_wall.c3t",
+    "river_wicket_rubble": "3d/props/rubble.c3t",
+    "orchard_arch_gate": "3d/props/gate.c3t",
     "lantern_caps": "3d/props/lantern_caps.c3t",
     "storm_lamp": "3d/props/storm_lamp.c3t",
     "region_floor": "3d/props/region_floor.c3t",

@@ -3,6 +3,7 @@
 #include <sstream>
 
 #include "chapter/advisor.h"
+#include "chapter/valley.h"
 
 namespace act {
 namespace {
@@ -40,6 +41,21 @@ struct Hash {
 std::uint64_t Fingerprint(const Run& r) {
   Hash h;
   h.Num(r.seed);
+  if (r.exploration) {
+    const auto& map = *r.exploration;
+    h.Text(map.config().id);
+    h.Num(map.rules_key());
+    h.List({map.current(), map.remaining_ap(), map.overtime_steps(), int(map.phase()),
+            map.chase_victory_bonus()});
+    for (auto state : map.states()) h.Num(int(state));
+    for (bool closed : map.blocked()) h.Num(closed);
+    if (map.battle()) {
+      const auto& b = *map.battle();
+      h.Text(b.encounter_id);
+      h.List({b.encounter_node, b.intercept_node, b.boss.initial_block, b.boss.strength,
+              b.global.enemy_strength, b.global.player_vulnerable, b.chase_mode});
+    }
+  }
   if (r.player.ascension) {
     h.Num(r.player.ascension);
     h.Text(r.second_boss ? r.second_boss->id : "");
@@ -91,6 +107,7 @@ std::uint64_t Fingerprint(const Run& r) {
     h.Pile(f.discard);
     h.Num(f.foes.size());
     for (const auto& e : f.foes) {
+      if (r.exploration) h.Num(e.chase_mode);
       h.Num(e.form);
       h.Text(e.model->id);
       h.List({e.hp,         e.max_hp,        e.block,
@@ -107,17 +124,19 @@ std::uint64_t Fingerprint(const Run& r) {
 }
 string RunHeader(const Run& r) {
   std::ostringstream out;
-  out << (r.player.ascension ? "CAMPAIGN 3 " : "CAMPAIGN 2 ") << r.seed << " " << int(r.origin)
-      << " ";
-  if (r.player.ascension) out << r.player.ascension << " ";
+  out << (r.exploration        ? "CAMPAIGN 4 "
+          : r.player.ascension ? "CAMPAIGN 3 "
+                               : "CAMPAIGN 2 ")
+      << r.seed << " " << int(r.origin) << " ";
+  if (r.exploration || r.player.ascension) out << r.player.ascension << " ";
   out << Fingerprint(r) << "\n";
   return out.str();
 }
 bool WriteWinningRun(std::ostream& out, std::uint64_t seed, Region region, int attempts,
-                     string& result, int ascension) {
+                     string& result, int ascension, bool valley) {
   int reached = 1;
   for (int strategy = 0; strategy < attempts; ++strategy) {
-    auto r = Start(seed, region, ascension);
+    auto r = valley ? StartValley(seed, ascension) : Start(seed, region, ascension);
     std::ostringstream log;
     log << RunHeader(r);
     int steps = 0;
@@ -151,13 +170,19 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
   int version, region, ascension = 0;
   std::uint64_t seed, key;
   if (!(in >> token >> version >> seed >> region) || token != "CAMPAIGN" ||
-      (version != 2 && version != 3) ||
-      (version == 3 && (!(in >> ascension) || ascension < 1 || ascension > kMaxAscension)) ||
+      (version < 2 || version > 4) || (version == 4 && region != int(Region::Grove)) ||
+      (version >= 3 &&
+       (!(in >> ascension) || ascension < (version == 3 ? 1 : 0) || ascension > kMaxAscension)) ||
       !(in >> key) || region < 0 || region > 1) {
     error = "Invalid replay header";
     return false;
   }
-  Run r = Start(seed, Region(region), ascension);
+  Run r = version == 4 ? StartValley(seed, ascension) : Start(seed, Region(region), ascension);
+  // A v4 recording identifies its authored road graph through the opening fingerprint.
+  if (version == 4 && key != Fingerprint(r))
+    r = StartValley(seed, ascension, PreviousStreetMap());
+  if (version == 4 && key != Fingerprint(r))
+    r = StartValley(seed, ascension, exploration::LegacyFirstChapterMap());
   if (key != Fingerprint(r)) {
     error = "Opening mismatch";
     return false;

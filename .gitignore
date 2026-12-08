@@ -7,3 +7,14 @@ __pycache__/
 *.pyc
 /.vs/
 /CMakeUserPresets.json
+
+/.ruff_cache/
+*.blend1
+/art/chapter1/blender/*.blend
+/art/chapter1/blender/*.glb
+/scene/chapter1/Models/
+/scene/chapter1/Review/
+/scene/chapter1/Assets/nodes/town/
+/scene/chapter1/Assets/chapter.json
+/scene/chapter1/TownWalk.exe
+/scene/chapter1/*.dll

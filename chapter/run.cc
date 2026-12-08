@@ -1,6 +1,7 @@
 #include <stdexcept>
 
 #include "chapter/model.h"
+#include "chapter/valley.h"
 
 namespace act {
 namespace {
@@ -306,6 +307,7 @@ Run Start(std::uint64_t seed, Region region, int ascension) {
 int Floor(const Run& r) { return (r.stage == 1 ? 0 : r.stage == 2 ? 17 : 33) + r.row + 2; }
 vector<int> Reachable(const Run& r) {
   if (r.screen != S::Map) return {};
+  if (InValley(r)) return r.exploration->GetLegalMoves();
   if (r.row == Rows(r.region) - 1 || (r.second_boss && r.row == Rows(r.region))) return {3};
   if (r.row >= 0) return r.map[r.row][r.col].next;
   vector<int> options;
@@ -316,6 +318,27 @@ vector<int> Reachable(const Run& r) {
 bool Travel(Run& r, int column) {
   auto options = Reachable(r);
   if (std::find(options.begin(), options.end(), column) == options.end()) return false;
+  if (InValley(r)) {
+    auto& engine = *r.exploration;
+    engine.TakeEvents();
+    if (!engine.StepMove(column)) return false;
+    ++r.row;
+    r.col = column;
+    r.path.push_back(column);
+    if (engine.battle()) {
+      LaunchValleyBattle(r, *engine.battle());
+    } else if (engine.phase() == exploration::Phase::kEvent) {
+      r.actual = Room::Unknown;
+      r.encounter = nullptr;
+      r.event = &ValleyEvent(engine.config().nodes[column].content);
+      r.used_events.push_back(r.event->name);
+      r.screen = S::Event;
+      r.event_page = 0;
+    } else {
+      r.last = "经过" + engine.config().nodes[column].name;
+    }
+    return true;
+  }
   ++r.row;
   r.col = column;
   r.path.push_back(column);
@@ -328,6 +351,7 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   r.player.flower_turns = r.fight.flower_turns;
   r.player.potions = r.fight.potions;
   if (r.fight.outcome == Outcome::Lost) {
+    if (InValley(r)) r.exploration->ResolveBattle(false);
     r.screen = S::Lost;
     r.last = "倒在" + r.encounter->name + "面前";
     return true;
@@ -360,6 +384,7 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
     return true;
   }
   if (r.fight.outcome != Outcome::Won) return true;
+  if (InValley(r)) r.exploration->ResolveBattle(true);
   ++r.battles;
   const int healed = std::min(6, r.player.max_hp - r.player.hp);
   r.loot = {};
@@ -367,8 +392,11 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   r.player.hp += healed;
   if (r.encounter->rank == Rank::Boss && r.stage < 3) {
     r.loot.gold = LootGold(r, 100);
+    if (InValley(r) && r.exploration->chase_victory_bonus())
+      r.loot.gold += r.exploration->config().chase_bonus_gold;
     r.player.gold += r.loot.gold;
     r.last = "首领已击败，获得 " + std::to_string(r.loot.gold) + " 金。选牌后前往下一章。";
+    if (InValley(r) && r.exploration->chase_victory_bonus()) r.last += " 已发放破城追击赏金。";
     Draft(r, Source::Boss);
     r.screen = S::Reward;
     return true;
@@ -547,6 +575,7 @@ bool Choose(Run& r, int i) {
   if (!Enabled(r, i)) return false;
   if (r.screen == S::SelectCard) {
     Select(r, i);
+    if (InValley(r) && r.screen == S::Map) r.exploration->ResolveEvent();
     return true;
   }
   const auto choice = Choices(r)[i];
@@ -681,8 +710,14 @@ bool Choose(Run& r, int i) {
       case E::Battle:
         Enter(r, Room::Elite);
         break;
+      case E::Draft:
+        Draft(r, Source::Normal);
+        r.loot = {};
+        r.screen = S::Reward;
+        break;
     }
   }
+  if (InValley(r) && r.screen == S::Map) r.exploration->ResolveEvent();
   if (previous == S::Reward && r.actual == Room::Boss && r.stage < 3) NextAct(r);
   return true;
 }

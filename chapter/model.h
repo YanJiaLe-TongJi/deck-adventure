@@ -3,31 +3,16 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
+
+#include "chapter/random.h"
+#include "core/exploration/exploration.h"
 
 namespace act {
 using std::string;
 using std::vector;
-
-// SplitMix64. All random decisions take their stream by value as part of the run.
-struct Random {
-  std::uint64_t state = 0;
-  std::uint64_t Next() {
-    auto x = (state += 0x9e3779b97f4a7c15ULL);
-    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
-    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
-    return x ^ (x >> 31);
-  }
-  int Below(int n) { return static_cast<int>(Next() % static_cast<unsigned>(n)); }
-  template <class T>
-  void Shuffle(vector<T>& v) {
-    for (int i = static_cast<int>(v.size()); i > 1; --i) {
-      int j = Below(i);
-      std::swap(v[i - 1], v[j]);
-    }
-  }
-};
 
 enum class Region { Grove, Docks, Hive, Glory };
 enum class Room { Battle, Unknown, Elite, Rest, Treasure, Shop, Boss };
@@ -193,6 +178,7 @@ struct Enemy {
   int form = 0;
   int fuse = 0, lost_this_turn = 0, stunned = 0;
   bool broken = false, bursting = false, hit_this_turn = false, death_resolved = false;
+  bool chase_mode = false;
   bool Alive() const { return hp > 0; }
 };
 enum class Outcome { Active, Won, Lost };
@@ -262,7 +248,8 @@ enum class Effect {
   RandomGold,
   Deeper,
   Train,
-  Battle
+  Battle,
+  Draft
 };
 struct Change {
   Effect type;
@@ -290,6 +277,8 @@ struct BattleLoot {
   Potion potion = Potion::Count;
 };
 struct Run {
+  // A completed first chapter stays in the recording when the later acts start.
+  std::optional<exploration::ExplorationEngine> exploration;
   BattleLoot loot;
   const Encounter* second_boss = nullptr;
   std::uint64_t seed = 0;
@@ -327,6 +316,9 @@ const char* AscensionName(int level);
 const char* AscensionRule(int level);
 Run Start(std::uint64_t seed, int ascension = 0);
 Run Start(std::uint64_t, Region, int ascension = 0);
+Run StartValley(std::uint64_t seed, int ascension = 0,
+               std::shared_ptr<const exploration::ChapterMapConfig> map = nullptr);
+inline bool InValley(const Run& r) { return r.stage == 1 && r.exploration.has_value(); }
 vector<int> Reachable(const Run&);
 bool Travel(Run&, int column);
 bool CombatAction(Run&, Action, vector<int>* enemy_damage = nullptr);

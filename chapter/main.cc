@@ -5,6 +5,7 @@
 #include <sstream>
 
 #include "chapter/advisor.h"
+#include "chapter/valley.h"
 #include "core/record_file.h"
 
 #ifdef _WIN32
@@ -14,12 +15,19 @@ int main(int argc, char** argv) {
 #endif
   const std::vector<std::filesystem::path> args(argv, argv + argc);
   using namespace act;
+  try {
+    LoadValleyMapFile(std::filesystem::absolute(args.front()).parent_path() /
+                      "Resources/maps/chapter1_map.json");
+  } catch (const std::exception& error) {
+    std::cerr << "Cannot load chapter map: " << error.what() << "\n";
+    return 2;
+  }
   if ((argc == 5 || argc == 6) && args[1] == "solve") {
     std::uint64_t seed = 0;
     string raw = args[2].u8string(), region = args[3].u8string();
     auto parsed = std::from_chars(raw.data(), raw.data() + raw.size(), seed);
     if (parsed.ec != std::errc() || parsed.ptr != raw.data() + raw.size() ||
-        (region != "grove" && region != "docks" && region != "auto"))
+        (region != "grove" && region != "docks" && region != "auto" && region != "valley"))
       return 2;
     int level = 0;
     if (argc == 6) {
@@ -35,7 +43,7 @@ int main(int argc, char** argv) {
                               region == "auto"    ? StartingRegion(seed)
                               : region == "grove" ? Region::Grove
                                                   : Region::Docks,
-                              32, result, level);
+                              32, result, level, region == "valley");
     std::cout << result << "\n";
     if (!ok) return 1;
     if (!deck::SaveRecording(args[4], recording.str())) {
@@ -55,13 +63,17 @@ int main(int argc, char** argv) {
     std::cout << "PASS  seed=" << final.seed << "  boss=" << final.boss->id
               << "  floor=" << Floor(final) << "  HP=" << final.player.hp << "/"
               << final.player.max_hp << "  bosses=";
-    for (const auto& id : final.used_encounters)
+    for (const auto& id : final.used_encounters) {
+      if (final.exploration &&
+          id == final.exploration->config().nodes[final.exploration->config().boss].content)
+        std::cout << id << " ";
       for (const auto& e : Encounters())
         if (e.rank == Rank::Boss && e.id == id) std::cout << id << " ";
+    }
     std::cout << "\n";
     return 0;
   }
-  std::cout << "deck_act1 solve <seed> <auto|grove|docks> <output.act1> [ascension 0-10]\n"
+  std::cout << "deck_act1 solve <seed> <valley|auto|grove|docks> <output.act1> [ascension 0-10]\n"
                "deck_act1 replay <output.act1>\n";
   return 2;
 }

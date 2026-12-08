@@ -1,6 +1,7 @@
 #include <stdexcept>
 
 #include "chapter/model.h"
+#include "chapter/valley.h"
 
 namespace act {
 const vector<Monster>& Bestiary() {
@@ -1058,6 +1059,7 @@ static vector<Monster> AscendedBestiary(bool deadly) {
   return monsters;
 }
 const Monster& Species(const string& id, int ascension) {
+  if (const auto* monster = ValleySpecies(id)) return *monster;
   static const auto tough = AscendedBestiary(false), deadly = AscendedBestiary(true);
   for (const auto& m : ascension >= 9 ? deadly : ascension >= 8 ? tough : Bestiary())
     if (m.id == id) return m;

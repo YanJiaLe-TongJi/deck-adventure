@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][string]$BuildDir,
   [Parameter(Mandatory=$true)][string]$SdkDir,
-  [string]$Destination = (Join-Path $PSScriptRoot '..\dist\biomes\windows')
+  [string]$Destination = (Join-Path $PSScriptRoot '..\dist\exploration\windows')
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path -LiteralPath $BuildDir).Path
@@ -29,20 +29,31 @@ foreach ($name in 'events-1.png','events-2.png','scenes.png') {
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/illustrations') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/3d') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/maps') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../assets/hd2d') -Destination (Join-Path $Destination 'Resources') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../art/hd2d/HD2D_Ch1_DioramaMap.png') -Destination (Join-Path $Destination 'Resources/hd2d/locations/overview.png') -Force
 foreach ($script in 'verify_solver.cmd','verify_chapter.cmd') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $Destination -Force
 }
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\README.md') -Destination $Destination -Force
+# The offline campaign package opens with its own player guide.
+$readme=Get-Content -LiteralPath (Join-Path $PSScriptRoot '../README.md') -Raw -Encoding UTF8
+$heading='## 正式战役 · 铁甲战士三章登塔'
+$chapterStart=$readme.IndexOf($heading,[StringComparison]::Ordinal)
+if ($chapterStart -lt 0) {throw 'Campaign guide section is missing from README.md.'}
+$guide='# 铁甲战士 · 三章登塔'+[Environment]::NewLine+$readme.Substring($chapterStart+$heading.Length)
+[IO.File]::WriteAllText((Join-Path $Destination 'README.md'),$guide,[Text.UTF8Encoding]::new($false))
 $docs = Join-Path $Destination 'docs'
 $sources = Join-Path $Destination 'third_party'
 New-Item -ItemType Directory -Path $docs,$sources -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $build 'wiki.html') -Destination $docs -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../docs/exploration.md') -Destination $docs -Force
 foreach ($file in 'battle.png','title-menu.png','character-select.png','chapter-battle.png','chapter-map.png','chapter-boss.png','biomes.jpg','rooms.jpg','card-and-event.jpg','idle-motion.webp','development.md','chapter.md','training.md','campaign.md') {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "..\docs\$file") -Destination $docs -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\third_party\README.md') -Destination $sources -Force
 $notices = Join-Path $Destination 'licenses'
 New-Item -ItemType Directory -Path $notices -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../third_party/rapidjson/LICENSE') -Destination (Join-Path $notices 'LICENSE_RapidJSON.txt') -Force
 Get-ChildItem -LiteralPath (Join-Path $sdk 'licenses') -File | Copy-Item -Destination $notices -Force
 Write-Host "Windows package: $Destination"
 $zip = Join-Path (Split-Path $Destination) 'deck-campaign-windows.zip'

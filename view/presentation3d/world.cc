@@ -19,7 +19,7 @@
 namespace arena::presentation3d {
 namespace {
 using namespace cocos2d;
-constexpr auto kWorldMask = static_cast<unsigned short>(CameraFlag::USER1);
+constexpr auto kWorldMask = static_cast<unsigned short>(CameraFlag::USER4);
 constexpr float kPi = 3.14159265f;
 const Vec3 kCameraEye{6.5f, 21.f, 16.f};
 // Direction in which evening sunlight travels. This same vector shades the
@@ -56,6 +56,19 @@ Sprite3D* LoadModel(const std::string& path) {
   return model;
 }
 
+// Clearing the physical depth attachment starts a fresh depth range for the combat
+// actors. The SDK's quad-based brush inherits a disabled depth-write mask on Win32.
+class LandmarkDepthBrush final : public CameraBackgroundBrush {
+ public:
+  static LandmarkDepthBrush* Create() {
+    auto* brush = new LandmarkDepthBrush();
+    brush->autorelease();
+    return brush;
+  }
+  void drawBackground(Camera*) override {
+    Director::getInstance()->getRenderer()->clear(ClearFlag::DEPTH, Color4F::BLACK, 1.f, 0, -1.f);
+  }
+};
 // A closed, flat-shaded mesh keeps missing actors visible and selectable even
 // when the entire resource directory is unavailable.
 class GeneratedMesh final : public Sprite3D {
@@ -618,6 +631,14 @@ struct World3D::Impl {
     hinge = nullptr;
     lid_open = false;
     trail.clear();
+    // The lower camera draws the Blender terrain at the encounter landmark. This pass
+    // keeps actor picking, combat animation and screen-space formation slots together.
+    if (region == "landmark") {
+      camera->setBackgroundBrush(LandmarkDepthBrush::Create());
+      ambient->setColor({115, 128, 142});
+      sun->setColor({190, 169, 137});
+      return;
+    }
     const char* key = next == Stage::kBoss                                 ? "boss"
                       : next == Stage::kFork                               ? "fork"
                       : next == Stage::kSelection || next == Stage::kStudy ? "selection"
@@ -953,7 +974,7 @@ World3D* World3D::Attach(Scene* scene) {
     director->setProjection(Director::Projection::_2D);
   const auto size = director->getWinSize();
   impl.camera = Camera::createPerspective(38, size.width / size.height, .35f, 140);
-  impl.camera->setCameraFlag(CameraFlag::USER1);
+  impl.camera->setCameraFlag(CameraFlag::USER4);
   impl.camera->setDepth(-1);
   world->addChild(impl.camera);
   scene->getDefaultCamera()->setBackgroundBrush(CameraBackgroundBrush::createDepthBrush(1));
