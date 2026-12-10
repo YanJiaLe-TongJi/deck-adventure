@@ -1,0 +1,10 @@
+{
+  "chunks": [
+    {"id":"chunk_01_valley", "name":"Valley", "mesh":"chunk_01_valley.obj", "nodes":["start","ice_floes","boulder_bank","frozen_falls","ice_bridge","chain_gate","crevasse_flats"], "triangles":1100, "aabb_min":[-55,-4,4], "aabb_max":[4,9,54], "adjacent_chunks":["chunk_02_lower_cliff","chunk_03_mid_chasm"]},
+    {"id":"chunk_02_lower_cliff", "name":"Lower Cliff", "mesh":"chunks/chunk_02_lower_cliff.obj", "nodes":[3,6,7,12], "triangles":1200, "aabb_min":[12,-4,12], "aabb_max":[58,20,40], "adjacent_chunks":["chunk_01_valley","chunk_03_mid_chasm","chunk_04_icedam_wall"]},
+    {"id":"chunk_03_mid_chasm", "name":"Mid Chasm", "mesh":"Assets/chunks/chunk_03_mid_chasm.obj", "nodes":["rock_gallery","shipwreck_cave","gorge_pass","canyon_bridge"], "triangles":1400, "aabb_min":[-50,-4,-12], "aabb_max":[34,25,6], "adjacent_chunks":["chunk_01_valley","chunk_02_lower_cliff","chunk_04_icedam_wall"]},
+    {"id":"chunk_04_icedam_wall", "name":"Ice Dam Wall", "mesh":"chunk_04_icedam_wall.obj", "nodes":["upper_trestle","cliff_camp","ice_dam","fortress_wall"], "triangles":1250, "aabb_min":[-32,-4,-31], "aabb_max":[50,32,-8], "adjacent_chunks":["chunk_02_lower_cliff","chunk_03_mid_chasm","chunk_05_trifort_summit"]},
+    {"id":"chunk_05_trifort_summit", "name":"Trifort Summit", "mesh":"chunk_05_trifort_summit.obj", "nodes":["east_iron_gate","chasm_viaduct","west_shrine","demon_keep","summit_arcade","summit_cavern"], "triangles":1050, "aabb_min":[-52,-4,-54], "aabb_max":[56,36,-22], "adjacent_chunks":["chunk_04_icedam_wall"]}
+  ],
+  "backdrop_cards":{"mesh":"backdrop_cards.obj","triangles":64}
+}

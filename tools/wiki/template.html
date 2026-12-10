@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>登塔档案 · 游戏 Wiki</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">跳到正文</a>
+<div class="layout">
+<aside class="side" id="side">
+<a href="#home" class="brand">
+<span class="sigil" aria-hidden="true">♜</span>
+<span>
+<b>登塔档案</b>
+<small>游戏资料库</small>
+</span>
+</a>
+<nav id="nav" aria-label="档案分类">
+</nav>
+<div class="sidefooter">铁甲战士 · 单人进阶 0</div>
+</aside>
+<div class="shell">
+<header class="bar">
+<button class="menu" id="menu" aria-controls="side" aria-expanded="false">目录</button>
+<span class="crumb" id="crumb">游戏档案 / 总览</span>
+<label class="search">
+<span class="lens" aria-hidden="true">
+</span>
+<input id="find" type="search" aria-label="搜索全部档案" placeholder="搜索名称、效果或招式">
+<kbd>Ctrl K</kbd>
+</label>
+</header>
+<main tabindex="-1" id="main" class="content">
+</main>
+</div>
+</div>
+<noscript>请在浏览器中启用 JavaScript 以使用离线检索和条目目录。</noscript>
+<script id="catalog" type="application/json">@@CATALOG@@</script>
+<template id="archive-cover"><img src="@@COVER@@" alt=""></template>
+<!-- APP -->
+</body>
+</html>

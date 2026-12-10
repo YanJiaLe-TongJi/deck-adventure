@@ -1,0 +1,155 @@
+# 卡组构筑冒险 · Deck Adventure（HD-2D 联机肉鸽构筑冒险）
+
+> **2026《程序设计范式》期末项目 · 选题三「联机卡组构筑冒险（参考《杀戮尖塔》）」**  
+> **技术栈**：C++17 · Cocos2d-x 4.0（Win32 OpenGL）· Blender 5.x HD-2D 3D 场景与 3D 沙盘 · 离线确定性 Solver 后端
+
+本项目融合 **《八方旅人》风格 HD-2D 实景 3D 探索**、**3D 实体羊皮卷作战桌战略规划**、**《杀戮尖塔》式回合制卡组构筑战斗** 与 **离线确定性求解器验证**。
+
+> **协作分工说明**：当前仓库已完成核心引擎架构、完整战斗与探索规则内核、离线求解器以及**第一、二章完整 3D 地图与 3D 沙盘**；待**第三章（山体内部·矮人熔炉地窟）**地图设计完成后，其余游戏内容开发（**新角色与武器、二/三章卡池、敌人与 Boss AI、遗物/事件、局内 UI 与音效、局域网双人联机**）将交由小组成员并行推进。
+
+---
+
+## 一、文档导航（小组成员必读）
+
+| 文档 | 内容说明 | 适合谁看 |
+| --- | --- | --- |
+| [**整体设计思路、三章结构与协作分工路线图**](docs/ARCHITECTURE_AND_ROADMAP.md) | 游戏整体设计哲学、三章地图结构规划（含未完成部分）、现有机制总览、**按模块拆分的小组分工与验收标准** | 全体成员 |
+| [**第一、二章 3D 地图技术规范与资产管线**](docs/MAPS_CHAPTER1_AND_CHAPTER2.md) | 河谷镇（25 节点）与大冰峡要塞（25 节点 + 单向滑索）拓扑详解、Blender↔Cocos 坐标轴规范、5-Chunk 分块流式加载、导航/光照烘焙协议、3D 作战桌清单规范与第三章复用 Checklist | 地图 / 美术 / 渲染 / 探索开发 |
+| [**后端内容扩展接口与 Solver 求解器使用手册**](docs/EXTENSION_GUIDE_BACKEND_AND_SOLVER.md) | **手把手注册指南**：如何添加**角色、卡牌、敌人/Boss、遗物、药水、事件、章节地图 JSON**（附完整代码模板与必改点），以及 `deck_solver`、`deck_act1`、`sts2-a10-solver` 三套求解器的完整用法 | 数值 / 卡牌 / 怪物 / 事件 / 联机开发 |
+| [**离线中文游戏 Wiki（自动生成）**](docs/wiki.html) | 覆盖全部 40 张卡牌、敌人图鉴、招式意图、事件分支、遗物、药水与结算规则；修改代码后可用 `update_wiki` 一键刷新 | 全体成员 / 数值策划 |
+| [探索规则核心设计](docs/exploration.md) · [河谷镇运行时说明](scene/chapter1/README.md) | 探索状态机细节与 `TownWalk` 运行参数补充 | 引擎维护 |
+
+---
+
+## 二、当前开发进度总览
+
+### 已完成（主线最新可用）
+
+- **核心规则引擎（Headless 纯 C++17，跨平台零渲染依赖）**
+  - `core/exploration`：有向/无向图探索引擎、**10 行动点（AP）+ 超时三阶警戒与 Boss 追击**、**连通性验证的 7 节点随机灾变封锁**、**战争迷雾与侦察**、**单向滑索（`directed + kZipline`）**、**自由巡景无怪模式（`kScenicRoam`）**。
+  - `chapter/`：完整《杀戮尖塔》风肉鸽战役循环（40 张卡牌、24 件遗物、6 种药水、完整敌人/精英/Boss 意图状态机、区域事件、商店/营火/宝箱/奖励、A0–A10 十级进阶、确定性随机种子与完整回放/断点续玩）。
+  - `solver/` + `chapter/advisor.cc`：确定性战斗求解器 `deck_solver`（带 Python `CourseBackend`）与整章胜线自动推演/回放校验 `deck_act1`。
+- **第一章 3D 场景与 3D 沙盘：「河谷镇 · 雪线北关」**（`assets/maps/chapter1_town.json`）
+  - 25 节点、36 条双向街道连续行走，完整 Blender 烘焙场景与 `walk.bin / height.bin / region.bin / floor_ao.png / lights.json`。
+  - 3D 实体羊皮卷作战桌（45° 展开卷轴动画 → 俯拍沙盘、烛火与羽毛笔、25 处独立微缩建筑模型、灾变 3D 废墟/烧穿羊皮纸与火焰特效、体积迷雾、快速移动 `F`）。
+  - 街区就地开打（保持探索俯视角）、全 25 节点生态特征与军情侦察。
+- **第二章 3D 场景与 3D 沙盘：「凛冬雪岭 · 大冰峡要塞」**（`assets/maps/chapter2_canyon.json`）
+  - 25 节点狭长 S 型双线冰峡（左低冰河谷底 vs 右高绝壁木栈道 + 3 处跨峡枢纽 + **三联穿堡群 `24/23/19 -> 25`** + **两条高→低单向滑索 `11->09`、`16->18`**）。
+  - **5-Chunk 空间分块流式加载 + 实机空间视锥补载**（总面数 `<= 50 万`、0 共面闪烁、60fps 流畅）+ 独立远景山幕 `Backdrop_Cards`。
+  - **HD-2D 长焦景深管线**：`24°` 长焦、`33.5 m` 扩大视野、`near = 2.5 m` 高精度深度缓冲、16-tap 远景散景虚化、24 盏最近动态暖光、`floor_ao` 与 `travellerShadow`。
+  - **操作与演出细节**：`Shift` 2 倍速冲刺、`Q / E` 阻尼转向、双线性楼梯高度与斜向贴墙滑动、坡度感知楼梯步频动画、**第一/二章通用建筑遮挡人物透视轮廓（`GL_GREATER` + 分通道混色）**、**2.65 秒三阶段贴缆滑索与专属「双手抓滑杆」差分动作立绘**（`traveler_zipline.png`）、寒冬暴雪主题 3D 作战桌（3D 飘雪 + 狂风条纹 + 寒雾）。
+
+### 待完成（规划与小组成员分工）
+
+| 优先级 | 模块 | 归属计划 | 说明 |
+| --- | --- | --- | --- |
+| P0 | **第三章 3D 地图与沙盘**（山体内部·矮人熔炉地窟） | 地图负责人（即将制作） | 25 节点多层熔岩/铁轨/锻造大殿，复用第二章 5-Chunk + Nav + 3D 沙盘管线 |
+| P1 | **第二、三章怪物图鉴、精英与 Boss** | 小组成员 | 填充雪岭魔军要塞与熔炉地窟专属敌人/编队/Boss AI 与像素立绘 |
+| P1 | **新角色 + 武器系统 + 扩展卡池** | 小组成员 | 至少新增第 2 位可选角色、武器装备/切换机制、二/三章新流派卡牌 |
+| P2 | **遗物、药水与章节专属事件** | 小组成员 | 补全第二、三章地标事件、遗物池与风味叙事 |
+| P2 | **局内 UI 精修与音频系统** | 小组成员 | 统一战斗 HUD、卡牌手牌交互动效、地图提示、BGM 与音效 |
+| P3 | **双人局域网（LAN）联机协作** | 小组成员 | 基于现有确定性状态机与指令流扩展双人协作探索与回合制联机战斗 |
+
+---
+
+## 三、快速构建、测试与运行
+
+### 1. 纯规则与 Solver（Headless，无需 Cocos2d-x，Linux / macOS / Windows 通用）
+
+适合**数值、卡牌、敌人、遗物、事件、Solver 开发者**日常秒级编译与单测：
+
+```powershell
+cmake -S . -B build/headless -DDECK_BUILD_GAME=OFF
+cmake --build build/headless --config Release
+ctest --test-dir build/headless -C Release --output-on-failure
+```
+
+构建后可直接使用两大命令行工具：
+
+```powershell
+# 1) 课程单场战斗 BFS 精确求解器与重放校验
+.\build\headless\Release\deck_solver.exe solve --seed 42 --out win42.deckreplay
+.\build\headless\Release\deck_solver.exe replay win42.deckreplay --trace
+
+# 2) 完整章节肉鸽自动推演与数值回归（支持 town / valley / grove / docks / auto）
+.\build\headless\Release\deck_act1.exe solve 42 town town42.act1 0
+.\build\headless\Release\deck_act1.exe replay town42.act1
+```
+
+### 2. Windows 完整 3D 客户端（Cocos2d-x 4.0，x86 MSVC）
+
+1. 准备 Cocos2d-x 4.0 SDK（参见 [third_party/README.md](third_party/README.md) 或运行 `python tools/prepare_sdk.py`）。
+2. 使用 x86 MSVC 工具链配置并构建：
+
+```powershell
+# 推荐直接调用封装脚本（自动探测 x86 MSVC + Ninja）
+tools\build_windows.cmd <Cocos2d-x-SDK目录> build\win32
+ctest --test-dir build\win32 -C Release --output-on-failure
+```
+
+### 3. 启动第一章 / 第二章试玩（`TownWalk.exe`）
+
+`TownWalk.exe` 同一份二进制支持**自动章节识别**与命令行参数切换：
+
+```powershell
+# 启动第一章（河谷镇 · 雪线北关完整肉鸽模式）
+.\TownWalk.exe --seed 3 --assets "<第一章合模验收版目录>"
+
+# 启动第二章（大冰峡 · 默认无怪自由巡景模式，便于检查场景与滑索）
+.\TownWalk.exe --chapter 2 --seed 3 --assets "<第二章合模验收版目录>"
+
+# 启动第二章完整肉鸽战斗与灾变封锁模式
+.\TownWalk.exe --chapter 2 --combat --seed 3 --assets "<第二章合模验收版目录>"
+```
+
+> 提示：若将可执行文件重命名为包含 `Glacier` 或 `第二章`（如 `GlacierWalk_第二章雪岭试玩版.exe`），双击即可自动以 `--chapter 2` 启动并读取同目录 `Assets/`。
+
+**实机操作键位**：
+- `WASD` / 方向键：3D 连续漫游（含斜向楼梯贴墙滑动）；按住 `Shift`：**2 倍速加速**
+- `Q / E`：阻尼旋转镜头（`±30°`）；靠近滑索发射台时按 `E` 或点击下方提示条：**双手抓杆滑索飞降**
+- `M`：展开/合上 **3D 实体羊皮卷作战桌**；在作战桌内按 `F` 切换「**快速移动**」，按 `R` 旋转桌面，点击相邻节点可直接在桌面跳棋并瞬移传送
+- `Tab`：显示/隐藏路标与平面图入口；`1–9`：快捷选择相邻路线或战斗出牌
+
+### 4. 修改内容后刷新离线 Wiki（提交前必跑）
+
+每当新增或修改了卡牌、敌人、遗物、药水、事件，务必运行以下命令同步 `docs/wiki.html`，否则 `wiki_is_current` 测试会提示不一致：
+
+```powershell
+cmake --build build/headless --target update_wiki --config Release
+ctest --test-dir build/headless -R wiki_is_current -C Release --output-on-failure
+```
+
+---
+
+## 四、仓库目录导览
+
+```text
+deck-adventure/
+├── core/                         # 核心无渲染规则层
+│   ├── battle.{h,cc}             # 课程基础战斗规则内核（供 deck_solver 精确搜索）
+│   └── exploration/              # 章节地图探索状态机（AP / 超时警戒 / 7点断路 / 滑索 / 迷雾 / 巡景）
+├── chapter/                      # 完整肉鸽战役内容层（小组成员扩展主战场！）
+│   ├── model.h                   # 核心枚举与数据结构：Card / Relic / Potion / Monster / Event / Player / Run
+│   ├── cards.cc                  # 卡牌数值表、稀有度、奖励池、遗物/药水文案、进阶规则
+│   ├── bestiary.cc               # 三幕基础敌人图鉴与编队
+│   ├── valley.cc / town.cc       # 第一章河谷镇专属敌人、编队、25区生态与地标事件（二/三章照此扩展）
+│   ├── combat.cc                 # 战斗结算引擎（出牌效果、敌人 AI 意图 Intent()、遗物/能力钩子）
+│   ├── events.cc                 # 区域随机事件表
+│   ├── run.cc                    # 局内流程控制（地图推进、奖励、商店、营火、选牌、跨章）
+│   └── advisor.cc / replay.cc    # 整章自动推演策略、确定性指纹与回放校验（deck_act1）
+├── solver/                       # 战斗 BFS 精确求解器（deck_solver）与 Python 封装（course_backend.py）
+├── assets/
+│   ├── maps/                     # 章节地图拓扑 JSON（chapter1_town.json / chapter2_canyon.json）
+│   ├── illustrations/            # 卡牌、遗物、事件、主菜单 SVG 原稿
+│   └── adventure/ / hd2d/        # 导出后的游戏图集与菜单资源
+├── art/hd2d/                     # 第一、二章概念图与 25 节点标注索引（ch2_nodes/）
+├── scene/chapter1/               # HD-2D 3D 运行时客户端核心代码与着色器（一、二章共用）
+│   ├── Assets/                   # traveler.png / traveler_zipline.png / winter.{vert,frag} / lens.frag / canyon_lens.frag
+│   └── Source/runtime/           # demo.cc / canyon_scene.h / town_world.h / chunk_streamer.h / wartable*.h / encounter.h
+├── view/                         # 主菜单、三章战役界面、3D 沙盘封装与滑索表现曲线（zipline_presentation.h）
+├── tests/                        # 25 项 Win32 + 18 项 Headless 自动化回归测试套件
+├── tools/                        # 构建脚本、SVG 导出、离线 Wiki 生成器（wiki_catalog.cc + generate_wiki.py）
+└── docs/                         # 架构路线图、地图规范、后端扩展与 Solver 手册、离线 wiki.html
+```
+
+> **大型二进制 3D 资产包说明**：为保持 Git 仓库轻量、clone 迅速，超大型 Blender 工程原稿（`.blend`）及合模验收发行包（`第一章河谷镇合模验收版`、`第二章雪岭冰关合模验收版`）建议通过 GitHub Releases 或网盘随版本分发；客户端运行与 `canyon_native_*` 测试默认会自动探测同级目录 `../第一章河谷镇合模验收版/Assets` 与 `../第二章雪岭冰关合模验收版/Assets`（也支持 CMake 变量 `-DTOWN_SURVEY_ASSETS=...` / `-DCANYON_SURVEY_ASSETS=...` 自定义路径）。

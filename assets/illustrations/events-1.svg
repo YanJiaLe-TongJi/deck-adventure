@@ -1,0 +1,734 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="900" viewBox="0 0 1920 900">
+<title>旅途见闻 · 上</title>
+<defs>
+<g id="fist">
+<path fill="#cc8255" d="M20 45 24 32 32 30 37 20 45 20 49 15 58 17 66 15 74 22 78 40 73 53 62 66 61 79 36 84 30 66Z"/>
+<path fill="#ecba70" d="M22 44 26 35 34 32 34 45 41 45 40 25 46 23 49 41 55 41 52 20 58 21 62 39 68 38 65 22 70 23 75 42 65 49 53 53 40 60Z"/>
+<path fill="#bc5554" d="M35 69 60 62 66 77 39 86Z"/>
+<path fill="#ffebbf" d="M37 73 61 67 63 71 38 78Z"/>
+</g>
+<g id="quill">
+<path fill="#d0e3d4" d="M20 82 31 59Q34 27 80 10 79 27 66 41L56 42 59 46Q48 59 36 62L26 82Z"/>
+<path fill="#6d99ad" d="M31 64Q49 39 71 21 47 49 36 66Z"/>
+<path fill="#ecba70" d="M19 86 30 66 35 68 25 88Z"/>
+</g>
+<g id="crystal">
+<path fill="#96c7cc" d="M22 55 36 28 58 16 78 37 73 59 51 83 32 74Z"/>
+<path fill="#466274" d="M23 55 39 49 51 83 32 74Z"/>
+<path fill="#6d99ad" d="M39 49 58 16 67 42 51 82Z"/>
+<path fill="#d0e3d4" d="M23 54 36 28 57 18 39 48Z"/>
+<path fill="#acd1a1" d="M67 42 78 37 71 59 52 81Z"/>
+</g>
+<g id="moth">
+<path fill="#c2a2bb" d="M50 47Q33 13 10 17 10 40 29 57 18 61 21 80 41 79 50 60 62 82 80 80 81 66 71 57 92 42 90 17 67 16 50 47Z"/>
+<path fill="#ffebbf" d="M16 24 43 48 33 49Q22 42 16 24ZM84 25 57 48 67 49Q78 41 84 25Z"/>
+<path fill="#182831" d="M47 40 50 35 54 41 52 67 48 67Z"/>
+<path fill="none" stroke="#ecba70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M49 42Q46 29 40 28 M52 42Q55 28 61 28"/>
+</g>
+<g id="coin">
+<ellipse cx="51" cy="51" rx="31" ry="34" fill="#cc8255"/>
+<ellipse cx="48" cy="48" rx="29" ry="31" fill="#ecba70"/>
+<ellipse cx="48" cy="48" rx="21" ry="23" fill="#925747"/>
+<ellipse cx="48" cy="47" rx="18" ry="20" fill="#ecba70"/>
+<path fill="#ffebbf" d="M48 32 58 47 48 62 38 47Z"/>
+</g>
+<g id="book">
+<path fill="#925747" d="M12 28 43 22 52 27 80 18 88 66 57 78 44 72 17 78Z"/>
+<path fill="#ffebbf" d="M13 23Q31 18 47 22L51 66Q33 61 16 69Z"/>
+<path fill="#ecba70" d="M48 22Q64 16 79 14L85 61Q65 64 52 69Z"/>
+<path fill="none" stroke="#925747" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M23 34Q35 30 41 32 M24 42Q34 38 41 39 M57 31 72 26 M58 39 72 34"/>
+<path fill="#bc5554" d="M64 20 68 18 73 45 68 42 65 47Z"/>
+</g>
+<g id="leaf">
+<path fill="#83a56c" d="M20 76Q10 24 84 15 79 65 39 70Z"/>
+<path fill="#acd1a1" d="M27 70Q53 36 77 22 52 47 35 72Z"/>
+<path fill="none" stroke="#31564e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M21 83Q41 56 63 37"/>
+</g>
+<g id="hood">
+<path fill="#466274" d="M16 82 28 58Q23 33 50 10 70 16 77 48L72 60 87 82Q54 93 16 82Z"/>
+<path fill="#182831" d="M33 55Q35 34 52 23 64 29 68 49L59 66 45 69Z"/>
+<path fill="#6d99ad" d="M50 19 66 32 68 44 51 35 32 54Q34 38 50 19Z"/>
+<path fill="#ecba70" d="M27 67 44 74 55 73 71 61 68 70 50 84Z"/>
+<path fill="none" stroke="#f5ce84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M41 49 47 51 M56 50 62 46"/>
+</g>
+<g id="lotus">
+<path fill="#c2a2bb" d="M50 70Q24 69 12 46 34 42 49 60 29 36 37 19 53 30 55 52 58 31 74 24 80 47 60 61 77 47 89 49 79 69 51 73Z"/>
+<path fill="#ffebbf" d="M23 49 49 65 39 67Z M39 27 52 57 49 60Z M72 32 56 61 57 53Z"/>
+<ellipse cx="51" cy="68" rx="13" ry="4" fill="#ecba70"/>
+<path fill="none" stroke="#5d8e71" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M51 73Q49 83 55 91"/>
+</g>
+<g id="lantern">
+<path fill="#ecba70" d="M41 23Q38 6 49 7 62 8 59 22Z"/>
+<ellipse cx="50" cy="16" rx="6" ry="7" fill="#182831"/>
+<path fill="#466274" d="M30 32 38 22H62L72 32 67 38 62 72 69 78 65 83H33L30 78 37 71 32 38Z"/>
+<path fill="#ecba70" d="M38 38H64L59 68H42Z"/>
+<path fill="#ffebbf" d="M42 46 57 39 54 64 47 65Z"/>
+<path fill="#cc8255" d="M29 31H73V36H29Z M33 73H66V78H33Z"/>
+</g>
+<g id="key">
+<path fill="#ecba70" d="M28 44Q14 34 23 21 37 7 50 19 62 30 50 43L67 60 78 52 84 58 77 65 82 70 75 76 70 70 63 75 47 52 40 45Z"/>
+<circle cx="36" cy="30" r="8" fill="#182831"/>
+<circle cx="33" cy="27" r="2" fill="#ffebbf"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M46 40 69 64"/>
+</g>
+<g id="wisp">
+<path fill="#96c7cc" d="M26 69C13 50 35 44 34 26Q39 32 40 40 60 23 56 8 76 26 68 44 78 39 80 31 88 59 70 76 49 94 31 79Z"/>
+<path fill="#d0e3d4" d="M34 68Q29 57 46 44 42 56 50 52 61 43 62 34 75 55 61 72 46 84 35 73Z"/>
+<path fill="#182831" d="M38 62 46 64 44 68 39 68Z M53 63 61 58 59 65 53 67Z"/>
+</g>
+<g id="anchor">
+<path fill="none" stroke="#ecba70" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 22V75 M31 42H69"/>
+<path fill="#6d99ad" d="M13 53 34 61 26 64Q32 73 50 74 67 72 75 61L66 59 88 48 85 71 81 66Q69 83 49 89 29 81 20 69L16 75Z"/>
+<circle cx="50" cy="21" r="11" fill="#ecba70"/>
+<circle cx="50" cy="21" r="5" fill="#304451"/>
+<path fill="none" stroke="#d0e3d4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M26 65Q36 76 49 78 M52 78Q66 75 74 66"/>
+</g>
+<g id="gear">
+<path fill="#cc8255" d="M43 14H57L60 24 69 27 78 23 86 35 78 43 79 52 89 57 84 70 73 69 66 77 66 86 52 89 47 80 37 78 30 84 19 75 23 65 20 57 10 52 13 39 24 38 29 30 27 21 39 16Z"/>
+<circle cx="50" cy="51" r="24" fill="#ecba70"/>
+<circle cx="50" cy="51" r="15" fill="#304451"/>
+<circle cx="48" cy="49" r="7" fill="#6d99ad"/>
+</g>
+<g id="cup">
+<path fill="#d0e3d4" d="M20 41H65L62 61Q60 73 41 75 23 72 21 61Z"/>
+<path fill="#ecba70" d="M63 43Q87 37 81 54 78 63 62 65L64 58Q74 57 76 51 78 45 66 49Z"/>
+<ellipse cx="43" cy="41" rx="23" ry="6" fill="#ecba70"/>
+<ellipse cx="43" cy="41" rx="18" ry="3" fill="#925747"/>
+<path fill="#6d99ad" d="M14 76Q44 82 77 72 66 85 38 86 22 85 14 76Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M33 32Q42 26 37 18 M48 30Q58 23 54 15"/>
+</g>
+<g id="balance">
+<path fill="none" stroke="#ecba70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M50 22V73 M17 34 81 24 M24 34 14 58 M24 34 34 58 M74 26 63 51 M74 26 84 51"/>
+<path fill="#d0e3d4" d="M10 57H38Q33 71 24 71T10 57Z M60 51H87Q82 63 73 63T60 51Z"/>
+<path fill="#cc8255" d="M44 70H56L68 78 68 83H32V78Z"/>
+<g transform="translate(50 20) scale(0.8)">
+<path fill="#ffebbf" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="sapling">
+<path fill="none" stroke="#ecba70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M47 83Q55 63 49 40"/>
+<path fill="#5d8e71" d="M51 63Q21 65 23 39 42 40 51 63Z"/>
+<path fill="#acd1a1" d="M51 52Q50 24 78 25 75 43 51 52Z"/>
+<path fill="#83a56c" d="M47 45Q34 35 40 19 52 25 47 45Z"/>
+</g>
+<g id="jade-slab">
+<path fill="#6d99ad" d="M26 77 22 33 36 17 69 19 79 31 75 77Z"/>
+<path fill="#304451" d="M30 70 27 35 38 23 65 25 70 34 67 70Z"/>
+<path fill="#ecba70" d="M39 42 48 32 57 39 49 47 60 55 47 65 37 56 44 48Z"/>
+<path fill="#d0e3d4" d="M71 29 77 33 74 74 69 73Z"/>
+</g>
+<g id="bag">
+<path fill="#925747" d="M22 36Q27 18 45 20L54 13 62 16 65 22Q78 26 81 40L79 78Q52 91 22 77Z"/>
+<path fill="none" stroke="#ecba70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M43 25V18Q51 9 60 19L61 25"/>
+<path fill="#cc8255" d="M24 37Q46 25 76 33L72 48 52 55 32 50Z"/>
+<path fill="#ecba70" d="M39 48H50L52 59 42 60Z"/>
+<path fill="#793d48" d="M26 60 38 62 37 76 26 72Z M61 58 74 55 73 71 61 75Z"/>
+</g>
+<g id="ingot">
+<path fill="#6d99ad" d="M14 60 29 37 70 25 86 34 82 57 39 77Z"/>
+<path fill="#d0e3d4" d="M15 58 31 37 69 26 80 32 65 48 33 62Z"/>
+<path fill="#466274" d="M37 64 66 51 80 37 76 53 39 71Z"/>
+<g transform="translate(66 26) scale(0.8)">
+<path fill="#ecba70" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="grove-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#8eaea3"/>
+<circle cx="73" cy="56" r="30" fill="#efcd8b"/>
+<path fill="#a0b1a0" d="M0 82 Q29 74 51 78 77 70 108 77 142 69 178 74 223 66 256 69 295 57 320 66V99H0Z"/>
+<path fill="#728f83" d="M0 111 43 84 61 91 99 59 118 82 143 69 170 91 211 56 227 67 258 39 278 59 293 54 320 81V142H0Z"/>
+<path fill="#58766b" d="M0 118 38 105 65 113 88 96 128 112 170 90 189 103 232 79 264 92 291 71 320 83V152H0Z"/>
+<g transform="translate(157 116) scale(0.57)">
+<path fill="#496c5f" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<g transform="translate(168 113) scale(0.7)">
+<path fill="#496c5f" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<g transform="translate(179 114) scale(0.46)">
+<path fill="#496c5f" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<g transform="translate(25 119) scale(0.65)">
+<path fill="#4a6e61" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<g transform="translate(17 120) scale(0.77)">
+<path fill="#4a6e61" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<path fill="#446453" d="M0 104Q46 96 90 112 116 119 147 111 208 92 254 95 296 96 320 85V180H0Z"/>
+<path fill="#a69b76" d="M58 180Q124 150 156 140 181 132 155 128 125 125 111 118 146 125 164 123 191 125 184 135 173 145 141 157 127 165 116 180Z"/>
+<path fill="#365546" d="M0 145Q29 127 59 127L50 132 75 130 60 140 86 140 31 162 0 180Z"/>
+<g transform="translate(5 28) scale(1.05)">
+<path fill="#354a40" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#2b5046" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<g transform="translate(30 2) scale(1.14)">
+<path fill="#3b5143" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#365d4c" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<path fill="#233f39" d="M0 180V45Q8 39 15 29L20 22Q17 47 9 63L8 131 19 146 27 149 20 151 36 158 14 155 10 162Z"/>
+<path fill="#315248" d="M320 0H258Q248 8 255 15 244 23 252 30 267 32 270 25 288 32 293 19 308 23 320 10Z"/>
+<g transform="translate(302 47) scale(0.96)">
+<path fill="#304d43" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#355e50" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<g transform="translate(320 52) scale(1.14)">
+<path fill="#30453c" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#284b43" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<path fill="#2c493f" d="M320 125Q304 125 292 137L301 135 281 147 295 146 272 161 232 180H320Z"/>
+<path fill="#41634b" d="M0 163 21 155 17 162 33 158 26 166 42 163 20 176 0 180Z M291 158 301 146 299 155 310 144 306 156 315 151 306 167Z"/>
+</g>
+<g id="docks-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#8196a0"/>
+<circle cx="77" cy="52" r="29" fill="#f1c28b"/>
+<path fill="#a5a8a4" d="M0 63Q61 59 68 60L115 62 153 60 183 61 160 65 74 67 0 67Z"/>
+<path fill="#758495" d="M0 111 43 84 61 91 99 59 118 82 143 69 170 91 211 56 227 67 258 39 278 59 293 54 320 81V142H0Z"/>
+<path fill="#586b7b" d="M0 118 38 105 65 113 88 96 128 112 170 90 189 103 232 79 264 92 291 71 320 83V152H0Z"/>
+<path fill="#496e7a" d="M0 105Q86 101 171 106 247 98 320 99V180H0Z"/>
+<path fill="#76959a" d="M21 119Q70 110 129 114L103 117 64 118 79 120 43 123Z M147 131 200 126 217 127 168 132Z M13 144 51 139 69 139 24 145Z"/>
+<g transform="translate(171 82) scale(0.72)">
+<path fill="#283f4a" d="M0 25Q19 29 40 23L34 31 9 32Z"/>
+<path fill="#d5b78c" d="M19 24 18 0 5 21Z"/>
+<path fill="#9e7e66" d="M21 3 33 20 21 21Z"/>
+<path fill="none" stroke="#384953" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M19 0V26"/>
+</g>
+<g transform="translate(128 94) scale(0.36)">
+<path fill="#283f4a" d="M0 25Q19 29 40 23L34 31 9 32Z"/>
+<path fill="#d5b78c" d="M19 24 18 0 5 21Z"/>
+<path fill="#9e7e66" d="M21 3 33 20 21 21Z"/>
+<path fill="none" stroke="#384953" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M19 0V26"/>
+</g>
+<path fill="#344956" d="M0 65 6 64 8 117 4 119Z M17 62 21 62 21 111 18 112Z M2 64 39 47 39 51 5 71Z M33 53 36 52 36 78 34 80Z"/>
+<path fill="none" stroke="#526371" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6 69Q22 73 35 54 M36 65Q46 77 61 71"/>
+<path fill="#4a5053" d="M0 123 49 110 60 112 14 129 14 141 7 141 7 129 0 132Z"/>
+<path fill="#987761" d="M320 105 226 122 204 133 205 139 320 123Z"/>
+<path fill="#644f48" d="M204 137 320 120V127L205 145Z"/>
+<path fill="#384954" d="M226 137 230 135 229 153 225 155Z M290 127 297 126 295 143 290 144Z"/>
+<path fill="#394951" d="M320 44 296 47 292 114 298 113 300 57 320 55Z M318 15 312 13 257 48 261 53 313 23Z"/>
+<path fill="none" stroke="#3e515c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M262 52V76Q262 82 267 80 M296 51 313 28"/>
+<path fill="#3a5b69" d="M0 163 52 146 103 148 83 153 30 163 69 161 43 169 0 178Z"/>
+<path fill="#304b57" d="M320 140 274 151 246 164 221 173 175 180H320Z"/>
+</g>
+<g id="forest-arch">
+<path fill="#925747" d="M10 86Q24 75 23 60L19 42Q18 16 49 12 66 10 75 24 86 35 78 52 76 72 89 84L76 83 65 73 66 53 72 34 64 25 52 21 40 23 31 34 34 58 33 74 25 85Z"/>
+<path fill="#5d8e71" d="M17 41Q13 26 28 17 25 8 40 9 48 0 56 9 70 4 72 14 82 15 84 29L74 29 65 20 54 23 46 17 40 23 30 22 23 37Z"/>
+<path fill="#ecba70" d="M30 82Q42 62 52 56L62 50Q48 64 52 72L62 83Z"/>
+</g>
+<g id="lighthouse">
+<path fill="#d0e3d4" d="M31 78 39 36H60L68 78Z"/>
+<path fill="#bc5554" d="M36 55 62 52 64 61 34 65Z"/>
+<path fill="#304451" d="M34 36H64V32H34Z M40 32V20H58V32Z"/>
+<rect x="43" y="22" width="12" height="8" fill="#f5ce84"/>
+<path fill="#925747" d="M32 20 49 9 64 19Z"/>
+<path fill="#466274" d="M22 78 67 72 82 80 68 86 15 87Z"/>
+<path fill="#ecba70" d="M59 23 91 15 90 31 59 28Z"/>
+</g>
+<g id="effigy">
+<path fill="#6d99ad" d="M22 81 29 71 35 68 36 54 31 38 39 33 39 23 46 14 58 16 63 30 59 39 67 43 65 54 60 66 63 72 75 79Z"/>
+<path fill="#d0e3d4" d="M41 26 48 19 56 21 58 29 52 35 46 33Z"/>
+<path fill="#96c7cc" d="M39 43 49 45 60 38 55 49 49 64 42 60Z"/>
+<path fill="#466274" d="M15 82 69 75 84 80 78 87 18 90Z"/>
+</g>
+<g id="moonwood-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#536a76"/>
+<circle cx="178" cy="41" r="19" fill="#a3bcc0"/>
+<path fill="#4f6971" d="M0 71Q39 48 70 67 86 60 111 71 139 49 170 65 192 47 219 58 256 39 291 54L320 44V112H0Z"/>
+<path fill="#4a616d" d="M0 111 43 84 61 91 99 59 118 82 143 69 170 91 211 56 227 67 258 39 278 59 293 54 320 81V142H0Z"/>
+<path fill="#435964" d="M0 118 38 105 65 113 88 96 128 112 170 90 189 103 232 79 264 92 291 71 320 83V152H0Z"/>
+<path fill="#354c53" d="M0 127Q40 109 66 118 97 127 120 120 154 106 183 110 224 120 265 106 293 91 320 93V180H0Z"/>
+<path fill="#647775" d="M31 180Q81 156 113 149 143 141 129 131 150 135 145 143 135 153 104 167L82 180Z"/>
+<g transform="translate(0 37) scale(1.2)">
+<path fill="#293e44" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#263f48" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<g transform="translate(33 8) scale(0.81)">
+<path fill="#32444b" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#2f4752" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<path fill="#253b43" d="M0 150V64L5 42 24 29 13 46 9 68 15 101 23 120 16 114 19 127 9 123Z"/>
+<g transform="translate(295 48) scale(1.23)">
+<path fill="#2a4047" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#2c4851" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<g transform="translate(250 128) scale(0.68)">
+<path fill="#30484f" d="M0 0 4 -22 -9 -19 -2 -31 -10 -29 0 -43 -4 -42 5 -59 13 -45 10 -45 21 -31 14 -33 24 -21 13 -23 19 -14 10 -17 12 0Z"/>
+</g>
+<path fill="#253e48" d="M0 166Q22 142 46 145L38 150 61 148 45 160 67 159 35 180H0Z M320 131 285 146 261 144 268 151 238 167 202 180H320Z"/>
+<ellipse cx="25" cy="145" rx="5" ry="2" fill="#92b5a5"/>
+<ellipse cx="32" cy="141" rx="3" ry="1.5" fill="#92b5a5"/>
+<ellipse cx="250" cy="140" rx="4" ry="2" fill="#789999"/>
+</g>
+<g id="stream-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#a1b5ac"/>
+<circle cx="169" cy="49" r="24" fill="#e3c997"/>
+<path fill="#839b8d" d="M0 111 43 84 61 91 99 59 118 82 143 69 170 91 211 56 227 67 258 39 278 59 293 54 320 81V142H0Z"/>
+<path fill="#648675" d="M0 118 38 105 65 113 88 96 128 112 170 90 189 103 232 79 264 92 291 71 320 83V152H0Z"/>
+<path fill="#527561" d="M0 111Q41 100 81 104 120 111 144 100 201 78 247 90L320 80V180H0Z"/>
+<path fill="#89aba6" d="M48 180Q101 150 142 138 170 129 163 123 148 119 126 120 159 113 182 121 202 129 187 138 167 151 117 167L94 180Z"/>
+<path fill="#bad0bd" d="M112 155 151 141 171 138 143 150Z M165 126 137 122 157 121 176 125Z"/>
+<path fill="#6e8271" d="M0 147 25 140 39 144 25 153 14 156 0 155Z M225 117 245 108 261 110 247 118Z"/>
+<g transform="translate(1 43) scale(1.01)">
+<path fill="#3c5247" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#36594e" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<g transform="translate(315 35) scale(1.2)">
+<path fill="#344e45" d="M-3 60 2 34 -4 17 -13 10 -8 10 3 18 9 8 12 12 7 28 12 43 14 60Z"/>
+<path fill="#38594e" d="M-29 13Q-39 8 -32 -1 -41 -10 -30 -17 -35 -26 -20 -28 -17 -39 -5 -34 4 -42 14 -33 30 -36 31 -25 44 -21 38 -12 47 -5 37 3 37 14 25 13 18 21 8 14 -1 21 -11 13 -22 20 -29 13Z"/>
+</g>
+<path fill="#355248" d="M0 180V160Q28 148 52 148L40 156 69 150 60 158 82 159 59 167Z M320 124Q284 134 268 148L278 147 245 162 215 173 202 180H320Z"/>
+</g>
+<g id="inn-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#714e48"/>
+<rect x="0" y="10" width="320" height="101" fill="#876650"/>
+<path fill="#735744" d="M0 103 78 92 164 97 253 91 320 77V122L0 134Z"/>
+<path fill="#755e50" d="M0 116 172 98 320 94V180H0Z"/>
+<path fill="#886c54" d="M0 152 184 111 205 109 42 153Z M82 179 239 118 253 117 111 180Z"/>
+<path fill="#584c48" d="M147 88V48Q150 22 175 19 202 21 203 48V83Z"/>
+<path fill="#c6a77e" d="M153 81V49Q154 30 174 26 193 29 196 48V78Z"/>
+<path fill="#82928a" d="M155 69 168 59 177 63 187 53 196 59V78L155 81Z"/>
+<path fill="#6f5d49" d="M173 26H178V81H173Z M151 53H198V57H151Z"/>
+<path fill="#473f3c" d="M0 13 98 5 192 8 320 0V10L190 18 95 15 0 25Z M0 35 14 29 10 121 0 128Z M261 12 271 10 269 94 261 96Z"/>
+<path fill="none" stroke="#564737" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M26 17V43"/>
+<use xlink:href="#lantern" transform="translate(9 33) scale(0.34)"/>
+<path fill="#5e5147" d="M0 146 27 137 53 139 41 147 6 153Z M320 125 276 136 245 151 205 168 221 170 271 156 320 146Z"/>
+</g>
+<g id="submerged-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#557e85"/>
+<path fill="#668c90" d="M0 0H165L78 109 59 114Z"/>
+<path fill="#668c90" d="M172 0H198L106 105 94 109Z"/>
+<path fill="#476c75" d="M0 108Q32 91 66 106 96 86 125 100 162 83 193 92 225 68 254 83 291 62 320 73V137H0Z"/>
+<path fill="#3b5863" d="M0 124Q41 111 75 120 124 135 168 114 230 88 283 101L320 94V180H0Z"/>
+<path fill="#688082" d="M130 180Q146 157 188 140 205 132 200 126 224 130 217 136 202 147 180 158 168 165 165 180Z"/>
+<path fill="#314d58" d="M0 125V23L13 14 22 18 13 40 17 68 33 86 38 105 28 103 33 121 22 115 16 132Z M320 0H291Q276 28 294 51 305 66 293 102L276 128 290 118 294 125 320 112Z"/>
+<path fill="#688b7b" d="M9 164Q5 145 17 135 13 145 17 150 18 135 29 132 23 145 25 153 33 147 35 142 37 158 20 167Z M255 159Q241 145 247 134 251 142 256 145 253 130 259 121 267 132 262 144 272 140 278 130 280 147 263 156Z"/>
+</g>
+<g id="forge-panorama">
+<rect x="0" y="0" width="320" height="180" fill="#695a5b"/>
+<path fill="#776365" d="M0 30 320 13V97L0 123Z"/>
+<path fill="#685a58" d="M0 115 320 88V180H0Z"/>
+<path fill="#816658" d="M0 159 131 119 159 113 54 154Z M167 180 269 125 289 121 191 179Z"/>
+<path fill="#4c474b" d="M145 102V58Q151 27 185 26 216 29 223 54V95Z"/>
+<path fill="#a5715e" d="M156 94V59Q162 37 184 35 205 38 212 58V90Z"/>
+<path fill="#e2a16d" d="M162 92 169 70 178 75 183 57 194 74 200 65 207 88Z"/>
+<path fill="#3c4148" d="M0 25 320 5V12L0 34Z M17 26 24 25 20 113 14 115Z M259 14H267L265 91 257 94Z"/>
+<path fill="none" stroke="#45454a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="M30 25V50Q30 55 35 55Q40 55 40 51 M285 15V47"/>
+<use xlink:href="#gear" transform="translate(258 36) scale(0.4)"/>
+<path fill="#4d4b4e" d="M254 127 312 105 320 106V114L270 135Z M265 136 292 127 281 133 269 143Z"/>
+</g>
+<g id="trunk">
+<path fill="#925747" d="M7 69 71 31Q86 30 92 39L92 53 32 83Z"/>
+<path fill="#cc8255" d="M6 68 70 31 81 32 70 40 18 73Z"/>
+<ellipse cx="24" cy="73" rx="12" ry="11" fill="#ecba70"/>
+<ellipse cx="24" cy="73" rx="7" ry="7" fill="#925747"/>
+<ellipse cx="24" cy="73" rx="3" ry="3" fill="#ecba70"/>
+<path fill="none" stroke="#cc8255" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M39 63 70 46 M53 62 76 49"/>
+<use xlink:href="#leaf" transform="translate(53 3) scale(0.48)"/>
+</g>
+<g id="nest">
+<path fill="#925747" d="M9 55Q45 65 89 47 82 75 55 80 28 80 9 55Z"/>
+<path fill="#ecba70" d="M10 53Q62 62 88 43L85 54 65 65 29 66Z"/>
+<ellipse cx="49" cy="53" rx="25" ry="8" fill="#304451"/>
+<ellipse cx="41" cy="48" rx="8" ry="11" fill="#96c7cc"/>
+<ellipse cx="60" cy="46" rx="8" ry="12" fill="#d0e3d4"/>
+<path fill="none" stroke="#cc8255" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M16 54 42 62 69 57 87 49 M28 68 51 72 71 67"/>
+<use xlink:href="#quill" transform="translate(64 18) scale(0.33) rotate(-8 50 50)"/>
+</g>
+<g id="stone-bed">
+<path fill="#466274" d="M9 60 35 46 86 51 91 66 70 78 14 72Z"/>
+<path fill="#d0e3d4" d="M10 59 34 43 85 49 70 62Z"/>
+<path fill="#6d99ad" d="M18 73 26 74 24 82 17 80Z M72 76 82 71 80 78 73 82Z"/>
+<path fill="#bc5554" d="M39 47 58 48 71 55 48 60 46 66 35 65Z"/>
+</g>
+<g id="springs">
+<path fill="#466274" d="M5 65 20 43 40 36 48 49 53 38 75 34 90 48 92 65Z"/>
+<path fill="#96c7cc" d="M17 55Q28 39 37 47 42 53 37 62 34 68 41 73L26 76Q22 67 28 58 32 52 30 51 25 49 22 57Z"/>
+<path fill="#ed8555" d="M55 54Q61 39 74 44 83 51 75 61 70 68 75 72L60 77Q54 67 64 55 66 50 62 51Z"/>
+<ellipse cx="34" cy="75" rx="24" ry="4" fill="#6d99ad"/>
+<ellipse cx="72" cy="77" rx="20" ry="3" fill="#cc8255"/>
+</g>
+<g id="valley">
+<path fill="#466274" d="M7 73 28 26 39 25 49 51 59 51 69 19 78 18 94 62 84 74 56 83Z"/>
+<path fill="#d0e3d4" d="M18 65 30 31 38 38 45 58 36 52 37 61Z M63 56 71 25 78 24 86 51 79 43 75 51 71 45Z"/>
+<path fill="#96c7cc" d="M35 77Q45 61 56 59 52 65 54 70 47 73 44 80Z"/>
+</g>
+<g id="wood-idol">
+<path fill="#cc8255" d="M26 82 34 66 33 48 27 39 31 25 40 25 36 15 47 19 54 12 58 22 68 19 73 34 69 48 59 54 60 67 75 78 72 83Z"/>
+<path fill="#925747" d="M34 31 49 36 67 27 61 38 50 43 38 40Z"/>
+<path fill="#ecba70" d="M40 50 50 54 61 46 55 60 46 62Z"/>
+<path fill="none" stroke="#925747" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43 69 38 78 M54 65 59 75"/>
+</g>
+<g id="bath">
+<path fill="#6d99ad" d="M8 51Q42 40 89 47L79 73Q51 91 22 74Z"/>
+<ellipse cx="49" cy="49" rx="40" ry="13" fill="#d0e3d4"/>
+<ellipse cx="50" cy="50" rx="33" ry="8" fill="#96c7cc"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M32 36Q24 30 33 19 M53 33Q45 27 52 16 M68 32Q62 26 70 19"/>
+</g>
+<g id="conveyor">
+<path fill="#466274" d="M7 60 71 33 89 37 92 52 26 81 9 75Z"/>
+<path fill="#d0e3d4" d="M8 56 70 30 88 36 24 64Z"/>
+<path fill="none" stroke="#6d99ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M21 59 75 36"/>
+<circle cx="24" cy="70" r="7" fill="#ecba70"/>
+<circle cx="77" cy="48" r="6" fill="#ecba70"/>
+<path fill="#cc8255" d="M38 41 34 28 48 20 61 24 63 36 47 45Z"/>
+<path fill="#ecba70" d="M35 28 47 22 59 25 47 32Z"/>
+</g>
+<g id="maelstrom">
+<path fill="#96c7cc" d="M5 51C19 21 77 16 90 38 99 54 58 67 38 61 20 55 38 39 59 38 39 48 40 55 56 54 78 52 86 42 75 37 58 30 26 43 17 53Z"/>
+<path fill="#6d99ad" d="M8 61C25 79 74 72 89 53 81 77 40 88 16 75Z"/>
+<path fill="#ffebbf" d="M44 50Q53 41 65 42 57 48 49 51Z"/>
+</g>
+<g id="vault">
+<path fill="#466274" d="M9 70V39L29 20H78L89 31 87 72Z"/>
+<path fill="#d0e3d4" d="M15 40 32 25 75 25 83 33 26 35 22 68 15 68Z"/>
+<path fill="#6d99ad" d="M31 39H78V68H28Z"/>
+<circle cx="54" cy="52" r="13" fill="#ecba70"/>
+<circle cx="54" cy="52" r="8" fill="#182831"/>
+<path fill="none" stroke="#ecba70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M53 43V61 M46 49 61 56 M48 58 60 47"/>
+<path fill="#96c7cc" d="M3 72Q27 64 48 69 66 74 92 64L87 75Q63 84 39 77 16 72 3 79Z"/>
+</g>
+<g id="doors">
+<path fill="#ecba70" d="M10 79V39Q13 23 31 18 50 23 50 38V77Z"/>
+<path fill="#ffebbf" d="M16 74V41Q19 27 32 25 42 27 45 40V71Z"/>
+<path fill="#91768e" d="M51 77V36Q58 18 74 16 90 22 90 38V72Z"/>
+<path fill="#57465d" d="M57 71V38Q60 26 74 23 84 28 84 40V68Z"/>
+<path fill="#ecba70" d="M18 75 41 69 36 84 7 89Z"/>
+<circle cx="38" cy="51" r="2.5" fill="#925747"/>
+<g transform="translate(73 46) scale(0.6)">
+<path fill="#c2a2bb" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="bookshelf">
+<path fill="#925747" d="M9 66 18 60 81 57 90 62 90 71 17 77 9 73Z"/>
+<path fill="#cc8255" d="M17 72 23 72 21 84 16 85Z M77 67 84 66 83 77 77 79Z"/>
+<use xlink:href="#book" transform="translate(15 15) scale(0.72)"/>
+<use xlink:href="#quill" transform="translate(52 3) scale(0.46)"/>
+</g>
+<g id="waterfall">
+<path fill="#466274" d="M11 42 21 25 41 26 48 19 71 22 90 39 81 67 13 75Z"/>
+<path fill="#96c7cc" d="M32 27Q44 32 60 26L65 28Q58 40 65 51 78 67 67 74L41 77Q52 68 46 57 34 44 40 34L30 34Z"/>
+<path fill="#d0e3d4" d="M44 32 53 32Q46 45 54 55 63 68 54 73L48 73Q56 66 47 55 38 43 44 32Z"/>
+<path fill="#6d99ad" d="M16 76Q31 70 46 75 53 69 63 73 75 68 87 74L75 78 21 82Z"/>
+</g>
+<g id="survivor">
+<path fill="#cc8255" d="M9 66Q50 68 87 55L79 73 28 83Z"/>
+<use xlink:href="#hood" transform="translate(23 12) scale(0.61)"/>
+<path fill="none" stroke="#ecba70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M65 40 84 78"/>
+</g>
+<g id="bridge">
+<path fill="#cc8255" d="M4 79 30 51 84 23 94 25 63 51 18 84Z"/>
+<path fill="none" stroke="#ecba70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 74 83 29 M22 75 73 41"/>
+<path fill="none" stroke="#925747" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M11 77V48 M28 62V35 M84 33V14 M92 31V17"/>
+<path fill="none" stroke="#ecba70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 48Q41 56 84 14 M28 35Q52 44 92 17"/>
+</g>
+<g id="table">
+<path fill="#cc8255" d="M9 62 75 57 88 62 80 71 17 74Z"/>
+<path fill="#925747" d="M20 73 28 72 25 84 19 85Z M69 71 76 69 78 81 72 83Z"/>
+</g>
+<g id="cheese">
+<path fill="#ecba70" d="M15 55 60 25 85 40 83 67 23 81 15 74Z"/>
+<path fill="#ffebbf" d="M15 54 61 24 84 39 24 60Z"/>
+<circle cx="40" cy="65" r="4" fill="#cc8255"/>
+<circle cx="68" cy="56" r="5" fill="#cc8255"/>
+<ellipse cx="49" cy="44" rx="4" ry="2" fill="#cc8255"/>
+</g>
+<g id="leech">
+<path fill="#91768e" d="M12 68Q25 81 33 64 34 53 28 46 21 29 35 21 56 10 68 26 78 38 65 49 61 53 65 57 71 63 84 50 96 66 77 76 59 87 45 70 37 56 50 42 58 33 49 29 40 26 37 35 38 42 46 52 43 69 37 90L14 82Z"/>
+<path fill="#c2a2bb" d="M34 29Q44 16 59 24 68 29 66 37 59 25 49 25 39 24 34 33Z"/>
+<circle cx="73" cy="71" r="3" fill="#ffebbf"/>
+</g>
+<g id="narrative-Maze">
+<use xlink:href="#forest-arch"/>
+</g>
+<g id="narrative-Tablet">
+<use xlink:href="#jade-slab"/>
+</g>
+<g id="narrative-SapphireSeed">
+<use xlink:href="#crystal" transform="translate(16 32) scale(0.7)"/>
+<use xlink:href="#sapling" transform="translate(37 -5) scale(0.48)"/>
+</g>
+<g id="narrative-Aromas">
+<use xlink:href="#lotus" transform="translate(8 15) scale(0.83)"/>
+<path fill="none" stroke="#ecba70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M28 39Q18 30 29 20 M72 40Q86 27 75 16"/>
+</g>
+<g id="narrative-Tangle">
+<use xlink:href="#trunk"/>
+<use xlink:href="#bag" transform="translate(46 50) scale(0.38)"/>
+</g>
+<g id="narrative-Nest">
+<use xlink:href="#nest"/>
+</g>
+<g id="narrative-Choir">
+<use xlink:href="#wisp" transform="translate(4 27) scale(0.5)"/>
+<use xlink:href="#wisp" transform="translate(32 7) scale(0.58)"/>
+<use xlink:href="#wisp" transform="translate(61 42) scale(0.31)"/>
+</g>
+<g id="narrative-ShiftingVale">
+<use xlink:href="#valley"/>
+<use xlink:href="#moth" transform="translate(36 21) scale(0.36)"/>
+</g>
+<g id="narrative-Restless">
+<use xlink:href="#stone-bed"/>
+<use xlink:href="#lantern" transform="translate(62 21) scale(0.35)"/>
+</g>
+<g id="narrative-Spring">
+<use xlink:href="#springs"/>
+</g>
+<g id="narrative-Whispers">
+<use xlink:href="#valley"/>
+<path fill="none" stroke="#ecba70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M26 48Q35 39 45 42 M57 39Q63 29 73 32"/>
+</g>
+<g id="narrative-Carving">
+<use xlink:href="#wood-idol"/>
+</g>
+<g id="narrative-DeepBath">
+<use xlink:href="#bath"/>
+<use xlink:href="#wisp" transform="translate(37 10) scale(0.31)"/>
+</g>
+<g id="narrative-FloodedBeacon">
+<use xlink:href="#lighthouse"/>
+</g>
+<g id="narrative-Conveyor">
+<use xlink:href="#conveyor"/>
+</g>
+<g id="narrative-Punch">
+<use xlink:href="#fist" transform="translate(3 3) scale(0.91) rotate(-17 50 50)"/>
+<g transform="translate(76 28) scale(1.0)">
+<path fill="#ecba70" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="narrative-Vortex">
+<use xlink:href="#maelstrom"/>
+</g>
+<g id="narrative-FloodedVault">
+<use xlink:href="#vault"/>
+</g>
+<g id="narrative-Doorways">
+<use xlink:href="#doors"/>
+</g>
+<g id="narrative-Junk">
+<use xlink:href="#gear" transform="translate(4 32) scale(0.56)"/>
+<use xlink:href="#anchor" transform="translate(40 8) scale(0.59) rotate(21 50 50)"/>
+<use xlink:href="#ingot" transform="translate(43 54) scale(0.41)"/>
+</g>
+<g id="narrative-Scriptorium">
+<use xlink:href="#bookshelf"/>
+<path fill="#96c7cc" d="M8 80Q28 73 45 78 60 83 88 73L86 79Q61 89 38 82 23 80 8 85Z"/>
+</g>
+<g id="narrative-SecretFalls">
+<use xlink:href="#waterfall"/>
+<g transform="translate(62 37) scale(0.5)">
+<path fill="#f5ce84" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="narrative-Castaway">
+<use xlink:href="#survivor"/>
+</g>
+<g id="narrative-SunkenStatue">
+<use xlink:href="#effigy" transform="translate(5 -1) scale(0.89) rotate(-11 50 50)"/>
+<path fill="#96c7cc" d="M6 78Q26 71 43 74 62 80 87 69L82 77Q63 84 42 79T6 82Z"/>
+</g>
+<g id="narrative-SlipperyBridge">
+<use xlink:href="#bridge"/>
+</g>
+<g id="narrative-TeaMaster">
+<use xlink:href="#table" transform="translate(0 9) scale(0.97)"/>
+<use xlink:href="#cup" transform="translate(25 18) scale(0.66)"/>
+<use xlink:href="#hood" transform="translate(5 10) scale(0.4)"/>
+</g>
+<g id="narrative-Cheese">
+<use xlink:href="#cheese"/>
+<use xlink:href="#cheese" transform="translate(48 48) scale(0.41) rotate(-12 50 50)"/>
+</g>
+<g id="narrative-EitherOr">
+<use xlink:href="#balance"/>
+<use xlink:href="#crystal" transform="translate(10 30) scale(0.26)"/>
+<use xlink:href="#coin" transform="translate(61 22) scale(0.24)"/>
+</g>
+<g id="narrative-BrainLeech">
+<use xlink:href="#leech"/>
+</g>
+<g id="narrative-Guide">
+<use xlink:href="#book"/>
+<use xlink:href="#key" transform="translate(54 34) scale(0.34)"/>
+</g>
+</defs>
+<svg id="tile-Maze" x="0" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>丛林迷宫奇遇</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Maze" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Tablet" x="320" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>真理石板</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Tablet" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-SapphireSeed" x="640" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>蓝宝石种子</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-SapphireSeed" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Aromas" x="960" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>混沌芳香</title>
+<use xlink:href="#stream-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#425e54"/>
+<use xlink:href="#narrative-Aromas" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Tangle" x="1280" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>茂密的植被</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Tangle" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Nest" x="1600" y="0" width="320" height="180" viewBox="0 0 320 180">
+<title>多尼斯异鸟巢</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Nest" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Choir" x="0" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>冷光合唱团</title>
+<use xlink:href="#moonwood-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#30434c"/>
+<use xlink:href="#narrative-Choir" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-ShiftingVale" x="320" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>变形灵林谷</title>
+<use xlink:href="#moonwood-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#30434c"/>
+<use xlink:href="#narrative-ShiftingVale" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Restless" x="640" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>无休之处</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Restless" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Spring" x="960" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>泉水</title>
+<use xlink:href="#stream-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#425e54"/>
+<use xlink:href="#narrative-Spring" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Whispers" x="1280" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>低语空谷</title>
+<use xlink:href="#moonwood-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#30434c"/>
+<use xlink:href="#narrative-Whispers" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Carving" x="1600" y="180" width="320" height="180" viewBox="0 0 320 180">
+<title>木雕</title>
+<use xlink:href="#grove-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3a594c"/>
+<use xlink:href="#narrative-Carving" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-DeepBath" x="0" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>深渊浴场</title>
+<use xlink:href="#submerged-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#35505a"/>
+<use xlink:href="#narrative-DeepBath" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-FloodedBeacon" x="320" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>淹水灯塔</title>
+<use xlink:href="#docks-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3f6270"/>
+<use xlink:href="#narrative-FloodedBeacon" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Conveyor" x="640" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>无尽传送带</title>
+<use xlink:href="#forge-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#5f5152"/>
+<use xlink:href="#narrative-Conveyor" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Punch" x="960" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>重拳出击</title>
+<use xlink:href="#docks-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3f6270"/>
+<use xlink:href="#narrative-Punch" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Vortex" x="1280" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>螺旋漩涡</title>
+<use xlink:href="#docks-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3f6270"/>
+<use xlink:href="#narrative-Vortex" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-FloodedVault" x="1600" y="360" width="320" height="180" viewBox="0 0 320 180">
+<title>淹水金库</title>
+<use xlink:href="#submerged-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#35505a"/>
+<use xlink:href="#narrative-FloodedVault" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Doorways" x="0" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>光与暗的门扉</title>
+<use xlink:href="#submerged-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#35505a"/>
+<use xlink:href="#narrative-Doorways" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Junk" x="320" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>垃圾堆</title>
+<use xlink:href="#forge-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#5f5152"/>
+<use xlink:href="#narrative-Junk" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Scriptorium" x="640" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>水漫缮写室</title>
+<use xlink:href="#inn-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#685548"/>
+<use xlink:href="#narrative-Scriptorium" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-SecretFalls" x="960" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>明显有秘密的瀑布</title>
+<use xlink:href="#submerged-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#35505a"/>
+<use xlink:href="#narrative-SecretFalls" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Castaway" x="1280" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>落难瓦皮</title>
+<use xlink:href="#docks-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#3f6270"/>
+<use xlink:href="#narrative-Castaway" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-SunkenStatue" x="1600" y="540" width="320" height="180" viewBox="0 0 320 180">
+<title>沉没雕像</title>
+<use xlink:href="#stream-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#425e54"/>
+<use xlink:href="#narrative-SunkenStatue" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-SlipperyBridge" x="0" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>滑脚木桥</title>
+<use xlink:href="#stream-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#425e54"/>
+<use xlink:href="#narrative-SlipperyBridge" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-TeaMaster" x="320" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>茶艺大师</title>
+<use xlink:href="#inn-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#685548"/>
+<use xlink:href="#narrative-TeaMaster" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Cheese" x="640" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>满屋芝士</title>
+<use xlink:href="#inn-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#685548"/>
+<use xlink:href="#narrative-Cheese" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-EitherOr" x="960" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>这个还是那个？</title>
+<use xlink:href="#inn-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#685548"/>
+<use xlink:href="#narrative-EitherOr" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-BrainLeech" x="1280" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>脑蛭</title>
+<use xlink:href="#moonwood-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#30434c"/>
+<use xlink:href="#narrative-BrainLeech" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+<svg id="tile-Guide" x="1600" y="720" width="320" height="180" viewBox="0 0 320 180">
+<title>自助指南</title>
+<use xlink:href="#inn-panorama"/>
+<ellipse cx="73" cy="119" rx="36" ry="5" fill="#685548"/>
+<use xlink:href="#narrative-Guide" transform="translate(19.0 24.0) scale(1.08)"/>
+</svg>
+</svg>

@@ -1,0 +1,12 @@
+DECK-REPLAY 1 smoke-battle-1
+OPEN 42 9c56c271edc1badc
+STEP play 4 2 1 fd53da8c5527f8fd
+STEP play 1 2 1 e37039186fbdfca0
+STEP end 0 0 1 9427bc8fe7218a85
+STEP advance 0 0 1 aa23fc1a6c8d2ac0
+STEP play 6 2 1 4b57d9010bbbfd43
+STEP end 0 0 1 b44531d9d036662a
+STEP advance 0 0 1 439257f69fcc98ad
+STEP play 4 2 1 96953eb5d75f616c
+STEP end 0 0 1 b2530a429954a38d
+WIN 9 b2530a429954a38d

@@ -1,0 +1,1640 @@
+{
+  "version": 1,
+  "chapter": 2,
+  "units": "metres",
+  "mesh_axes": "Cocos (Blender X, Blender Z, -Blender Y); right handed",
+  "transforms": "Vertices are in world space. Load all chunks at the identity transform.",
+  "texture_filter": {
+    "min": "NEAREST",
+    "mag": "NEAREST"
+  },
+  "residency": "Use player position and chunk world AABBs intersecting the expanded camera frustum. The node table lists legacy prefetch hints. Draw the backdrop independently.",
+  "node_visible_chunks": {
+    "1": [
+      1
+    ],
+    "2": [
+      1
+    ],
+    "4": [
+      1
+    ],
+    "5": [
+      1
+    ],
+    "8": [
+      1,
+      2
+    ],
+    "9": [
+      1,
+      3
+    ],
+    "10": [
+      1,
+      3
+    ],
+    "3": [
+      1,
+      2
+    ],
+    "6": [
+      2,
+      3
+    ],
+    "7": [
+      2,
+      4
+    ],
+    "12": [
+      2
+    ],
+    "11": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "13": [
+      1,
+      3,
+      4
+    ],
+    "14": [
+      1,
+      3,
+      4
+    ],
+    "15": [
+      3,
+      4
+    ],
+    "16": [
+      3,
+      4,
+      5
+    ],
+    "17": [
+      2,
+      4,
+      5
+    ],
+    "18": [
+      3,
+      4,
+      5
+    ],
+    "20": [
+      4,
+      5
+    ],
+    "19": [
+      4,
+      5
+    ],
+    "21": [
+      4,
+      5
+    ],
+    "22": [
+      4,
+      5
+    ],
+    "23": [
+      4,
+      5
+    ],
+    "24": [
+      5
+    ],
+    "25": [
+      5
+    ]
+  },
+  "source_master_sha256": "71d171d200cb91232be1c8bbd4685463f113988ce739a23bc355a583d3d94c23",
+  "chunks": [
+    {
+      "id": 1,
+      "name": "Chunk_01_Valley",
+      "nodes": [
+        {
+          "number": 1,
+          "key": "start",
+          "blender_m": [
+            -42.0,
+            -48.0,
+            0.0
+          ],
+          "cocos_m": [
+            -42.0,
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "number": 2,
+          "key": "ice_floes",
+          "blender_m": [
+            -30.0,
+            -40.0,
+            0.5
+          ],
+          "cocos_m": [
+            -30.0,
+            0.5,
+            40.0
+          ]
+        },
+        {
+          "number": 4,
+          "key": "boulder_bank",
+          "blender_m": [
+            -18.0,
+            -32.0,
+            1.5
+          ],
+          "cocos_m": [
+            -18.0,
+            1.5,
+            32.0
+          ]
+        },
+        {
+          "number": 5,
+          "key": "frozen_falls",
+          "blender_m": [
+            -48.0,
+            -24.0,
+            2.5
+          ],
+          "cocos_m": [
+            -48.0,
+            2.5,
+            24.0
+          ]
+        },
+        {
+          "number": 8,
+          "key": "ice_bridge",
+          "blender_m": [
+            -2.0,
+            -36.0,
+            2.2
+          ],
+          "cocos_m": [
+            -2.0,
+            2.2,
+            36.0
+          ]
+        },
+        {
+          "number": 9,
+          "key": "chain_gate",
+          "blender_m": [
+            -26.0,
+            -18.0,
+            4.5
+          ],
+          "cocos_m": [
+            -26.0,
+            4.5,
+            18.0
+          ]
+        },
+        {
+          "number": 10,
+          "key": "crevasse_flats",
+          "blender_m": [
+            -44.0,
+            -10.0,
+            5.0
+          ],
+          "cocos_m": [
+            -44.0,
+            5.0,
+            10.0
+          ]
+        }
+      ],
+      "adjacent_chunks": [
+        2,
+        3
+      ],
+      "mesh": "chunk_01_valley.obj",
+      "mtl": "chunk_01_valley.mtl",
+      "triangles": 99275,
+      "bytes": 17341609,
+      "mtl_bytes": 6031,
+      "sha256": "f20ce81b626e1a9a3e1b9a607977c85905b5736650d3d4d7be47203a577fc7c1",
+      "aabb_min": {
+        "blender_m": [
+          -106.0,
+          -89.0,
+          -139.15406799316406
+        ],
+        "cocos_m": [
+          -106.0,
+          -139.15406799316406,
+          -98.87999725341797
+        ]
+      },
+      "aabb_max": {
+        "blender_m": [
+          111.16000366210938,
+          98.87999725341797,
+          47.8105354309082
+        ],
+        "cocos_m": [
+          111.16000366210938,
+          47.8105354309082,
+          89.0
+        ]
+      },
+      "material_slots": [
+        "shore_ice_d39c26",
+        "glacier_ice_d78876",
+        "bronze_1573f3",
+        "ice_edge_b0f141",
+        "ancient_stone_2aede2",
+        "cliff_timber_1d2732",
+        "iron_chain_b37806",
+        "fortress_stone_7ffc77",
+        "windcrust_e74ea7",
+        "powder_823faf",
+        "demon_banner_08cb6b",
+        "strap_237509",
+        "cliff_granite_62160a",
+        "snow_drift_bd71f3",
+        "glacial_scree_048419",
+        "rock_mid_89f8b2",
+        "snow_cobble_5d4b64",
+        "winter_ground_0f633b",
+        "ice_deep_911370",
+        "icicle_crystal_9d6e16",
+        "window_320ad2",
+        "frozen_falls_5af2a5",
+        "spindrift_1a818e",
+        "icicle_fringe_c38fd1",
+        "umber_bfa23b",
+        "lightstone_225bc6",
+        "cutstone_83709c",
+        "slate_roof_a587cf",
+        "ash_cb1011",
+        "gold_09feb1",
+        "Wind_packed_deck_boards_5ffbd4",
+        "rope_039769",
+        "cloth_a8d386",
+        "fire_strip_ff9807",
+        "snow_trail_e0797f",
+        "Gate_passage_worn_cobbles_b94baa",
+        "stone_step_435663",
+        "frost_grass_2b91cd",
+        "snow_shrub_700e28",
+        "snow_shadow_5795a7",
+        "pine_card1_d56da1",
+        "pine_card2_2d2395",
+        "pine_card0_8e2c85",
+        "glacier_water_bd55bf",
+        "foam_f55600",
+        "mist_ribbon_184ac9",
+        "wind_scoured_granite_5a689a"
+      ],
+      "isolated_coincident_corners": 0,
+      "coplanar_audit": {
+        "projected_box_candidates": 290385,
+        "opaque_overlap_pairs": 0,
+        "all_material_overlap_pairs": 0
+      }
+    },
+    {
+      "id": 2,
+      "name": "Chunk_02_LowerCliff",
+      "nodes": [
+        {
+          "number": 3,
+          "key": "cliff_stairs",
+          "blender_m": [
+            18.0,
+            -34.0,
+            9.0
+          ],
+          "cocos_m": [
+            18.0,
+            9.0,
+            34.0
+          ]
+        },
+        {
+          "number": 6,
+          "key": "lower_trestle",
+          "blender_m": [
+            26.0,
+            -22.0,
+            14.5
+          ],
+          "cocos_m": [
+            26.0,
+            14.5,
+            22.0
+          ]
+        },
+        {
+          "number": 7,
+          "key": "wind_tower",
+          "blender_m": [
+            52.0,
+            -20.0,
+            15.5
+          ],
+          "cocos_m": [
+            52.0,
+            15.5,
+            20.0
+          ]
+        },
+        {
+          "number": 12,
+          "key": "cliff_rope_bridge",
+          "blender_m": [
+            40.0,
+            -18.0,
+            15.0
+          ],
+          "cocos_m": [
+            40.0,
+            15.0,
+            18.0
+          ]
+        }
+      ],
+      "adjacent_chunks": [
+        1,
+        3,
+        4
+      ],
+      "mesh": "chunk_02_lowercliff.obj",
+      "mtl": "chunk_02_lowercliff.mtl",
+      "triangles": 81962,
+      "bytes": 16115898,
+      "mtl_bytes": 4872,
+      "sha256": "cc1b273134106770114347cc0d9186ee2cc6fed478d96ac73e866b8c22daaab8",
+      "aabb_min": {
+        "blender_m": [
+          -106.0,
+          -89.0,
+          -139.29905700683594
+        ],
+        "cocos_m": [
+          -106.0,
+          -139.29905700683594,
+          -98.87999725341797
+        ]
+      },
+      "aabb_max": {
+        "blender_m": [
+          111.16000366210938,
+          98.87999725341797,
+          47.66553497314453
+        ],
+        "cocos_m": [
+          111.16000366210938,
+          47.66553497314453,
+          89.0
+        ]
+      },
+      "material_slots": [
+        "stone_step_435663",
+        "windcrust_e74ea7",
+        "powder_823faf",
+        "cliff_timber_1d2732",
+        "window_320ad2",
+        "strap_237509",
+        "bronze_1573f3",
+        "cliff_granite_62160a",
+        "fortress_stone_7ffc77",
+        "iron_chain_b37806",
+        "ancient_stone_2aede2",
+        "snow_cobble_5d4b64",
+        "rope_039769",
+        "icicle_fringe_c38fd1",
+        "slate_roof_a587cf",
+        "demon_banner_08cb6b",
+        "ash_cb1011",
+        "gold_09feb1",
+        "fire_strip_ff9807",
+        "umber_bfa23b",
+        "Wind_packed_deck_boards_5ffbd4",
+        "snow_drift_bd71f3",
+        "winter_ground_0f633b",
+        "frost_grass_2b91cd",
+        "snow_shrub_700e28",
+        "snow_shadow_5795a7",
+        "rock_mid_89f8b2",
+        "mist_ribbon_184ac9",
+        "pine_card1_d56da1",
+        "pine_card2_2d2395",
+        "pine_card0_8e2c85",
+        "glacier_ice_d78876",
+        "glacier_water_bd55bf",
+        "foam_f55600",
+        "ice_deep_911370",
+        "icicle_crystal_9d6e16",
+        "wind_scoured_granite_5a689a"
+      ],
+      "isolated_coincident_corners": 0,
+      "coplanar_audit": {
+        "projected_box_candidates": 283254,
+        "opaque_overlap_pairs": 0,
+        "all_material_overlap_pairs": 0
+      }
+    },
+    {
+      "id": 3,
+      "name": "Chunk_03_MidChasm",
+      "nodes": [
+        {
+          "number": 11,
+          "key": "rock_gallery",
+          "blender_m": [
+            28.0,
+            0.0,
+            21.0
+          ],
+          "cocos_m": [
+            28.0,
+            21.0,
+            -0.0
+          ]
+        },
+        {
+          "number": 13,
+          "key": "shipwreck_cave",
+          "blender_m": [
+            -44.0,
+            4.0,
+            7.0
+          ],
+          "cocos_m": [
+            -44.0,
+            7.0,
+            -4.0
+          ]
+        },
+        {
+          "number": 14,
+          "key": "gorge_pass",
+          "blender_m": [
+            -26.0,
+            6.0,
+            8.5
+          ],
+          "cocos_m": [
+            -26.0,
+            8.5,
+            -6.0
+          ]
+        },
+        {
+          "number": 15,
+          "key": "canyon_bridge",
+          "blender_m": [
+            0.0,
+            5.0,
+            17.5
+          ],
+          "cocos_m": [
+            0.0,
+            17.5,
+            -5.0
+          ]
+        }
+      ],
+      "adjacent_chunks": [
+        1,
+        2,
+        4
+      ],
+      "mesh": "chunk_03_midchasm.obj",
+      "mtl": "chunk_03_midchasm.mtl",
+      "triangles": 101727,
+      "bytes": 20124927,
+      "mtl_bytes": 6334,
+      "sha256": "0fb034a504e5dac638cc2112c1d225f65c8ac60054e974fbf59dbcc07740c45e",
+      "aabb_min": {
+        "blender_m": [
+          -106.0,
+          -89.0,
+          -123.74564361572266
+        ],
+        "cocos_m": [
+          -106.0,
+          -123.74564361572266,
+          -98.87999725341797
+        ]
+      },
+      "aabb_max": {
+        "blender_m": [
+          111.16000366210938,
+          98.87999725341797,
+          47.52053451538086
+        ],
+        "cocos_m": [
+          111.16000366210938,
+          47.52053451538086,
+          89.0
+        ]
+      },
+      "material_slots": [
+        "ancient_stone_2aede2",
+        "cutstone_83709c",
+        "icicle_fringe_c38fd1",
+        "cliff_timber_1d2732",
+        "strap_237509",
+        "umber_bfa23b",
+        "red_789880",
+        "bronze_1573f3",
+        "fortress_stone_7ffc77",
+        "windcrust_e74ea7",
+        "powder_823faf",
+        "window_320ad2",
+        "cliff_granite_62160a",
+        "snow_cobble_5d4b64",
+        "lightstone_225bc6",
+        "basalt_faadde",
+        "iron_chain_b37806",
+        "rope_039769",
+        "shore_ice_d39c26",
+        "glacier_ice_d78876",
+        "ice_deep_911370",
+        "ice_edge_b0f141",
+        "icicle_crystal_9d6e16",
+        "clothshade_93bf11",
+        "cloth_a8d386",
+        "tent_canvas_991cdb",
+        "frozen_falls_5af2a5",
+        "darkrock_4f73e8",
+        "void_e9cede",
+        "snow_drift_bd71f3",
+        "glacial_scree_048419",
+        "rock_mid_89f8b2",
+        "winter_ground_0f633b",
+        "demon_banner_08cb6b",
+        "ash_cb1011",
+        "fire_strip_ff9807",
+        "stone_step_435663",
+        "snow_trail_e0797f",
+        "Gate_passage_worn_cobbles_b94baa",
+        "Wind_packed_deck_boards_5ffbd4",
+        "frost_grass_2b91cd",
+        "snow_shrub_700e28",
+        "pine_card1_d56da1",
+        "pine_card2_2d2395",
+        "pine_card0_8e2c85",
+        "snow_shadow_5795a7",
+        "glacier_water_bd55bf",
+        "foam_f55600",
+        "mist_ribbon_184ac9",
+        "wind_scoured_granite_5a689a"
+      ],
+      "isolated_coincident_corners": 0,
+      "coplanar_audit": {
+        "projected_box_candidates": 289000,
+        "opaque_overlap_pairs": 0,
+        "all_material_overlap_pairs": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Chunk_04_IceDamWall",
+      "nodes": [
+        {
+          "number": 16,
+          "key": "upper_trestle",
+          "blender_m": [
+            26.0,
+            14.0,
+            26.5
+          ],
+          "cocos_m": [
+            26.0,
+            26.5,
+            -14.0
+          ]
+        },
+        {
+          "number": 17,
+          "key": "cliff_camp",
+          "blender_m": [
+            44.0,
+            16.0,
+            27.5
+          ],
+          "cocos_m": [
+            44.0,
+            27.5,
+            -16.0
+          ]
+        },
+        {
+          "number": 18,
+          "key": "ice_dam",
+          "blender_m": [
+            -26.0,
+            22.0,
+            13.0
+          ],
+          "cocos_m": [
+            -26.0,
+            13.0,
+            -22.0
+          ]
+        },
+        {
+          "number": 20,
+          "key": "fortress_wall",
+          "blender_m": [
+            -2.0,
+            25.0,
+            24.0
+          ],
+          "cocos_m": [
+            -2.0,
+            24.0,
+            -25.0
+          ]
+        }
+      ],
+      "adjacent_chunks": [
+        2,
+        3,
+        5
+      ],
+      "mesh": "chunk_04_icedamwall.obj",
+      "mtl": "chunk_04_icedamwall.mtl",
+      "triangles": 108165,
+      "bytes": 21521547,
+      "mtl_bytes": 5879,
+      "sha256": "f539742ea7c042a2df68d937b3f3f67156b57923bb78ccce1f200acdcd7b3509",
+      "aabb_min": {
+        "blender_m": [
+          -46.229190826416016,
+          -0.5985620617866516,
+          -85.60801696777344
+        ],
+        "cocos_m": [
+          -46.229190826416016,
+          -85.60801696777344,
+          -41.83118438720703
+        ]
+      },
+      "aabb_max": {
+        "blender_m": [
+          111.16000366210938,
+          41.83118438720703,
+          37.38362121582031
+        ],
+        "cocos_m": [
+          111.16000366210938,
+          37.38362121582031,
+          0.5985620617866516
+        ]
+      },
+      "material_slots": [
+        "cliff_timber_1d2732",
+        "iron_chain_b37806",
+        "rope_039769",
+        "icicle_fringe_c38fd1",
+        "cliff_granite_62160a",
+        "window_320ad2",
+        "strap_237509",
+        "bronze_1573f3",
+        "snow_cobble_5d4b64",
+        "ancient_stone_2aede2",
+        "fortress_stone_7ffc77",
+        "windcrust_e74ea7",
+        "powder_823faf",
+        "tent_canvas_991cdb",
+        "umber_bfa23b",
+        "gold_09feb1",
+        "demon_banner_08cb6b",
+        "rock_mid_89f8b2",
+        "glacial_scree_048419",
+        "ash_cb1011",
+        "cutstone_83709c",
+        "slate_roof_a587cf",
+        "lightstone_225bc6",
+        "ice_edge_b0f141",
+        "glacier_ice_d78876",
+        "frozen_falls_5af2a5",
+        "stone_step_435663",
+        "Wind_packed_deck_boards_5ffbd4",
+        "cloth_a8d386",
+        "mortar_82617f",
+        "void_e9cede",
+        "fire_strip_ff9807",
+        "yard_gravel_51723f",
+        "winter_ground_0f633b",
+        "Gate_passage_worn_cobbles_b94baa",
+        "snow_drift_bd71f3",
+        "frost_grass_2b91cd",
+        "snow_shrub_700e28",
+        "snow_shadow_5795a7",
+        "pine_card1_d56da1",
+        "pine_card2_2d2395",
+        "pine_card0_8e2c85",
+        "glacier_water_bd55bf",
+        "foam_f55600",
+        "mist_ribbon_184ac9",
+        "wind_scoured_granite_5a689a"
+      ],
+      "isolated_coincident_corners": 0,
+      "coplanar_audit": {
+        "projected_box_candidates": 288268,
+        "opaque_overlap_pairs": 0,
+        "all_material_overlap_pairs": 0
+      }
+    },
+    {
+      "id": 5,
+      "name": "Chunk_05_TriFortSummit",
+      "nodes": [
+        {
+          "number": 19,
+          "key": "east_iron_gate",
+          "blender_m": [
+            33.0,
+            28.5,
+            29.5
+          ],
+          "cocos_m": [
+            33.0,
+            29.5,
+            -28.5
+          ]
+        },
+        {
+          "number": 21,
+          "key": "chasm_viaduct",
+          "blender_m": [
+            -18.0,
+            36.0,
+            26.5
+          ],
+          "cocos_m": [
+            -18.0,
+            26.5,
+            -36.0
+          ]
+        },
+        {
+          "number": 22,
+          "key": "west_shrine",
+          "blender_m": [
+            -46.0,
+            36.0,
+            25.0
+          ],
+          "cocos_m": [
+            -46.0,
+            25.0,
+            -36.0
+          ]
+        },
+        {
+          "number": 23,
+          "key": "demon_keep",
+          "blender_m": [
+            31.5,
+            38.0,
+            30.5
+          ],
+          "cocos_m": [
+            31.5,
+            30.5,
+            -38.0
+          ]
+        },
+        {
+          "number": 24,
+          "key": "summit_arcade",
+          "blender_m": [
+            30.0,
+            47.5,
+            30.8
+          ],
+          "cocos_m": [
+            30.0,
+            30.8,
+            -47.5
+          ]
+        },
+        {
+          "number": 25,
+          "key": "summit_cavern",
+          "blender_m": [
+            48.0,
+            46.0,
+            32.0
+          ],
+          "cocos_m": [
+            48.0,
+            32.0,
+            -46.0
+          ]
+        }
+      ],
+      "adjacent_chunks": [
+        4
+      ],
+      "mesh": "chunk_05_summit.obj",
+      "mtl": "chunk_05_summit.mtl",
+      "triangles": 110988,
+      "bytes": 19610431,
+      "mtl_bytes": 6281,
+      "sha256": "abc942e8ba534263697dc9591008550af3c0ad833323542a741cc7f0f9d66aaf",
+      "aabb_min": {
+        "blender_m": [
+          -106.0,
+          -89.0,
+          -139.73406982421875
+        ],
+        "cocos_m": [
+          -106.0,
+          -139.73406982421875,
+          -98.87999725341797
+        ]
+      },
+      "aabb_max": {
+        "blender_m": [
+          111.16000366210938,
+          98.87999725341797,
+          51.41054916381836
+        ],
+        "cocos_m": [
+          111.16000366210938,
+          51.41054916381836,
+          89.0
+        ]
+      },
+      "material_slots": [
+        "windcrust_e74ea7",
+        "dome_slate_ac6cf3",
+        "snow_drift_bd71f3",
+        "bronze_1573f3",
+        "mortar_82617f",
+        "strap_237509",
+        "cutstone_83709c",
+        "iron_chain_b37806",
+        "fortress_stone_7ffc77",
+        "lightstone_225bc6",
+        "powder_823faf",
+        "ash_cb1011",
+        "demon_banner_08cb6b",
+        "gold_09feb1",
+        "window_glow_364f86",
+        "ember_64a8bf",
+        "icicle_crystal_9d6e16",
+        "stone_step_435663",
+        "cliff_granite_62160a",
+        "snow_cobble_5d4b64",
+        "ancient_stone_2aede2",
+        "cliff_timber_1d2732",
+        "shore_ice_d39c26",
+        "glacier_ice_d78876",
+        "icicle_fringe_c38fd1",
+        "window_320ad2",
+        "ice_edge_b0f141",
+        "slate_roof_a587cf",
+        "Slate_rime_between_the_courses_29fc99",
+        "red_789880",
+        "rope_039769",
+        "umber_bfa23b",
+        "cavern_ember_4a340c",
+        "frozen_falls_5af2a5",
+        "darkrock_4f73e8",
+        "basalt_faadde",
+        "glacial_scree_048419",
+        "fire_strip_ff9807",
+        "Gate_passage_worn_cobbles_b94baa",
+        "frost_grass_2b91cd",
+        "snow_shrub_700e28",
+        "winter_ground_0f633b",
+        "pine_card1_d56da1",
+        "pine_card2_2d2395",
+        "pine_card0_8e2c85",
+        "glacier_water_bd55bf",
+        "foam_f55600",
+        "ice_deep_911370",
+        "wind_scoured_granite_5a689a"
+      ],
+      "isolated_coincident_corners": 0,
+      "coplanar_audit": {
+        "projected_box_candidates": 258922,
+        "opaque_overlap_pairs": 0,
+        "all_material_overlap_pairs": 0
+      }
+    }
+  ],
+  "backdrop_cards": {
+    "mesh": "backdrop_cards.obj",
+    "mtl": "backdrop_cards.mtl",
+    "triangles": 168,
+    "bytes": 14139,
+    "mtl_bytes": 667,
+    "sha256": "69b8dc8d276f31bdc48d637a99c7e079b5d39ad8095b892aa65bcb7725687900",
+    "aabb_min": {
+      "blender_m": [
+        -226.75033569335938,
+        -136.6120147705078,
+        -87.0
+      ],
+      "cocos_m": [
+        -226.75033569335938,
+        -87.0,
+        -227.0
+      ]
+    },
+    "aabb_max": {
+      "blender_m": [
+        226.75033569335938,
+        227.0,
+        88.0
+      ],
+      "cocos_m": [
+        226.75033569335938,
+        88.0,
+        136.6120147705078
+      ]
+    },
+    "material_slots": [
+      "ch2_peaks_backdrop_f09ae4",
+      "ch2_valley_horizon_594653",
+      "ch2_abyss_mist_card_3685c9"
+    ],
+    "isolated_coincident_corners": 0,
+    "coplanar_audit": {
+      "projected_box_candidates": 408,
+      "opaque_overlap_pairs": 0,
+      "all_material_overlap_pairs": 0
+    }
+  },
+  "materials": {
+    "shore_ice_d39c26": {
+      "material": "shore_ice",
+      "texture": "../textures/shore_ice.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "glacier_ice_d78876": {
+      "material": "glacier_ice",
+      "texture": "../textures/glacier_ice.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "bronze_1573f3": {
+      "material": "bronze",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ice_edge_b0f141": {
+      "material": "ice_edge",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ancient_stone_2aede2": {
+      "material": "ancient_stone",
+      "texture": "../textures/ancient_stone.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "cliff_timber_1d2732": {
+      "material": "cliff_timber",
+      "texture": "../textures/cliff_timber.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "iron_chain_b37806": {
+      "material": "iron_chain",
+      "texture": "../textures/iron_chain.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "fortress_stone_7ffc77": {
+      "material": "fortress_stone",
+      "texture": "../textures/fortress_stone.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "windcrust_e74ea7": {
+      "material": "windcrust",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "powder_823faf": {
+      "material": "powder",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "demon_banner_08cb6b": {
+      "material": "demon_banner",
+      "texture": "../textures/demon_banner.png",
+      "alpha_mode": "BLEND",
+      "alpha_channel": "A",
+      "alpha_cutoff": null,
+      "double_sided": true,
+      "wrap": "repeat"
+    },
+    "strap_237509": {
+      "material": "strap",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "cliff_granite_62160a": {
+      "material": "cliff_granite",
+      "texture": "../textures/cliff_granite.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "snow_drift_bd71f3": {
+      "material": "snow_drift",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "glacial_scree_048419": {
+      "material": "glacial_scree",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "rock_mid_89f8b2": {
+      "material": "rock_mid",
+      "texture": "../textures/cliff_granite.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "snow_cobble_5d4b64": {
+      "material": "snow_cobble",
+      "texture": "../textures/snow_cobble.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "winter_ground_0f633b": {
+      "material": "winter_ground",
+      "texture": "../textures/winter_ground.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ice_deep_911370": {
+      "material": "ice_deep",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "icicle_crystal_9d6e16": {
+      "material": "icicle_crystal",
+      "texture": "../textures/icicle_crystal.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "window_320ad2": {
+      "material": "window",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "frozen_falls_5af2a5": {
+      "material": "frozen_falls",
+      "texture": "../textures/frozen_falls.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "spindrift_1a818e": {
+      "material": "spindrift",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "icicle_fringe_c38fd1": {
+      "material": "icicle_fringe",
+      "texture": "../textures/icicle_fringe.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "umber_bfa23b": {
+      "material": "umber",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "lightstone_225bc6": {
+      "material": "lightstone",
+      "texture": "../textures/fortress_stone.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "cutstone_83709c": {
+      "material": "cutstone",
+      "texture": "../textures/fortress_stone.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "slate_roof_a587cf": {
+      "material": "slate_roof",
+      "texture": "../textures/slate_roof.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ash_cb1011": {
+      "material": "ash",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "gold_09feb1": {
+      "material": "gold",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "Wind_packed_deck_boards_5ffbd4": {
+      "material": "Wind-packed deck boards",
+      "texture": "../textures/cliff_timber.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "rope_039769": {
+      "material": "rope",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "cloth_a8d386": {
+      "material": "cloth",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "fire_strip_ff9807": {
+      "material": "fire_strip",
+      "texture": "../textures/fire_strip.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp",
+      "animation": {
+        "axis": "u",
+        "frames": 6,
+        "fps": 8,
+        "uv": "((u + frame) / 6, v)",
+        "emissive": true
+      }
+    },
+    "snow_trail_e0797f": {
+      "material": "snow_trail",
+      "texture": "../textures/winter_track.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "Gate_passage_worn_cobbles_b94baa": {
+      "material": "Gate passage • worn cobbles",
+      "texture": "../textures/snow_cobble.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "stone_step_435663": {
+      "material": "stone_step",
+      "texture": "../textures/stone_step.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "frost_grass_2b91cd": {
+      "material": "frost_grass",
+      "texture": "../textures/frost_grass.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "snow_shrub_700e28": {
+      "material": "snow_shrub",
+      "texture": "../textures/snow_shrub.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "snow_shadow_5795a7": {
+      "material": "snow_shadow",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "pine_card1_d56da1": {
+      "material": "pine_card1",
+      "texture": "../textures/pine_card1.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "pine_card2_2d2395": {
+      "material": "pine_card2",
+      "texture": "../textures/pine_card2.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "pine_card0_8e2c85": {
+      "material": "pine_card0",
+      "texture": "../textures/pine_card0.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "clamp"
+    },
+    "glacier_water_bd55bf": {
+      "material": "glacier_water",
+      "texture": "../textures/glacier_water.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "foam_f55600": {
+      "material": "foam",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "mist_ribbon_184ac9": {
+      "material": "mist_ribbon",
+      "texture": "../textures/mist_ribbon.png",
+      "alpha_mode": "BLEND",
+      "alpha_channel": "A",
+      "alpha_cutoff": null,
+      "double_sided": true,
+      "wrap": "repeat"
+    },
+    "wind_scoured_granite_5a689a": {
+      "material": "wind_scoured_granite",
+      "texture": "../textures/wind_scoured_granite.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "red_789880": {
+      "material": "red",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "basalt_faadde": {
+      "material": "basalt",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "clothshade_93bf11": {
+      "material": "clothshade",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "tent_canvas_991cdb": {
+      "material": "tent_canvas",
+      "texture": "../textures/tent_canvas.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "darkrock_4f73e8": {
+      "material": "darkrock",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "void_e9cede": {
+      "material": "void",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "mortar_82617f": {
+      "material": "mortar",
+      "texture": "../textures/fortress_stone.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "yard_gravel_51723f": {
+      "material": "yard_gravel",
+      "texture": "../textures/snow_drift.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "dome_slate_ac6cf3": {
+      "material": "dome_slate",
+      "texture": "../textures/dome_slate.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "window_glow_364f86": {
+      "material": "window_glow",
+      "texture": "../textures/window_glow.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ember_64a8bf": {
+      "material": "ember",
+      "texture": null,
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "Slate_rime_between_the_courses_29fc99": {
+      "material": "Slate • rime between the courses",
+      "texture": "../textures/slate_roof.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "cavern_ember_4a340c": {
+      "material": "cavern_ember",
+      "texture": "../textures/cavern_ember.png",
+      "alpha_mode": "OPAQUE",
+      "alpha_channel": null,
+      "alpha_cutoff": null,
+      "double_sided": false,
+      "wrap": "repeat"
+    },
+    "ch2_peaks_backdrop_f09ae4": {
+      "material": "ch2_peaks_backdrop",
+      "texture": "../textures/ch2_peaks_backdrop.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "repeat"
+    },
+    "ch2_valley_horizon_594653": {
+      "material": "ch2_valley_horizon",
+      "texture": "../textures/ch2_valley_horizon.png",
+      "alpha_mode": "MASK",
+      "alpha_channel": "A",
+      "alpha_cutoff": 0.5,
+      "double_sided": true,
+      "wrap": "repeat"
+    },
+    "ch2_abyss_mist_card_3685c9": {
+      "material": "ch2_abyss_mist_card",
+      "texture": "../textures/ch2_abyss_mist_card.png",
+      "alpha_mode": "BLEND",
+      "alpha_channel": "A",
+      "alpha_cutoff": null,
+      "double_sided": true,
+      "wrap": "repeat"
+    }
+  },
+  "budget_summary": {
+    "before": {
+      "total_triangles": 2070866,
+      "renderable_mesh_objects": 353,
+      "all_mesh_objects": 393,
+      "scene_objects": 520,
+      "master_bytes": 78678696,
+      "models_bytes": 484528204,
+      "master_sha256": "86f636b2f8e52091172c67359bfaf73495e328eca0feb529d5e670cf10c9aa5d",
+      "overview_sha256": "269a9baa22d572b308d75ca058a99592d7f1e54cefeebd56e3bd5a67b68970a8",
+      "overview_rgb_sha256": "f46a4af911c8b20cd822709ab2ce9c2762b3f0a93632a9f53586e9827c0d61a5"
+    },
+    "after": {
+      "total_triangles": 502285,
+      "renderable_mesh_objects": 6,
+      "all_mesh_objects": 6,
+      "scene_objects": 221,
+      "master_bytes": 29531412,
+      "models_bytes": 237564900,
+      "obj_bytes": 94728551,
+      "mtl_bytes": 30064
+    },
+    "triangle_reduction_fraction": 0.7574517134377599
+  },
+  "terrain_partition": {
+    "tile_size_m": 5.0,
+    "regions_per_chunk": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "shared_interchunk_edges": 1358,
+    "maximum_seam_error_m": 0.0
+  },
+  "navigation": {
+    "directory": "../nav/",
+    "files": [
+      "walk.bin",
+      "height.bin",
+      "region.bin",
+      "floor_ao.png",
+      "lights.json"
+    ],
+    "header": "<2i3f",
+    "payload": {
+      "walk": "uint8",
+      "height": "float32 LE",
+      "region": "uint8"
+    },
+    "size": [
+      1372,
+      1233
+    ],
+    "step_m": 0.09000000357627869,
+    "origin_blender_m": [
+      -60.0,
+      -57.0
+    ],
+    "bounds_blender_xy_m": [
+      -60.0,
+      -57.0,
+      63.48000490665436,
+      53.97000440955162
+    ],
+    "grid": "row 0 south; index = round((worldXY - origin) / step)",
+    "player_radius_m": 0.22,
+    "ao": {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_row_0": "north",
+      "uv": "(worldXY-origin)/(size*step)",
+      "sampler": "u_floorAO"
+    },
+    "lights": {
+      "max_active": 24,
+      "select": "nearest visible physical fixtures",
+      "uniforms": "u_fireA..u_fireX"
+    }
+  }
+}

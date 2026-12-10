@@ -1,0 +1,589 @@
+{
+  "id": "hd2d_river_blocks",
+  "name": "雪山脚下的沦陷河谷镇",
+  "scenery": "3d/valley/street-town/town.mesh",
+  "baked_scenery": "3d/valley/street-town/landscape/ground.mesh",
+  "boss_visual": "VALLEY_BARLOK",
+  "initial_ap": 10,
+  "blocked_count": 2,
+  "overtime": {
+    "tier1_boss": {
+      "initial_block": 8,
+      "strength": 2
+    },
+    "tier2_global": {
+      "enemy_strength": 1,
+      "player_vulnerable": 1
+    },
+    "tier3_extra": {
+      "initial_block": 8,
+      "strength": 2
+    },
+    "chase_bonus_gold": 45
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "name": "镇外三岔口",
+      "kind": "START",
+      "content": "entrance",
+      "position": [15.6875, 0, 24.4375],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "barn",
+      "name": "战火牧场与谷仓",
+      "kind": "COMBAT",
+      "content": "ash_raider",
+      "position": [-6.9375, 0, 15.8125],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "wood",
+      "name": "渡船东岸",
+      "kind": "COMBAT",
+      "content": "field_patrol",
+      "position": [-15.3125, 0, 16.6875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "dock",
+      "name": "河畔木码头",
+      "kind": "EVENT",
+      "content": "lost_crate",
+      "position": [-30.3125, 0, 16.5],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "watergate",
+      "name": "西岸旧水门",
+      "kind": "COMBAT",
+      "content": "bog_spider",
+      "position": [-26.4375, 0, 8.6875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "toll",
+      "name": "征粮哨卡与干草车",
+      "kind": "EVENT",
+      "content": "hidden_miller",
+      "position": [11.0625, 0, 17.125],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "bridge",
+      "name": "集市石桥西桥头",
+      "kind": "COMBAT",
+      "content": "bridge_raiders",
+      "position": [-14.875, 0, -3.25],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "south",
+      "name": "双塔南门",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [10.5, 0, 8.375],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "chapel",
+      "name": "残破石质小教堂",
+      "kind": "EVENT",
+      "content": "dusty_shrine",
+      "position": [35.5625, 0, 14.5],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "orchard",
+      "name": "果园坡道",
+      "kind": "COMBAT",
+      "content": "orchard_spider",
+      "position": [34.625, 0, 7.5625],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "eastgate",
+      "name": "果园石拱侧门",
+      "kind": "EVENT",
+      "content": "untended_orchard",
+      "position": [41.0, 0, 2.5],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "post",
+      "name": "哨庭岗楼",
+      "kind": "COMBAT",
+      "content": "east_patrol",
+      "position": [20.9375, 0, -18.6875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "wheel",
+      "name": "河湾水车磨坊",
+      "kind": "EVENT",
+      "content": "refuge",
+      "position": [-19.125, 0, 0.6875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "homes",
+      "name": "西岸阶梯民居",
+      "kind": "COMBAT",
+      "content": "poison_throwers",
+      "position": [-35.1875, 0, -0.1875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "mill",
+      "name": "断翼大风车",
+      "kind": "ELITE",
+      "content": "shield_wardens",
+      "position": [-41.0, 0, 10.4375],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "market",
+      "name": "劫余集市",
+      "kind": "EVENT",
+      "content": "salvage_market",
+      "position": [20.75, 0, -1.3125],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "forge",
+      "name": "塌顶铁匠铺",
+      "kind": "EVENT",
+      "content": "warm_anvil",
+      "position": [-3.25, 0, -3.5625],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "sTop",
+      "name": "广场大石阶",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "position": [-19.625, 0, -9.125],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "store",
+      "name": "东城仓街",
+      "kind": "COMBAT",
+      "content": "town_raiders",
+      "position": [34.5625, 0, -8.9375],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "armory",
+      "name": "上城军械库",
+      "kind": "COMBAT",
+      "content": "ash_ambush",
+      "position": [11.4375, 0, -18.25],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "boss",
+      "name": "裂泉广场",
+      "kind": "BOSS",
+      "content": "barlok",
+      "position": [-28.8125, 0, -14.6875],
+      "offset": [0, 0, 0]
+    },
+    {
+      "id": "high_chapel",
+      "name": "上城断钟楼",
+      "kind": "EVENT",
+      "content": "silent_bell",
+      "offset": [0, 0, 0],
+      "position": [-29.375, 0, -22.5625]
+    },
+    {
+      "id": "viaduct",
+      "name": "高架拱桥",
+      "kind": "COMBAT",
+      "content": "bridge_raiders",
+      "offset": [0, 0, 0],
+      "position": [3.9375, 0, -14.875]
+    },
+    {
+      "id": "falls",
+      "name": "雪融瀑口",
+      "kind": "EVENT",
+      "content": "meltwater_cache",
+      "offset": [0, 0, 0],
+      "position": [4.3125, 0, -22.6875]
+    },
+    {
+      "id": "northgate",
+      "name": "雪线北关",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "offset": [0, 0, 0],
+      "position": [-12.875, 0, -22.8125]
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "barn",
+      "breakable": false,
+      "bends": [
+        [11.5, 0, 21.875],
+        [5.125, 0, 20.8125],
+        [-1.375, 0, 20.375],
+        [-5.875, 0, 18.625]
+      ]
+    },
+    {
+      "from": "start",
+      "to": "toll",
+      "breakable": false,
+      "bends": [
+        [13.5, 0, 21.5625],
+        [9.6875, 0, 20.125]
+      ]
+    },
+    {
+      "from": "start",
+      "to": "chapel",
+      "breakable": false,
+      "bends": [
+        [19.8125, 0, 22.1875],
+        [28.3125, 0, 20.3125],
+        [33.875, 0, 18.1875]
+      ]
+    },
+    {
+      "from": "barn",
+      "to": "wood",
+      "breakable": false,
+      "bends": [
+        [-8.875, 0, 18.625],
+        [-12.6875, 0, 17.875]
+      ]
+    },
+    {
+      "from": "wood",
+      "to": "dock",
+      "breakable": true,
+      "bends": [
+        [-18.75, 0, 16.375],
+        [-24.5, 0, 14.0625],
+        [-26.875, 0, 13.6875],
+        [-28.8125, 0, 15.125]
+      ],
+      "roadblock_prop_id": "willow_bridge_timber",
+      "roadblock_position": [-21.375, 0, 15.1875]
+    },
+    {
+      "from": "dock",
+      "to": "watergate",
+      "breakable": false,
+      "bends": [
+        [-28.75, 0, 14.4375],
+        [-27.375, 0, 12.5625]
+      ]
+    },
+    {
+      "from": "dock",
+      "to": "mill",
+      "breakable": false,
+      "bends": [
+        [-33.1875, 0, 15.5625],
+        [-37.125, 0, 16.4375],
+        [-40.75, 0, 14.75]
+      ]
+    },
+    {
+      "from": "mill",
+      "to": "watergate",
+      "breakable": false,
+      "bends": [
+        [-36.5625, 0, 11.625],
+        [-33.25, 0, 12.625],
+        [-29.0625, 0, 11.8125]
+      ]
+    },
+    {
+      "from": "watergate",
+      "to": "wheel",
+      "breakable": false,
+      "bends": [
+        [-24.875, 0, 6.5625],
+        [-22.125, 0, 4.75]
+      ]
+    },
+    {
+      "from": "wheel",
+      "to": "bridge",
+      "breakable": false,
+      "bends": [
+        [-17.25, 0, -2.1875]
+      ]
+    },
+    {
+      "from": "wheel",
+      "to": "homes",
+      "breakable": false,
+      "bends": [
+        [-22.4375, 0, -0.125],
+        [-26.125, 0, -1.1875],
+        [-30.75, 0, 1.0]
+      ]
+    },
+    {
+      "from": "watergate",
+      "to": "homes",
+      "breakable": true,
+      "bends": [
+        [-26.9375, 0, 5.5],
+        [-31.3125, 0, 3.125]
+      ],
+      "roadblock_prop_id": "river_wicket_rubble",
+      "roadblock_position": [-27.5625, 0, 4.625]
+    },
+    {
+      "from": "homes",
+      "to": "boss",
+      "breakable": false,
+      "bends": [
+        [-37.75, 0, -3.6875],
+        [-35.8125, 0, -8.375],
+        [-32.6875, 0, -11.4375]
+      ]
+    },
+    {
+      "from": "toll",
+      "to": "south",
+      "breakable": false,
+      "bends": [
+        [9.5, 0, 14.8125],
+        [9.9375, 0, 11.9375]
+      ]
+    },
+    {
+      "from": "south",
+      "to": "market",
+      "breakable": false,
+      "bends": [
+        [10.75, 0, 5.6875],
+        [15.25, 0, 2.8125],
+        [20.25, 0, 1.3125]
+      ]
+    },
+    {
+      "from": "market",
+      "to": "forge",
+      "breakable": false,
+      "bends": [
+        [17.0625, 0, -0.4375],
+        [10.875, 0, 0.6875],
+        [3.9375, 0, 0.375],
+        [0.6875, 0, -0.9375]
+      ]
+    },
+    {
+      "from": "forge",
+      "to": "bridge",
+      "breakable": true,
+      "bends": [
+        [-7.25, 0, -2.8125],
+        [-11.75, 0, -3.9375]
+      ],
+      "roadblock_prop_id": "stone_bridge_cart",
+      "roadblock_position": [-10.5, 0, -3.8125]
+    },
+    {
+      "from": "bridge",
+      "to": "sTop",
+      "breakable": true,
+      "bends": [
+        [-18.125, 0, -5.6875],
+        [-18.9375, 0, -7.0625]
+      ],
+      "roadblock_prop_id": "plaza_stair_barricade",
+      "roadblock_position": [-19.1875, 0, -7.375]
+    },
+    {
+      "from": "sTop",
+      "to": "boss",
+      "breakable": false,
+      "bends": [
+        [-21.375, 0, -11.5],
+        [-23.8125, 0, -13.25]
+      ]
+    },
+    {
+      "from": "market",
+      "to": "post",
+      "breakable": false,
+      "bends": [
+        [25.5, 0, -4.1875],
+        [19.8125, 0, -7.0625],
+        [20.0625, 0, -12.0]
+      ]
+    },
+    {
+      "from": "forge",
+      "to": "post",
+      "breakable": false,
+      "bends": [
+        [0.3125, 0, -3.4375],
+        [3.6875, 0, -5.0],
+        [11.125, 0, -7.875],
+        [18.1875, 0, -10.25],
+        [19.5, 0, -13.25]
+      ]
+    },
+    {
+      "from": "market",
+      "to": "store",
+      "breakable": false,
+      "bends": [
+        [27.1875, 0, -1.4375],
+        [30.5, 0, -3.6875],
+        [33.625, 0, -5.5625]
+      ]
+    },
+    {
+      "from": "store",
+      "to": "post",
+      "breakable": false,
+      "bends": [
+        [30.875, 0, -10.125],
+        [24.0, 0, -10.625],
+        [20.375, 0, -13.1875]
+      ]
+    },
+    {
+      "from": "store",
+      "to": "eastgate",
+      "breakable": false,
+      "bends": [
+        [39.25, 0, -6.25],
+        [41.8125, 0, -2.375]
+      ]
+    },
+    {
+      "from": "orchard",
+      "to": "eastgate",
+      "breakable": true,
+      "bends": [
+        [40.875, 0, 7.8125],
+        [43.0625, 0, 5.125]
+      ],
+      "roadblock_prop_id": "orchard_arch_gate",
+      "roadblock_position": [42.3125, 0, 5.875]
+    },
+    {
+      "from": "chapel",
+      "to": "orchard",
+      "breakable": false,
+      "bends": [
+        [39.75, 0, 13.9375],
+        [42.25, 0, 10.375],
+        [40.125, 0, 8.0625]
+      ]
+    },
+    {
+      "from": "post",
+      "to": "armory",
+      "breakable": false,
+      "bends": [
+        [18.375, 0, -15.875],
+        [13.625, 0, -16.1875]
+      ]
+    },
+    {
+      "from": "store",
+      "to": "armory",
+      "breakable": false,
+      "bends": [
+        [31.375, 0, -13.1875],
+        [24.875, 0, -14.5],
+        [14.875, 0, -15.3125]
+      ]
+    },
+    {
+      "from": "armory",
+      "to": "boss",
+      "breakable": false,
+      "bends": [
+        [8.0625, 0, -15.4375],
+        [1.6875, 0, -15.375],
+        [-3.875, 0, -15.8125],
+        [-8.9375, 0, -16.75],
+        [-16.4375, 0, -15.875],
+        [-22.8125, 0, -14.375]
+      ]
+    },
+    {
+      "from": "sTop",
+      "to": "high_chapel",
+      "breakable": false,
+      "bends": [
+        [-21.9375, 0, -12.5625],
+        [-24.1875, 0, -15.5625],
+        [-27.3125, 0, -18.75]
+      ]
+    },
+    {
+      "from": "high_chapel",
+      "to": "northgate",
+      "breakable": false,
+      "bends": [
+        [-25.375, 0, -19.875],
+        [-20.1875, 0, -19.6875],
+        [-15.4375, 0, -21.0]
+      ]
+    },
+    {
+      "from": "northgate",
+      "to": "falls",
+      "breakable": false,
+      "bends": [
+        [-11.5, 0, -25.125],
+        [-7.625, 0, -26.1875],
+        [-1.4375, 0, -25.0]
+      ]
+    },
+    {
+      "from": "falls",
+      "to": "viaduct",
+      "breakable": false,
+      "bends": [
+        [3.4375, 0, -19.1875],
+        [2.5625, 0, -16.8125]
+      ]
+    },
+    {
+      "from": "viaduct",
+      "to": "armory",
+      "breakable": false,
+      "bends": [
+        [7.625, 0, -15.0],
+        [10.625, 0, -16.1875]
+      ]
+    },
+    {
+      "from": "high_chapel",
+      "to": "boss",
+      "breakable": false,
+      "bends": [
+        [-30.875, 0, -20.0],
+        [-31.8125, 0, -17.9375]
+      ]
+    },
+    {
+      "from": "viaduct",
+      "to": "northgate",
+      "breakable": false,
+      "bends": [
+        [-1.75, 0, -15.5],
+        [-8.25, 0, -17.0625],
+        [-11.75, 0, -19.1875]
+      ]
+    }
+  ]
+}
