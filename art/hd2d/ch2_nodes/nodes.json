@@ -1,0 +1,1029 @@
+{
+  "source": "../HD2D_Ch2_DioramaMap.png",
+  "source_size": [
+    1672,
+    941
+  ],
+  "overview_sha256": "928e618b59d609c47d2864609b19e7ad49c41d9af4b1f612a5572931b2180785",
+  "map": "glacier_canyon_citadel",
+  "generation": {
+    "tool": "imagegen",
+    "reference": "crops/{number:02}_{key}.png",
+    "output": "closeups/{number:02}_{key}.png",
+    "prompt": "EDIT the attached regional crop, the primary and binding art reference. Deliver ONE new widescreen 16:9 near-field gameplay environment of precisely THIS location as an original Octopath Traveler HD-2D JRPG alpine winter field scene. Remain at a fixed 28-34 degree elevated RPG camera looking down at the walkable path, never street-eye level. Preserve the EXACT illustrated architecture, sheer granite cliffs, snow-crusted masonry, timber cliffside struts, frozen glacier ice/waterfalls, iron chains, zipline pulley frames, banners, and cold-slate vs warm-brazier firelight palette. Hand-placed 16-bit pixel art texture density matching Chapter 1 (closest-neighbor crisp brickwork, snowdrifts, timber planks, icicles). Medieval dark-slate mountain fortress masonry (avoid East-Asian pagoda eaves). No text, letters, numbers, logos, UI or actors. The terrain is the hero.",
+    "shot_suffix": "This shot: {shot}"
+  },
+  "coordinate_system": "top-left; crop bounds [left, top, right, bottom), excluding right/bottom",
+  "edges": [
+    [
+      "start",
+      "ice_floes"
+    ],
+    [
+      "start",
+      "ice_bridge"
+    ],
+    [
+      "ice_floes",
+      "boulder_bank"
+    ],
+    [
+      "ice_floes",
+      "frozen_falls"
+    ],
+    [
+      "boulder_bank",
+      "ice_bridge"
+    ],
+    [
+      "boulder_bank",
+      "chain_gate"
+    ],
+    [
+      "frozen_falls",
+      "crevasse_flats"
+    ],
+    [
+      "chain_gate",
+      "crevasse_flats"
+    ],
+    [
+      "chain_gate",
+      "shipwreck_cave"
+    ],
+    [
+      "chain_gate",
+      "gorge_pass"
+    ],
+    [
+      "crevasse_flats",
+      "shipwreck_cave"
+    ],
+    [
+      "shipwreck_cave",
+      "gorge_pass"
+    ],
+    [
+      "shipwreck_cave",
+      "ice_dam"
+    ],
+    [
+      "gorge_pass",
+      "ice_dam"
+    ],
+    [
+      "ice_dam",
+      "chasm_viaduct"
+    ],
+    [
+      "ice_dam",
+      "west_shrine"
+    ],
+    [
+      "west_shrine",
+      "chasm_viaduct"
+    ],
+    [
+      "ice_bridge",
+      "cliff_stairs"
+    ],
+    [
+      "cliff_stairs",
+      "lower_trestle"
+    ],
+    [
+      "lower_trestle",
+      "rock_gallery"
+    ],
+    [
+      "lower_trestle",
+      "cliff_rope_bridge"
+    ],
+    [
+      "cliff_rope_bridge",
+      "wind_tower"
+    ],
+    [
+      "wind_tower",
+      "cliff_camp"
+    ],
+    [
+      "rock_gallery",
+      "upper_trestle"
+    ],
+    [
+      "upper_trestle",
+      "cliff_camp"
+    ],
+    [
+      "upper_trestle",
+      "east_iron_gate"
+    ],
+    [
+      "cliff_camp",
+      "east_iron_gate"
+    ],
+    [
+      "east_iron_gate",
+      "demon_keep"
+    ],
+    [
+      "demon_keep",
+      "summit_arcade"
+    ],
+    [
+      "gorge_pass",
+      "canyon_bridge"
+    ],
+    [
+      "canyon_bridge",
+      "rock_gallery"
+    ],
+    [
+      "canyon_bridge",
+      "upper_trestle"
+    ],
+    [
+      "ice_dam",
+      "fortress_wall"
+    ],
+    [
+      "fortress_wall",
+      "east_iron_gate"
+    ],
+    [
+      "fortress_wall",
+      "chasm_viaduct"
+    ],
+    [
+      "fortress_wall",
+      "demon_keep"
+    ],
+    [
+      "chasm_viaduct",
+      "demon_keep"
+    ],
+    [
+      "summit_arcade",
+      "summit_cavern"
+    ],
+    [
+      "demon_keep",
+      "summit_cavern"
+    ],
+    [
+      "east_iron_gate",
+      "summit_cavern"
+    ]
+  ],
+  "one_way_edges": [
+    {
+      "from": "rock_gallery",
+      "to": "chain_gate",
+      "id": "zipline_lower",
+      "kind": "zipline",
+      "desc": "高崖凿岩廊 ──滑索速降▶ 河谷铁锁卡口 (落差 16.5m)"
+    },
+    {
+      "from": "upper_trestle",
+      "to": "ice_dam",
+      "id": "zipline_upper",
+      "kind": "zipline",
+      "desc": "第二高崖栈道 ──滑索速降▶ 冰坝水门关 (落差 13.5m)"
+    }
+  ],
+  "blockade_zones": [
+    {
+      "id": "A1_falls_freeze",
+      "family": "A1",
+      "nodes": [
+        "frozen_falls",
+        "crevasse_flats"
+      ],
+      "reason": "冻结冰瀑崩塌封湾",
+      "badge": "冰崩",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "A1b_river_jam",
+      "family": "A1",
+      "nodes": [
+        "boulder_bank",
+        "chain_gate",
+        "crevasse_flats"
+      ],
+      "reason": "冰坝决裂封河道",
+      "badge": "冰裂",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "A2_cove_slide",
+      "family": "A2",
+      "nodes": [
+        "crevasse_flats",
+        "shipwreck_cave"
+      ],
+      "reason": "西崖雪崩埋冰洞",
+      "badge": "雪崩",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "A2b_gorge_lock",
+      "family": "A2",
+      "nodes": [
+        "shipwreck_cave",
+        "gorge_pass"
+      ],
+      "reason": "魔军铁锁封河峡",
+      "badge": "封峡",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "A3_west_shrine",
+      "family": "A3",
+      "nodes": [
+        "chasm_viaduct",
+        "west_shrine"
+      ],
+      "reason": "冰渊悬桥雪崩垮塌",
+      "badge": "桥断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "A3b_dam_full",
+      "family": "A3",
+      "nodes": [
+        "ice_dam",
+        "chasm_viaduct",
+        "west_shrine"
+      ],
+      "reason": "冰坝水门全段崩毁",
+      "badge": "水门毁",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B1_rope_snap",
+      "family": "B1",
+      "nodes": [
+        "wind_tower",
+        "cliff_rope_bridge"
+      ],
+      "reason": "东崖绝壁断吊桥",
+      "badge": "桥断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B1b_cliff_drop",
+      "family": "B1",
+      "nodes": [
+        "cliff_stairs",
+        "lower_trestle",
+        "cliff_rope_bridge"
+      ],
+      "reason": "暴雪压断首段栈道",
+      "badge": "断栈",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B2_camp_siege",
+      "family": "B2",
+      "nodes": [
+        "upper_trestle",
+        "cliff_camp"
+      ],
+      "reason": "魔军重兵封崖营",
+      "badge": "封营",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "B2b_east_gate",
+      "family": "B2",
+      "nodes": [
+        "cliff_camp",
+        "east_iron_gate"
+      ],
+      "reason": "东崖铁闸重兵封关",
+      "badge": "封关",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "B3_summit_slide",
+      "family": "B3",
+      "nodes": [
+        "demon_keep",
+        "summit_arcade"
+      ],
+      "reason": "主堡与箭道攻城残骸",
+      "badge": "残骸",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "B3b_gate_wall",
+      "family": "B3",
+      "nodes": [
+        "east_iron_gate",
+        "fortress_wall"
+      ],
+      "reason": "冰关要塞前墙崩毁",
+      "badge": "墙塌",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "X1_bridge_west",
+      "family": "X1",
+      "nodes": [
+        "boulder_bank",
+        "ice_bridge"
+      ],
+      "reason": "断冰木石桥西裂",
+      "badge": "桥裂",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X2_canyon_snap",
+      "family": "X2",
+      "nodes": [
+        "gorge_pass",
+        "canyon_bridge"
+      ],
+      "reason": "跨峡铁链索桥断裂",
+      "badge": "索断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X2b_canyon_full",
+      "family": "X2",
+      "nodes": [
+        "gorge_pass",
+        "canyon_bridge",
+        "upper_trestle"
+      ],
+      "reason": "跨峡索桥与高栈崩毁",
+      "badge": "索断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X3_wall_west",
+      "family": "X3",
+      "nodes": [
+        "fortress_wall",
+        "chasm_viaduct"
+      ],
+      "reason": "要塞主墙西翼塌毁",
+      "badge": "墙塌",
+      "kind": "rubble_slide"
+    }
+  ],
+  "nodes": [
+    {
+      "number": 1,
+      "key": "start",
+      "name": "雪线谷口哨碑",
+      "lane": "HUB",
+      "status": "planned",
+      "pin": [
+        175,
+        855
+      ],
+      "crop": [
+        10,
+        760,
+        340,
+        941
+      ],
+      "world_xyz_m": [
+        -42.0,
+        -48.0,
+        0.0
+      ],
+      "theme": "valley_entry",
+      "blend": "Ch2_01_ValleyEntry.blend",
+      "identity": "冰峡谷底起点，石碑双红旗与铁火盆立于碎冰河口，左入冰河谷底、右通攀崖绝壁。",
+      "shot": "At the icy canyon trailhead beside the weathered stone stele, twin tattered crimson banners and roaring iron brazier; cracked blue glacier ice stretches ahead left while towering snow cliffs loom to the right."
+    },
+    {
+      "number": 2,
+      "key": "ice_floes",
+      "name": "冻河碎冰滩",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        355,
+        825
+      ],
+      "crop": [
+        190,
+        730,
+        520,
+        920
+      ],
+      "world_xyz_m": [
+        -30.0,
+        -40.0,
+        0.5
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_02_IceFloes.blend",
+      "identity": "谷口浅滩覆满蓝白浮冰块与护栏雪路，贴着冰河水面缓步深入。",
+      "shot": "Along the low snow-banked riverbed beside glowing cracked blue glacier ice floes and timber guard posts; towering dark granite cliffs loom high across the river."
+    },
+    {
+      "number": 3,
+      "key": "cliff_stairs",
+      "name": "绝壁攀登石梯",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1015,
+        765
+      ],
+      "crop": [
+        840,
+        650,
+        1190,
+        880
+      ],
+      "world_xyz_m": [
+        18.0,
+        -34.0,
+        9.0
+      ],
+      "theme": "cliff_stairs",
+      "blend": "Ch2_03_CliffStairs.blend",
+      "identity": "紧贴右岸垂直花岗岩巨崖之字盘升的陡峭石梯，灯笼一路向上引向高崖木栈道。",
+      "shot": "Midway up the steep zig-zag carved granite staircase hugging the sheer vertical cliff face, lantern posts illuminating snow-dusted steps with a dizzying drop to the icy river below."
+    },
+    {
+      "number": 4,
+      "key": "boulder_bank",
+      "name": "冰川巨砾滩",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        550,
+        760
+      ],
+      "crop": [
+        385,
+        660,
+        715,
+        860
+      ],
+      "world_xyz_m": [
+        -18.0,
+        -32.0,
+        1.5
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_04_BoulderBank.blend",
+      "identity": "冰河弯曲处的巨石雪滩，向右衔接断冰木石桥，向北直通铁锁卡口。",
+      "shot": "On the rocky snow-covered riverbank terrace studded with frost-rimed boulders and low timber railing, looking toward the rustic stone-and-timber river bridge."
+    },
+    {
+      "number": 5,
+      "key": "frozen_falls",
+      "name": "冻结冰瀑湾",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        165,
+        675
+      ],
+      "crop": [
+        0,
+        560,
+        330,
+        790
+      ],
+      "world_xyz_m": [
+        -48.0,
+        -24.0,
+        2.5
+      ],
+      "theme": "frozen_falls",
+      "blend": "Ch2_05_FrozenFalls.blend",
+      "identity": "左外侧高耸冻结蓝冰瀑倾泻入冰潭，巨型冰柱垂挂岩壁。",
+      "shot": "Beside the towering frozen blue-white waterfall draped in jagged icicles cascading into a turquoise cracked-ice pool, narrow snow ledge hugging the cliff base."
+    },
+    {
+      "number": 6,
+      "key": "lower_trestle",
+      "name": "第一悬崖栈道",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1145,
+        690
+      ],
+      "crop": [
+        965,
+        580,
+        1325,
+        800
+      ],
+      "world_xyz_m": [
+        26.0,
+        -22.0,
+        14.5
+      ],
+      "theme": "cliff_trestle",
+      "blend": "Ch2_06_LowerTrestle.blend",
+      "identity": "粗木斜撑深插垂直花岗岩绝壁的高空木栈道，脚下是数十米寒雾深渊。",
+      "shot": "On the elevated snow-dusted timber cliff boardwalk braced by heavy diagonal wooden struts bolted straight into the sheer vertical granite wall, looking out over the misty river chasm."
+    },
+    {
+      "number": 7,
+      "key": "wind_tower",
+      "name": "东崖猎风哨塔",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1570,
+        645
+      ],
+      "crop": [
+        1420,
+        520,
+        1672,
+        770
+      ],
+      "world_xyz_m": [
+        52.0,
+        -20.0,
+        15.5
+      ],
+      "theme": "cliff_tower",
+      "blend": "Ch2_07_WindTower.blend",
+      "identity": "探出右下迷雾深渊的孤峰木哨塔，寒风呼啸、战旗猎猎。",
+      "shot": "At the exposed timber watchtower perched atop a sheer snow-crowned granite pinnacle jutting out over the freezing misty abyss, flickering warm tower lantern and wind-whipped banners."
+    },
+    {
+      "number": 8,
+      "key": "ice_bridge",
+      "name": "断冰木石桥",
+      "lane": "X",
+      "status": "planned",
+      "pin": [
+        805,
+        818
+      ],
+      "crop": [
+        635,
+        723,
+        975,
+        913
+      ],
+      "world_xyz_m": [
+        -2.0,
+        -36.0,
+        2.2
+      ],
+      "theme": "river_bridge",
+      "blend": "Ch2_08_IceBridge.blend",
+      "identity": "下段低矮古朴的覆雪木石单拱桥，跨越冰河急流直接连通右岸绝壁攀登石梯。",
+      "shot": "Standing at the snow-crusted rustic stone-and-timber arch bridge spanning the rushing blue cracked-ice river, leading straight into the steep climbing cliff stairs on the right bank."
+    },
+    {
+      "number": 9,
+      "key": "chain_gate",
+      "name": "河谷铁锁卡口",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        442,
+        690
+      ],
+      "crop": [
+        272,
+        580,
+        612,
+        800
+      ],
+      "world_xyz_m": [
+        -26.0,
+        -18.0,
+        4.5
+      ],
+      "theme": "river_gate",
+      "blend": "Ch2_09_ChainGate.blend",
+      "identity": "横拉铁链与木桩的魔军河谷卡口，建有覆雪木着陆台承接从右岸高崖俯冲而下的单向滑索①。",
+      "shot": "At the low riverbed demon checkpoint fortified with heavy iron chains, timber barricades, burning braziers, and a snow-banked wooden zipline landing platform receiving a steep iron cable descending from the towering right cliff."
+    },
+    {
+      "number": 10,
+      "key": "crevasse_flats",
+      "name": "冰河裂隙浅滩",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        225,
+        595
+      ],
+      "crop": [
+        60,
+        495,
+        390,
+        695
+      ],
+      "world_xyz_m": [
+        -44.0,
+        -10.0,
+        5.0
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_10_CrevasseFlats.blend",
+      "identity": "冰瀑上方蓝冰裂隙交错的浅滩水道，连通冻结冰瀑湾与冰洞沉船营。",
+      "shot": "Crossing the narrow frozen river terrace of jagged blue ice shelves and crevasses above the frozen falls, hemmed in by towering frost-laden pines and sheer icy rock walls."
+    },
+    {
+      "number": 11,
+      "key": "rock_gallery",
+      "name": "崖壁凿岩窄廊",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1255,
+        435
+      ],
+      "crop": [
+        1045,
+        315,
+        1465,
+        555
+      ],
+      "world_xyz_m": [
+        28.0,
+        0.0,
+        21.0
+      ],
+      "theme": "rock_gallery",
+      "blend": "Ch2_11_RockGallery.blend",
+      "identity": "高悬百米垂直巨崖上的三孔暖光凿岩石拱廊，廊口立有大型木滑轮塔发射单向滑索①俯冲谷底。",
+      "shot": "Inside and along the dramatic three-arch rock-cut cliff gallery glowing with iron braziers high up on the sheer granite wall, beside the massive timber zipline pulley launch wheel aiming steeply down into the misty valley floor."
+    },
+    {
+      "number": 12,
+      "key": "cliff_rope_bridge",
+      "name": "风雪悬索吊桥",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1390,
+        675
+      ],
+      "crop": [
+        1215,
+        575,
+        1565,
+        775
+      ],
+      "world_xyz_m": [
+        40.0,
+        -18.0,
+        15.0
+      ],
+      "theme": "rope_bridge",
+      "blend": "Ch2_12_CliffRopeBridge.blend",
+      "identity": "跨越右岸绝壁裂谷的高空木绳悬索桥，将猎风哨塔与第一悬崖栈道悬空相连。",
+      "shot": "Crossing the swaying snow-rimmed timber and iron-rope suspension footbridge strung high across a vertical side chasm between the cliffside boardwalk and the outer rock pinnacle watchtower."
+    },
+    {
+      "number": 13,
+      "key": "shipwreck_cave",
+      "name": "沉船冰洞营",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        215,
+        495
+      ],
+      "crop": [
+        35,
+        380,
+        395,
+        610
+      ],
+      "world_xyz_m": [
+        -44.0,
+        4.0,
+        7.0
+      ],
+      "theme": "ice_cave",
+      "blend": "Ch2_13_ShipwreckCave.blend",
+      "identity": "冰凌巨洞旁搁浅的破损古木船残骸与灯火魔军营帐，藏于高崖阴影之下。",
+      "shot": "Beside the frozen timber shipwreck hull wedged against a jagged icicle-draped ice cavern housing warm-lit military tents and supply crates along the shadowed canyon floor."
+    },
+    {
+      "number": 14,
+      "key": "gorge_pass",
+      "name": "冰峡河床隘口",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        410,
+        465
+      ],
+      "crop": [
+        245,
+        360,
+        575,
+        570
+      ],
+      "world_xyz_m": [
+        -26.0,
+        6.0,
+        8.5
+      ],
+      "theme": "gorge_pass",
+      "blend": "Ch2_14_GorgePass.blend",
+      "identity": "冰洞右侧盘旋向上的河谷窄崖道，直抵中段跨峡铁链木索桥的左岸桥头。",
+      "shot": "On the narrow snow-covered gorge ledge climbing above the ice cave toward the heavy timber bridgehead tower of the great cross-canyon suspension bridge."
+    },
+    {
+      "number": 15,
+      "key": "canyon_bridge",
+      "name": "跨峡铁链木索桥",
+      "lane": "X",
+      "status": "planned",
+      "pin": [
+        730,
+        462
+      ],
+      "crop": [
+        470,
+        347,
+        990,
+        577
+      ],
+      "world_xyz_m": [
+        0.0,
+        5.0,
+        17.5
+      ],
+      "theme": "rope_bridge",
+      "blend": "Ch2_15_CanyonBridge.blend",
+      "identity": "第二章中段核心奇观：长跨度、自然垂坠、挂满破损黑红魔军战旗与风灯的高空铁链木索吊桥。",
+      "shot": "High out on the long sagging timber-and-iron-chain suspension bridge spanning the vast freezing misty glacier chasm, tattered crimson demon banners and swaying warm lanterns lining the chains."
+    },
+    {
+      "number": 16,
+      "key": "upper_trestle",
+      "name": "第二高崖栈道",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1210,
+        325
+      ],
+      "crop": [
+        1000,
+        225,
+        1420,
+        425
+      ],
+      "world_xyz_m": [
+        26.0,
+        14.0,
+        26.5
+      ],
+      "theme": "cliff_trestle",
+      "blend": "Ch2_16_UpperTrestle.blend",
+      "identity": "凌驾于凿岩三拱廊正上方的高空粗木斜撑栈道，西端立有第二座木滑轮发射塔拉出单向滑索②俯冲冰坝水门。",
+      "shot": "On the highest snow-crusted timber cliff boardwalk towering directly above the rock-cut arches, featuring the second heavy wooden zipline crane tower aimed steeply down-left toward the distant ice dam."
+    },
+    {
+      "number": 17,
+      "key": "cliff_camp",
+      "name": "魔军崖顶营寨",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1385,
+        270
+      ],
+      "crop": [
+        1195,
+        170,
+        1575,
+        370
+      ],
+      "world_xyz_m": [
+        44.0,
+        16.0,
+        27.5
+      ],
+      "theme": "demon_camp",
+      "blend": "Ch2_17_CliffCamp.blend",
+      "identity": "高崖东翼台地上的魔军尖刺木栅营寨，竖立黑红战旗、哨架与军帐。",
+      "shot": "Inside the fortified high-cliff demon encampment surrounded by spiked timber palisades, dark military tents, wooden watch scaffolds, roaring campfires and tattered war standards."
+    },
+    {
+      "number": 18,
+      "key": "ice_dam",
+      "name": "冰坝水门关",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        445,
+        295
+      ],
+      "crop": [
+        255,
+        175,
+        635,
+        415
+      ],
+      "world_xyz_m": [
+        -26.0,
+        22.0,
+        13.0
+      ],
+      "theme": "ice_dam",
+      "blend": "Ch2_18_IceDam.blend",
+      "identity": "锁住上游冰河的三孔巨石冰坝水门，三股蓝白冰瀑奔涌而下；前侧低台建有木着陆台承接单向滑索②。",
+      "shot": "On the frosted stone battlement deck atop and beside the massive three-sluice frozen stone ice-dam pouring triple blue glacial cascades into the gorge, with the wooden landing platform catching the upper zipline from the right cliff."
+    },
+    {
+      "number": 19,
+      "key": "east_iron_gate",
+      "name": "东崖铁闸关楼",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1095,
+        225
+      ],
+      "crop": [
+        920,
+        120,
+        1270,
+        330
+      ],
+      "world_xyz_m": [
+        20.0,
+        26.0,
+        27.5
+      ],
+      "theme": "fortress_gate",
+      "blend": "Ch2_19_EastIronGate.blend",
+      "identity": "扼守高崖主干道的双塔雪石铁闸关楼，门洞燃起双座火盆。",
+      "shot": "Approaching the massive twin-towered snow-stone fortress gatehouse with a spiked iron portcullis, glowing iron braziers and crimson demon banners sealing the upper cliff road."
+    },
+    {
+      "number": 20,
+      "key": "fortress_wall",
+      "name": "冰关要塞主墙",
+      "lane": "X",
+      "status": "planned",
+      "pin": [
+        825,
+        240
+      ],
+      "crop": [
+        605,
+        135,
+        1045,
+        345
+      ],
+      "world_xyz_m": [
+        -2.0,
+        25.0,
+        24.0
+      ],
+      "theme": "fortress_wall",
+      "blend": "Ch2_20_FortressWall.blend",
+      "identity": "横跨冰峡上游的雪石要塞长墙与检阅前院，将左岸冰坝水门与右岸东崖铁闸牢牢连成一体。",
+      "shot": "Along the broad snow-swept fortress curtain wall and garrison courtyard lined with demon tents, spiked barricades and roaring braziers bridging the ice-dam west flank and east iron gatehouse."
+    },
+    {
+      "number": 21,
+      "key": "chasm_viaduct",
+      "name": "冰渊悬桥通道",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        515,
+        148
+      ],
+      "crop": [
+        340,
+        53,
+        690,
+        243
+      ],
+      "world_xyz_m": [
+        -18.0,
+        36.0,
+        26.5
+      ],
+      "theme": "chasm_bridge",
+      "blend": "Ch2_21_ChasmViaduct.blend",
+      "identity": "跨越上游高崖冰瀑深渊的高架石桥，连接冰坝后山与雪山主堡西翼。",
+      "shot": "Crossing the narrow frost-covered high stone viaduct spanning the upper frozen glacial waterfall chasm beneath jagged snowy crags."
+    },
+    {
+      "number": 22,
+      "key": "west_shrine",
+      "name": "西峰雪岭祭道",
+      "lane": "A",
+      "status": "planned",
+      "pin": [
+        205,
+        165
+      ],
+      "crop": [
+        30,
+        60,
+        380,
+        270
+      ],
+      "world_xyz_m": [
+        -46.0,
+        36.0,
+        25.0
+      ],
+      "theme": "snow_shrine",
+      "blend": "Ch2_22_WestShrine.blend",
+      "identity": "西北最高雪岭上的残破古石拱门祭坛步道，寒风凛冽、视野俯瞰全峡。",
+      "shot": "Along the windswept upper-west snow ridge winding through shattered ancient frost-crusted stone arches and flickering braziers overlooking the entire glacial canyon."
+    },
+    {
+      "number": 23,
+      "key": "demon_keep",
+      "name": "魔军指挥主堡",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1045,
+        118
+      ],
+      "crop": [
+        850,
+        13,
+        1240,
+        223
+      ],
+      "world_xyz_m": [
+        16.0,
+        38.0,
+        30.0
+      ],
+      "theme": "fortress_keep",
+      "blend": "Ch2_23_DemonKeep.blend",
+      "identity": "居高临下俯瞰全峡的魔军多层深灰板岩指挥主堡（3D建模统一为厚重中世纪雪石板岩尖顶要塞）。",
+      "shot": "In the fortified upper courtyard before the towering medieval dark-slate snow-stone Demon Commander's Keep with heavy battlements, glowing warm windows and tattered banners."
+    },
+    {
+      "number": 24,
+      "key": "summit_arcade",
+      "name": "绝巅悬崖箭道",
+      "lane": "B",
+      "status": "planned",
+      "pin": [
+        1305,
+        82
+      ],
+      "crop": [
+        1135,
+        0,
+        1475,
+        172
+      ],
+      "world_xyz_m": [
+        36.0,
+        42.0,
+        31.0
+      ],
+      "theme": "fortress_wall",
+      "blend": "Ch2_24_SummitArcade.blend",
+      "identity": "紧贴山顶最高峭壁的拱形雪石城垛箭道，弧形收口直指入山巨洞。",
+      "shot": "Walking along the dramatic arched snow-stone parapet gallery hugging the highest sheer mountain cliff, warm lanterns lighting the arches leading toward the summit cavern."
+    },
+    {
+      "number": 25,
+      "key": "summit_cavern",
+      "name": "山体巨洞封印门",
+      "lane": "BOSS",
+      "status": "planned",
+      "pin": [
+        1535,
+        145
+      ],
+      "crop": [
+        1360,
+        20,
+        1672,
+        270
+      ],
+      "world_xyz_m": [
+        48.0,
+        46.0,
+        32.0
+      ],
+      "theme": "summit_cavern",
+      "blend": "Ch2_25_SummitCavern.blend",
+      "identity": "第二章终局：凿刻在垂直雪峰岩壁上的巨大冰柱山洞入口，双火盆守门，幽深洞内透出微弱地心暖光直通第三章。",
+      "shot": "Standing on the broad snow-covered stone stairway directly before the colossal icicle-draped mountain cavern entrance carved into the towering peak face, flanked by giant iron braziers with a faint warm subterranean amber glow deep inside the dark cave."
+    }
+  ]
+}
