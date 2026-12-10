@@ -1,0 +1,10 @@
+#pragma once
+namespace market::canyon_shaders {
+inline constexpr char lens_vert[] = R"GLSL(@lens_vert@)GLSL";
+inline constexpr char lens_frag[] = R"GLSL(@canyon_lens_frag@)GLSL";
+inline constexpr char winter_vert[] = R"GLSL(@winter_vert@)GLSL";
+inline constexpr char winter_frag[] = R"GLSL(@winter_frag@)GLSL";
+}
+namespace market {
+inline constexpr char market_xray_frag[] = R"GLSL(@market_frag@)GLSL";
+}
