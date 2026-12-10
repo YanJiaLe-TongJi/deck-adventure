@@ -153,4 +153,6 @@ deck-adventure/
 └── docs/                         # 架构路线图、地图规范、后端扩展与 Solver 手册、离线 wiki.html
 ```
 
-> **大型二进制 3D 资产包说明**：为保持 Git 仓库轻量、clone 迅速，超大型 Blender 工程原稿（`.blend`）及合模验收发行包（`第一章河谷镇合模验收版`、`第二章雪岭冰关合模验收版`）建议通过 GitHub Releases 或网盘随版本分发；客户端运行与 `canyon_native_*` 测试默认会自动探测同级目录 `../第一章河谷镇合模验收版/Assets` 与 `../第二章雪岭冰关合模验收版/Assets`（也支持 CMake 变量 `-DTOWN_SURVEY_ASSETS=...` / `-DCANYON_SURVEY_ASSETS=...` 自定义路径）。
+> **大型二进制 3D 资产包与 Blender 原稿下载**：  
+> 全部试玩包、运行时 3D 资产及 `.blend` 主工程已发布至 GitHub Release [**`ch1-ch2-assets-2026-12-11`**](https://github.com/YanJiaLe-TongJi/deck-adventure/releases/tag/ch1-ch2-assets-2026-12-11)（含 `Chapter02-GlacierWalk-Windows-x86.zip`、`Chapter01-TownWalk-Windows-x86.zip`、`Chapter02_GlacierCanyon.blend`、`Chapter01_RiverTown.blend`、`Chapter02-Models-Blends.zip` 与 `SHA256SUMS.txt`）。  
+> 将两章 zip 解压为与 `deck-adventure/` 同级的 `第一章河谷镇合模验收版/` 与 `第二章雪岭冰关合模验收版/` 即可零配置直接运行试玩并跑通全部 25 项 Win32 `ctest`（也支持 CMake 参数 `-DTOWN_SURVEY_ASSETS=...` / `-DCANYON_SURVEY_ASSETS=...` 自定义路径）。
