@@ -13,6 +13,7 @@
 
 | 文档 | 内容说明 | 适合谁看 |
 | --- | --- | --- |
+| [**多 Agent 协同分工与工程验收规范**](AGENTS.md) | 本项目多模型分工（主控 + `gpt-6.2-sol` + `gpt-6.2-astra`）、6 阶段章节流水线、文件隔离与 Windows 防雷规范 | 全体成员 / AI Agent |
 | [**整体设计思路、三章结构与协作分工路线图**](docs/ARCHITECTURE_AND_ROADMAP.md) | 游戏整体设计哲学、三章地图结构规划（含未完成部分）、现有机制总览、**按模块拆分的小组分工与验收标准** | 全体成员 |
 | [**第一、二章 3D 地图技术规范与资产管线**](docs/MAPS_CHAPTER1_AND_CHAPTER2.md) | 河谷镇（25 节点）与大冰峡要塞（25 节点 + 单向滑索）拓扑详解、Blender↔Cocos 坐标轴规范、5-Chunk 分块流式加载、导航/光照烘焙协议、3D 作战桌清单规范与第三章复用 Checklist | 地图 / 美术 / 渲染 / 探索开发 |
 | [**后端内容扩展接口与 Solver 求解器使用手册**](docs/EXTENSION_GUIDE_BACKEND_AND_SOLVER.md) | **手把手注册指南**：如何添加**角色、卡牌、敌人/Boss、遗物、药水、事件、章节地图 JSON**（附完整代码模板与必改点），以及 `deck_solver`、`deck_act1`、`sts2-a10-solver` 三套求解器的完整用法 | 数值 / 卡牌 / 怪物 / 事件 / 联机开发 |
