@@ -1,0 +1,240 @@
+{
+  "grove": {
+    "ambient": [128, 151, 155],
+    "sun": [246, 218, 149],
+    "trail": "3d/props/grove_trail.jpg",
+    "base": [
+      {"prop": "region_floor", "p": [0, -0.062, 0], "s": [72, 1, 72], "texture": "3d/props/grove_ground.jpg", "shadow": false},
+      {"prop": "elder", "at": [-15, 162], "s": [1.47, 1.47, 1.47], "yaw": -33},
+      {"prop": "grove_crown", "at": [42, 266], "s": [1.23, 1.23, 1.23], "yaw": 64},
+      {"prop": "elder", "at": [117, 320], "s": [1.05, 1.05, 1.05], "yaw": -76},
+      {"prop": "grove_crown", "at": [211, 346], "s": [0.95, 0.95, 0.95], "yaw": -42},
+      {"prop": "elder", "at": [357, 350], "s": [1.16, 1.16, 1.16], "yaw": 57},
+      {"prop": "grove_crown", "at": [478, 326], "s": [1.06, 1.06, 1.06], "yaw": 39},
+      {"prop": "elder", "at": [622, 271], "s": [1.42, 1.42, 1.42], "yaw": 53},
+      {"prop": "grove_crown", "at": [677, 108], "s": [1.52, 1.52, 1.52], "yaw": -8},
+      {"prop": "elder", "at": [647, 2], "s": [1.26, 1.26, 1.26], "yaw": -40},
+      {"prop": "grove_crown", "at": [45, -36], "s": [1.33, 1.33, 1.33], "yaw": 55},
+      {"prop": "elder", "at": [-15, 24], "s": [1.2, 1.2, 1.2], "yaw": 40},
+      {"prop": "nurse_log", "at": [102, 199], "s": [1.1, 1.1, 1.1], "yaw": -27},
+      {"prop": "feather_ferns", "at": [82, 186], "s": [1.32, 1.32, 1.32], "yaw": -22},
+      {"prop": "rock", "at": [175, 298], "s": [1.42, 1.42, 1.42], "yaw": -28},
+      {"prop": "feather_ferns", "at": [250, 291], "s": [1.21, 1.21, 1.21], "yaw": -9},
+      {"prop": "nurse_log", "at": [499, 287], "s": [1.23, 1.23, 1.23], "yaw": 65},
+      {"prop": "feather_ferns", "at": [553, 233], "s": [1.38, 1.38, 1.38], "yaw": 27},
+      {"prop": "rock", "at": [590, 169], "s": [1.2, 1.2, 1.2], "yaw": 74},
+      {"prop": "feather_ferns", "at": [567, 111], "s": [1.13, 1.13, 1.13], "yaw": -19},
+      {"prop": "nurse_log", "at": [526, 46], "s": [1.2, 1.2, 1.2], "yaw": 34},
+      {"prop": "feather_ferns", "at": [474, 31], "s": [1.52, 1.52, 1.52], "yaw": 39},
+      {"prop": "feather_ferns", "at": [142, 54], "s": [1.42, 1.42, 1.42], "yaw": 48},
+      {"prop": "rock", "at": [99, 79], "s": [1.36, 1.36, 1.36], "yaw": -13},
+      {"prop": "elder", "at": [63, 149], "s": [1.16, 1.16, 1.16], "yaw": -22},
+      {"prop": "grove_crown", "at": [553, 196], "s": [1.05, 1.05, 1.05], "yaw": 38},
+      {"prop": "grove_crown", "at": [301, 306], "s": [1.21, 1.21, 1.21], "yaw": 54},
+      {"prop": "lantern_caps", "at": [120, 195], "s": [0.91, 0.91, 0.91], "yaw": 14, "flameHeight": 0.96, "glowRadius": 2.42, "glowColor": [235, 194, 102]},
+      {"prop": "lantern_caps", "at": [523, 132], "s": [1.07, 1.07, 1.07], "yaw": 28, "flameHeight": 0.97, "glowRadius": 3.15, "glowColor": [143, 221, 178]}
+    ],
+    "battle": [
+      {"decal": "3d/props/grove_glade.png", "at": [310, 178], "s": [10.8, 1, 5.9], "yaw": 16},
+      {"prop": "nurse_log", "at": [272, 257], "s": [0.93, 0.93, 0.93], "yaw": -23},
+      {"prop": "feather_ferns", "at": [333, 245], "s": [0.88, 0.88, 0.88], "yaw": -20},
+      {"prop": "feather_ferns", "at": [283, 95], "s": [0.96, 0.96, 0.96], "yaw": 50},
+      {"prop": "rock", "at": [481, 145], "s": [0.63, 0.63, 0.63], "yaw": -19}
+    ],
+    "boss": [
+      {"decal": "3d/props/grove_glade.png", "at": [333, 187], "s": [12.7, 1, 7.3], "yaw": 24},
+      {"prop": "elder", "at": [289, 273], "s": [1.36, 1.36, 1.36], "yaw": 30},
+      {"prop": "grove_crown", "at": [415, 266], "s": [1.16, 1.16, 1.16], "yaw": -45},
+      {"prop": "rock", "at": [354, 251], "s": [1.51, 1.51, 1.51], "yaw": 21},
+      {"prop": "feather_ferns", "at": [258, 229], "s": [1.29, 1.29, 1.29], "yaw": -44},
+      {"prop": "nurse_log", "at": [502, 196], "s": [1.04, 1.04, 1.04], "yaw": 38}
+    ],
+    "fork": [
+      {"prop": "grove_crown", "at": [74, 105], "s": [0.88, 0.88, 0.88], "yaw": -4},
+      {"prop": "nurse_log", "at": [428, 110], "s": [1.19, 1.19, 1.19], "yaw": -38},
+      {"prop": "feather_ferns", "at": [228, 153], "s": [0.82, 0.82, 0.82], "yaw": 41}
+    ],
+    "selection": [
+      {"decal": "3d/props/grove_glade.png", "at": [401, 174], "s": [7.6, 1, 4.8], "yaw": 19},
+      {"prop": "nurse_log", "at": [333, 202], "s": [1.28, 1.28, 1.28], "yaw": -28},
+      {"prop": "feather_ferns", "at": [381, 205], "s": [1.22, 1.22, 1.22], "yaw": 21}
+    ],
+    "room": [
+      {"decal": "3d/props/grove_glade.png", "at": [221, 172], "s": [8.3, 1, 6.3], "yaw": 29},
+      {"prop": "feather_ferns", "at": [366, 263], "s": [0.95, 0.95, 0.95], "yaw": -4},
+      {"prop": "nurse_log", "at": [349, 92], "s": [1.12, 1.12, 1.12], "yaw": 16}
+    ]
+  },
+  "docks": {
+    "ambient": [117, 150, 174],
+    "sun": [225, 192, 155],
+    "trail": "3d/props/docks_trail.jpg",
+    "base": [
+      {"prop": "region_floor", "p": [0, -0.3, 0], "s": [72, 1, 72], "texture": "3d/props/docks_ground.jpg", "shadow": false},
+      {"prop": "wharf", "at": [48, 273], "s": [1.16, 1, 0.58], "yaw": -18},
+      {"prop": "dock_crane", "at": [54, 273], "s": [1.3, 1.3, 1.3], "yaw": -23},
+      {"prop": "skiff", "at": [152, 282], "s": [1.34, 1.34, 1.34], "yaw": 63},
+      {"prop": "wharf", "at": [410, 319], "s": [2.0, 1, 0.45], "yaw": -24},
+      {"prop": "dock_crane", "at": [481, 325], "s": [1.08, 1.08, 1.08], "yaw": 52},
+      {"prop": "skiff", "at": [332, 289], "s": [1.4, 1.4, 1.4], "yaw": 81},
+      {"prop": "wharf", "at": [631, 174], "s": [1.08, 1, 0.71], "yaw": 58},
+      {"prop": "dock_crane", "at": [627, 194], "s": [1.33, 1.33, 1.33], "yaw": 41},
+      {"prop": "skiff", "at": [574, 84], "s": [1.3, 1.3, 1.3], "yaw": 13},
+      {"prop": "skiff", "at": [67, 64], "s": [1.12, 1.12, 1.12], "yaw": 46},
+      {"prop": "wharf", "at": [49, 15], "s": [1.33, 1, 0.55], "yaw": -25},
+      {"prop": "supplies", "at": [40, 36], "s": [1.23, 1.23, 1.23], "yaw": -19},
+      {"prop": "wharf", "at": [620, 15], "s": [0.91, 1, 0.52], "yaw": 14},
+      {"prop": "storm_lamp", "at": [71, 263], "s": [1.05, 1.05, 1.05], "yaw": 28, "flameHeight": 1.67, "glowRadius": 3.6},
+      {"prop": "storm_lamp", "at": [531, 305], "s": [1.15, 1.15, 1.15], "yaw": -14, "flameHeight": 1.69, "glowRadius": 3.3}
+    ],
+    "battle": [
+      {"prop": "wharf", "at": [315, 181], "s": [3.19, 1, 1.32], "yaw": 21},
+      {"prop": "supplies", "at": [87, 159], "s": [1.13, 1.13, 1.13], "yaw": 26},
+      {"prop": "dock_crane", "at": [515, 222], "s": [1.17, 1.17, 1.17], "yaw": -67},
+      {"prop": "supplies", "at": [541, 155], "s": [0.95, 0.95, 0.95], "yaw": 59},
+      {"prop": "storm_lamp", "at": [146, 202], "s": [0.98, 0.98, 0.98], "yaw": -16, "flameHeight": 1.7, "glowRadius": 3.15},
+      {"prop": "storm_lamp", "at": [508, 172], "s": [1.1, 1.1, 1.1], "yaw": 28, "flameHeight": 1.67, "glowRadius": 3.8}
+    ],
+    "boss": [
+      {"prop": "wharf", "at": [314, 184], "s": [3.29, 1, 1.63], "yaw": 20},
+      {"prop": "dock_crane", "at": [212, 255], "s": [1.33, 1.33, 1.33], "yaw": 33},
+      {"prop": "dock_crane", "at": [470, 252], "s": [1.52, 1.52, 1.52], "yaw": -68},
+      {"prop": "skiff", "at": [137, 100], "s": [1.37, 1.37, 1.37], "yaw": 80},
+      {"prop": "supplies", "at": [508, 153], "s": [1.11, 1.11, 1.11], "yaw": 45}
+    ],
+    "fork": [
+      {"prop": "skiff", "at": [387, 116], "s": [1.05, 1.05, 1.05], "yaw": -28},
+      {"prop": "wharf", "at": [102, 105], "s": [0.7, 1, 0.5], "yaw": 25},
+      {"prop": "supplies", "at": [101, 107], "s": [0.92, 0.92, 0.92], "yaw": -45},
+      {"prop": "storm_lamp", "at": [91, 112], "s": [0.93, 0.93, 0.93], "yaw": -12, "flameHeight": 1.67, "glowRadius": 3.4}
+    ],
+    "selection": [
+      {"prop": "wharf", "at": [410, 171], "s": [2, 1, 1.25], "yaw": 24},
+      {"prop": "supplies", "at": [324, 200], "s": [1.13, 1.13, 1.13], "yaw": 33}
+    ],
+    "room": [
+      {"prop": "wharf", "at": [312, 174], "s": [3.12, 1, 1.88], "yaw": 20},
+      {"prop": "supplies", "at": [102, 123], "s": [0.9, 0.9, 0.9], "yaw": 6}
+    ]
+  },
+  "hive": {
+    "ambient": [143, 114, 148],
+    "sun": [244, 182, 140],
+    "trail": "3d/props/hive_trail.jpg",
+    "base": [
+      {"prop": "region_floor", "p": [0, -0.062, 0], "s": [72, 1, 72], "texture": "3d/props/hive_ground.jpg", "shadow": false},
+      {"prop": "chitin_spire", "at": [19, 185], "s": [1.52, 1.52, 1.52], "yaw": 29},
+      {"prop": "hive_rib", "at": [70, 302], "s": [1.16, 1.16, 1.16], "yaw": 30},
+      {"prop": "hive_clutch", "at": [127, 268], "s": [1.62, 1.62, 1.62], "yaw": 33},
+      {"prop": "chitin_spire", "at": [201, 330], "s": [1.32, 1.32, 1.32], "yaw": -28},
+      {"prop": "hive_rib", "at": [364, 338], "s": [1.37, 1.37, 1.37], "yaw": -15},
+      {"prop": "hive_clutch", "at": [461, 299], "s": [1.55, 1.55, 1.55], "yaw": -28, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]},
+      {"prop": "chitin_spire", "at": [553, 302], "s": [1.21, 1.21, 1.21], "yaw": 47},
+      {"prop": "hive_rib", "at": [625, 203], "s": [1.33, 1.33, 1.33], "yaw": 54},
+      {"prop": "hive_clutch", "at": [575, 125], "s": [1.46, 1.46, 1.46], "yaw": 4, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]},
+      {"prop": "chitin_spire", "at": [625, 31], "s": [1.66, 1.66, 1.66], "yaw": 34},
+      {"prop": "hive_clutch", "at": [464, 43], "s": [1.33, 1.33, 1.33], "yaw": 64},
+      {"prop": "hive_rib", "at": [85, 2], "s": [1.22, 1.22, 1.22], "yaw": 34},
+      {"prop": "hive_clutch", "at": [99, 88], "s": [1.36, 1.36, 1.36], "yaw": 25},
+      {"prop": "hive_clutch", "at": [166, 302], "s": [0.96, 0.96, 0.96], "yaw": 35}
+    ],
+    "battle": [
+      {"prop": "hive_clutch", "at": [303, 259], "s": [1.21, 1.21, 1.21], "yaw": -4, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]},
+      {"prop": "chitin_spire", "at": [503, 251], "s": [0.84, 0.84, 0.84], "yaw": 41},
+      {"prop": "hive_clutch", "at": [249, 91], "s": [0.89, 0.89, 0.89], "yaw": 40}
+    ],
+    "boss": [
+      {"prop": "hive_rib", "at": [337, 270], "s": [1.7, 1.7, 1.7], "yaw": 23},
+      {"prop": "chitin_spire", "at": [230, 262], "s": [1.17, 1.17, 1.17], "yaw": 63},
+      {"prop": "hive_clutch", "at": [416, 258], "s": [1.37, 1.37, 1.37], "yaw": 46, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]}
+    ],
+    "fork": [
+      {"prop": "hive_rib", "at": [471, 282], "s": [1.02, 1.02, 1.02], "yaw": 40},
+      {"prop": "hive_clutch", "at": [220, 119], "s": [0.93, 0.93, 0.93], "yaw": 27, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]}
+    ],
+    "selection": [
+      {"prop": "hive_rib", "at": [450, 225], "s": [1.06, 1.06, 1.06], "yaw": 17}
+    ],
+    "room": [
+      {"prop": "hive_clutch", "at": [360, 252], "s": [0.94, 0.94, 0.94], "yaw": -23, "flameHeight": 0.83, "glowRadius": 2.9, "glowColor": [255, 139, 87]},
+      {"prop": "chitin_spire", "at": [530, 259], "s": [0.83, 0.83, 0.83], "yaw": 12}
+    ]
+  },
+  "glory": {
+    "ambient": [145, 145, 162],
+    "sun": [241, 214, 162],
+    "trail": "3d/props/glory_trail.jpg",
+    "base": [
+      {"prop": "region_floor", "p": [0, -0.062, 0], "s": [72, 1, 72], "texture": "3d/props/glory_ground.jpg", "shadow": false},
+      {"prop": "fluted_column", "at": [23, 190], "s": [1.32, 1.32, 1.32], "yaw": -7},
+      {"prop": "winged_effigy", "at": [95, 295], "s": [1.3, 1.3, 1.3], "yaw": 24},
+      {"prop": "fluted_column", "at": [169, 320], "s": [1.06, 1.06, 1.06], "yaw": 11},
+      {"prop": "fluted_column", "at": [279, 340], "s": [1.23, 1.23, 1.23], "yaw": 21},
+      {"prop": "winged_effigy", "at": [391, 315], "s": [1.16, 1.16, 1.16], "yaw": -8},
+      {"prop": "fluted_column", "at": [499, 300], "s": [1.15, 1.15, 1.15], "yaw": 26},
+      {"prop": "winged_effigy", "at": [619, 236], "s": [1.34, 1.34, 1.34], "yaw": 11},
+      {"prop": "fluted_column", "at": [641, 106], "s": [1.22, 1.22, 1.22], "yaw": 14},
+      {"prop": "rubble", "at": [551, 99], "s": [1.1, 1.1, 1.1], "yaw": 29},
+      {"prop": "fluted_column", "at": [585, 11], "s": [1.47, 1.47, 1.47], "yaw": 14},
+      {"prop": "rubble", "at": [439, 35], "s": [1.39, 1.39, 1.39], "yaw": -70},
+      {"prop": "winged_effigy", "at": [48, 6], "s": [1.52, 1.52, 1.52], "yaw": -12},
+      {"prop": "rubble", "at": [97, 100], "s": [1.14, 1.14, 1.14], "yaw": 16},
+      {"prop": "brazier", "at": [161, 277], "s": [1.03, 1.03, 1.03], "yaw": 9, "flameHeight": 1.63, "glowRadius": 3.5},
+      {"prop": "brazier", "at": [516, 178], "s": [1.1, 1.1, 1.1], "yaw": 31, "flameHeight": 1.63, "glowRadius": 4}
+    ],
+    "battle": [
+      {"prop": "steps", "at": [348, 266], "s": [1.35, 1.35, 1.35], "yaw": 18},
+      {"prop": "fluted_column", "at": [259, 272], "s": [0.94, 0.94, 0.94], "yaw": 18},
+      {"prop": "fluted_column", "at": [435, 269], "s": [0.94, 0.94, 0.94], "yaw": 18}
+    ],
+    "boss": [
+      {"prop": "steps", "at": [363, 255], "s": [1.58, 1.58, 1.58], "yaw": 22},
+      {"prop": "winged_effigy", "at": [356, 270], "s": [1.69, 1.69, 1.69], "yaw": 19},
+      {"prop": "fluted_column", "at": [242, 262], "s": [1.18, 1.18, 1.18], "yaw": 19},
+      {"prop": "fluted_column", "at": [480, 260], "s": [1.18, 1.18, 1.18], "yaw": 19},
+      {"prop": "banner", "at": [205, 233], "s": [1.15, 1.15, 1.15], "yaw": 24},
+      {"prop": "banner", "at": [492, 236], "s": [1.16, 1.16, 1.16], "yaw": 19}
+    ],
+    "fork": [
+      {"prop": "rubble", "at": [419, 115], "s": [1.31, 1.31, 1.31], "yaw": 49},
+      {"prop": "fluted_column", "at": [77, 111], "s": [0.85, 0.85, 0.85], "yaw": 18}
+    ],
+    "selection": [
+      {"prop": "steps", "at": [438, 229], "s": [1.31, 1.31, 1.31], "yaw": 22}
+    ],
+    "room": [
+      {"prop": "rubble", "at": [366, 256], "s": [0.99, 0.99, 0.99], "yaw": 46},
+      {"prop": "steps", "at": [461, 246], "s": [1.12, 1.12, 1.12], "yaw": 19}
+    ]
+  },
+  "rooms": {
+    "shop": [
+      {"prop": "merchant_stall", "at": [196, 183], "s": [1.86, 1.86, 1.86], "yaw": 19, "landmark": true},
+      {"prop": "supplies", "at": [90, 169], "s": [1.04, 1.04, 1.04], "yaw": -25},
+      {"prop": "brazier", "at": [284, 190], "s": [0.94, 0.94, 0.94], "yaw": 30, "flameHeight": 1.61, "glowRadius": 4.2},
+      {"prop": "sign", "at": [299, 155], "s": [1.16, 1.16, 1.16], "yaw": -16},
+      {"prop": "storm_lamp", "at": [101, 149], "s": [1.34, 1.34, 1.34], "yaw": 22, "flameHeight": 1.67, "glowRadius": 3.7},
+      {"prop": "supplies", "at": [234, 244], "s": [1.42, 1.42, 1.42], "yaw": 39},
+      {"prop": "supplies", "at": [123, 216], "s": [0.98, 0.98, 0.98], "yaw": 68}
+    ],
+    "treasure": [
+      {"prop": "steps", "at": [201, 184], "s": [1.8, 0.78, 1.4], "yaw": 21},
+      {"prop": "vault_chest", "at": [193, 185], "s": [1.88, 1.88, 1.88], "yaw": 21, "landmark": true},
+      {"prop": "brazier", "at": [104, 181], "s": [1.1, 1.1, 1.1], "yaw": 9, "flameHeight": 1.61},
+      {"prop": "brazier", "at": [284, 206], "s": [1.03, 1.03, 1.03], "yaw": 30, "flameHeight": 1.61},
+      {"prop": "rubble", "at": [290, 155], "s": [1.08, 1.08, 1.08]},
+      {"prop": "ruin_wall", "at": [178, 249], "s": [0.77, 0.77, 0.77], "yaw": -11},
+      {"prop": "rubble", "at": [88, 231], "s": [1.2, 1.2, 1.2], "yaw": 28},
+      {"prop": "rubble", "at": [316, 247], "s": [1.34, 1.34, 1.34], "yaw": -22}
+    ],
+    "camp": [
+      {"prop": "bivouac", "at": [141, 222], "s": [1.31, 1.31, 1.31], "yaw": 44},
+      {"prop": "camp_hearth", "at": [204, 173], "s": [1.62, 1.62, 1.62], "yaw": 11, "landmark": true, "flameHeight": 1.04, "glowRadius": 5.1},
+      {"prop": "cookpot", "at": [251, 192], "s": [1.24, 1.24, 1.24], "yaw": -30},
+      {"prop": "nurse_log", "at": [159, 144], "s": [1.2, 1.2, 1.2], "yaw": -11},
+      {"prop": "supplies", "at": [91, 196], "s": [0.86, 0.86, 0.86], "yaw": -7},
+      {"prop": "bivouac", "at": [343, 255], "s": [1.0, 1.0, 1.0], "yaw": -51},
+      {"prop": "cookpot", "at": [131, 160], "s": [0.81, 0.81, 0.81], "yaw": 20}
+    ]
+  }
+}
