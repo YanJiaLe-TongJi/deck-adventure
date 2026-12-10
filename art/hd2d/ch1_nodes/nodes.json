@@ -1,0 +1,494 @@
+{
+  "source": "../HD2D_Ch1_DioramaMap.png",
+  "source_size": [
+    1536,
+    1024
+  ],
+  "map": "river_town_streets",
+  "generation": {
+    "tool": "imagegen",
+    "reference": "crops/{number:02}_{key}.png",
+    "output": "closeups/{number:02}_{key}.png",
+    "prompt": "EDIT the attached regional crop, the primary and binding art reference. Deliver ONE new widescreen 16:9 near-field gameplay environment of precisely THIS location as an original Octopath Traveler HD-2D JRPG field scene. Remain at a fixed 32–38 degree elevated RPG camera, looking down at the ground, never street-eye level. Move into the crop to where a 24-pixel-tall traveler would walk. The SAME illustrated building silhouettes, roof geometry, street direction, banners, palette and snowy valley identity must survive. FIRST read as intricately HAND-PLACED pixel art on a deliberately coarse square grid (looks painted in Aseprite at 320x180 or 384x216, nearest-neighbor enlarged 4x): pixel staircase eaves, repeated 2-to-5 pixel grouped brick glints, 3 or 4 value ramps per surface, varied clusters on wheat and foliage, chiseled rectangular silhouettes. Warm ochre lights, slate-blue and deep plum shadows. Low boxy 3D ground terraces with hand-pixelled top and front faces, flat front-facing sprite-like props; subtle soft HD light touches fire only, slight distance haze on deepest background and shadow in closest corners; broad readable clear, sharply pixelled midground walking path. It should immediately resemble the opening towns of Octopath Traveler being PLAYED, not cinematic fantasy concept illustration. Keep visual pixel density CONSISTENT from trees to stones. No photographic microdetail, glossy PBR, smooth handpainted illustration, jagged photo filter, giant vanishing-point street, extruded voxel cubes, pencil hatching, anti-aliased architecture, or panel collage. No letters, numbers, logos, UI or actors. The terrain is the hero.",
+    "shot_suffix": "This shot: {shot}"
+  },
+  "coordinate_system": "top-left; crop bounds [left, top, right, bottom), excluding right/bottom",
+  "nodes": [
+    {
+      "number": 1,
+      "key": "start",
+      "name": "镇外三岔口",
+      "status": "playable",
+      "pin": [
+        1019,
+        903
+      ],
+      "crop": [
+        774,
+        725,
+        1240,
+        970
+      ],
+      "identity": "农路在两面红旗之间分叉，北望红瓦双塔、左侧谷仓、右侧果园。",
+      "shot": "At the pair of burgundy pennants marking the valley entrance. Three paths through farm lanes; the golden fields and tiny red-roof south gate are in the middle distance."
+    },
+    {
+      "number": 2,
+      "key": "barn",
+      "name": "战火牧场与谷仓",
+      "status": "playable",
+      "pin": [
+        657,
+        765
+      ],
+      "crop": [
+        480,
+        644,
+        848,
+        856
+      ],
+      "identity": "破顶谷仓贴着麦垛和木栏，河边土路通往渡口。",
+      "shot": "The half-collapsed dark timber grain barn in the reference is the main subject. Preserve its broken rust-red roof, golden grain stooks, fences and dirt track at its feet."
+    },
+    {
+      "number": 3,
+      "key": "wood",
+      "name": "渡船东岸",
+      "status": "playable",
+      "pin": [
+        523,
+        779
+      ],
+      "crop": [
+        323,
+        653,
+        646,
+        852
+      ],
+      "identity": "站在桥东岸的小棚边，沿木栈道看向渡口。",
+      "shot": "On the eastern timber landing, beside the little roofed shed, looking left along the wooden river crossing with railings toward the west-bank dock. A dirt path leads back toward the barn."
+    },
+    {
+      "number": 4,
+      "key": "dock",
+      "name": "河畔木码头",
+      "status": "playable",
+      "pin": [
+        283,
+        776
+      ],
+      "crop": [
+        124,
+        658,
+        466,
+        846
+      ],
+      "identity": "低木码头临水，桥两端火把给出渡口方向。",
+      "shot": "Near the low wood landing on the left bank, battered boarding platform and torch posts above dark blue water. Reference mill uphill, wooden crossing leads right."
+    },
+    {
+      "number": 5,
+      "key": "watergate",
+      "name": "西岸旧水门",
+      "status": "playable",
+      "pin": [
+        345,
+        651
+      ],
+      "crop": [
+        205,
+        554,
+        483,
+        739
+      ],
+      "identity": "河边短城墙、红旗与小石门是识别物。",
+      "shot": "Near the small west-bank stone gate in the cropped reference, ruined crenellations, solitary burgundy banner, little glowing window, path down to a blue river."
+    },
+    {
+      "number": 6,
+      "key": "toll",
+      "name": "征粮哨卡与干草车",
+      "status": "playable",
+      "pin": [
+        945,
+        786
+      ],
+      "crop": [
+        590,
+        492,
+        1225,
+        863
+      ],
+      "identity": "从麦垄间的征粮棚望向双塔南门，两座矮方塔各有红瓦四坡顶。",
+      "shot": "WHEAT FIELD CHECKPOINT. Stand on the fork of the cobbled farm road between fields, look through golden sheaves at the SAME pair of squat SQUARE stone gate towers with RED hipped tile roofs near upper center. Both red roofs fully visible and separated by the small stone arch. Near right is the tiny wood toll hut and hay cart; rows of golden wheat fill the lower half. Identifiable wheat, wide playable path bending into arch."
+    },
+    {
+      "number": 7,
+      "key": "bridge",
+      "name": "集市石桥西桥头",
+      "status": "playable",
+      "pin": [
+        530,
+        460
+      ],
+      "crop": [
+        377,
+        369,
+        704,
+        536
+      ],
+      "identity": "石拱桥栏杆横跨水道，桥西侧接水车巷。",
+      "shot": "From the west abutment of the low pale stone bridge. The bridge passes above the teal stream; rusty roofline of the river mill and glowing forge appear behind opposite ends."
+    },
+    {
+      "number": 8,
+      "key": "south",
+      "name": "双塔南门",
+      "status": "playable",
+      "pin": [
+        936,
+        646
+      ],
+      "crop": [
+        775,
+        470,
+        1092,
+        724
+      ],
+      "identity": "红瓦方塔、两面竖红旗、双火把和中央拱洞组成门面。",
+      "shot": "Just outside the southern gate. Carefully match the TWO squat SQUARE towers with RED hipped tiled roofs, pale stone blocks, a separate long wine-red banner hanging on EACH tower, warm sconces and a small walk-through arch BETWEEN the towers. Through that arch see one cream canvas market tent. A road toward wheat exits lower left."
+    },
+    {
+      "number": 9,
+      "key": "chapel",
+      "name": "残破石质小教堂",
+      "status": "playable",
+      "pin": [
+        1337,
+        744
+      ],
+      "crop": [
+        1191,
+        606,
+        1499,
+        851
+      ],
+      "identity": "下层细长双孔山墙和单侧木棚，身后是果园坡。",
+      "shot": "The lower farm chapel. Preserve the cropped cream stone narrow ruin with two empty openings, the adjoining low, red-roofed timber lean-to glowing at dusk, and fenced orchard rows."
+    },
+    {
+      "number": 10,
+      "key": "orchard",
+      "name": "果园坡道",
+      "status": "playable",
+      "pin": [
+        1322,
+        633
+      ],
+      "crop": [
+        1174,
+        521,
+        1503,
+        722
+      ],
+      "identity": "果树成行，坡道沿城墙右缘抬升。",
+      "shot": "Walk among tiers of short fruit trees bearing red and gold fruit. Cobblestone ascent along right edge, pale retaining wall and dark slate-roof homes above. Match field geometry in the crop."
+    },
+    {
+      "number": 11,
+      "key": "eastgate",
+      "name": "果园石拱侧门",
+      "status": "playable",
+      "pin": [
+        1424,
+        552
+      ],
+      "crop": [
+        1270,
+        443,
+        1520,
+        654
+      ],
+      "identity": "果园墙上窄石拱接东城，坡路在右侧转弯。",
+      "shot": "Stand on the curved hillside path by the small pale stone arch in the crop. Look through to a cobbled eastern lane; orchard terrace visible downslope. Match the chipped little arch."
+    },
+    {
+      "number": 12,
+      "key": "post",
+      "name": "哨庭岗楼",
+      "status": "playable",
+      "pin": [
+        1103,
+        213
+      ],
+      "crop": [
+        984,
+        108,
+        1216,
+        298
+      ],
+      "identity": "高架木岗楼、红旗和桩墙围合哨庭。",
+      "shot": "The tall timber watchtower with an orange-red pyramid roof and crimson banner. Wooden palisade at its foot, a glowing lantern and open stone courtyard, snowy mountains high behind."
+    },
+    {
+      "number": 13,
+      "key": "wheel",
+      "name": "河湾水车磨坊",
+      "status": "playable",
+      "pin": [
+        462,
+        523
+      ],
+      "crop": [
+        297,
+        389,
+        594,
+        594
+      ],
+      "identity": "木轮贴着屋墙下水，后方石桥形成第二层。",
+      "shot": "Side-on west-bank mill and outsized brown timber waterwheel dipping into a blue millrace. Blue-slate and rust roofs, low stone arch bridge behind, a warm square window."
+    },
+    {
+      "number": 14,
+      "key": "homes",
+      "name": "西岸阶梯民居",
+      "status": "playable",
+      "pin": [
+        205,
+        509
+      ],
+      "crop": [
+        42,
+        356,
+        407,
+        576
+      ],
+      "identity": "半塌石屋逐级抬高，余烬在破墙里发光。",
+      "shot": "An intimate stepped lane between the charred half-roofed west bank stone dwellings, black timber rafters and amber embers visible inside. Cobblestone footway remains open."
+    },
+    {
+      "number": 15,
+      "key": "mill",
+      "name": "断翼大风车",
+      "status": "playable",
+      "pin": [
+        112,
+        679
+      ],
+      "crop": [
+        12,
+        540,
+        316,
+        784
+      ],
+      "identity": "白抹灰风车塔、缺损布翼、低矮圆围栏。",
+      "shot": "Close to the same off-white tapered windmill on the crop, crossed brown wooden sails with torn pale canvas, low round yard fence and a small red-roof annex. Redraw the recognisable silhouette."
+    },
+    {
+      "number": 16,
+      "key": "market",
+      "name": "劫余集市",
+      "status": "playable",
+      "pin": [
+        1100,
+        491
+      ],
+      "crop": [
+        950,
+        391,
+        1283,
+        600
+      ],
+      "identity": "乳白摊篷、残屋、红瓦与道路三岔，南侧回城门。",
+      "shot": "The market just inside the gate: a small cream canvas awning, broken rust-red tiled houses, stall baskets and a branching cobble lane. Show the backs of the two red-roofed southern towers through the southern lane, and hints of the forge glow down another lane. Match the crop's storefronts and scale."
+    },
+    {
+      "number": 17,
+      "key": "forge",
+      "name": "塌顶铁匠铺",
+      "status": "playable",
+      "pin": [
+        716,
+        455
+      ],
+      "crop": [
+        590,
+        347,
+        842,
+        521
+      ],
+      "identity": "矮铺的石烟囱、破屋架与炉口橙光。",
+      "shot": "The wrecked small forge next to the river bridge, large grey square chimney, half-exposed wooden roof and glowing open orange furnace at street level. A dark anvil and clear path on either side."
+    },
+    {
+      "number": 18,
+      "key": "sTop",
+      "name": "广场大石阶",
+      "status": "playable",
+      "pin": [
+        454,
+        366
+      ],
+      "crop": [
+        311,
+        255,
+        588,
+        444
+      ],
+      "identity": "宽石阶向上通广场，两侧火盆引路。",
+      "shot": "From the foot of the high, broad pale stone staircase with fire baskets on both sides. The ruined upper circular square is just visible at the top; no invented monumental towers."
+    },
+    {
+      "number": 19,
+      "key": "store",
+      "name": "东城仓街",
+      "status": "playable",
+      "pin": [
+        1321,
+        369
+      ],
+      "crop": [
+        1140,
+        272,
+        1452,
+        452
+      ],
+      "identity": "成排灰顶仓屋和暖窗沿石路排开。",
+      "shot": "A row of low dark-blue slate warehouse fronts, open timber eaves and little amber windows along the eastern cobblestone street. Stone terrace, crates and a side stair."
+    },
+    {
+      "number": 20,
+      "key": "armory",
+      "name": "上城军械库",
+      "status": "playable",
+      "pin": [
+        951,
+        220
+      ],
+      "crop": [
+        875,
+        145,
+        1054,
+        294
+      ],
+      "identity": "上城的短厚石堡与木栅军械院。",
+      "shot": "The small fortified stone stores of the occupied upper armory, square crenellations, supply rack and timber stocks, with the neighboring watchtower looming beyond. Keep the low heavy silhouette from the crop."
+    },
+    {
+      "number": 21,
+      "key": "boss",
+      "name": "裂泉广场",
+      "status": "playable",
+      "pin": [
+        307,
+        277
+      ],
+      "crop": [
+        125,
+        173,
+        573,
+        372
+      ],
+      "identity": "圆形石砖拼花、中心雕像残泉、广场右侧的大火盆。",
+      "shot": "At the ruined circular fountain square on the upper terrace. Circular patterned cobbles, low round basin with a chipped stone statue, a tall fire basket to the right and red banners. Broad readable battle or exploration floor in front."
+    },
+    {
+      "number": 22,
+      "key": "high_chapel",
+      "name": "上城断钟楼",
+      "status": "concept",
+      "pin": [
+        298,
+        151
+      ],
+      "crop": [
+        197,
+        48,
+        423,
+        231
+      ],
+      "identity": "山麓半毁的高尖山墙和空钟洞。",
+      "shot": "At the high ruined bell gable on the mountainside, tall pale stone frame with dark empty bell opening and broken arches. Terrace path looks down toward statue plaza."
+    },
+    {
+      "number": 23,
+      "key": "viaduct",
+      "name": "高架拱桥",
+      "status": "concept",
+      "pin": [
+        831,
+        274
+      ],
+      "crop": [
+        651,
+        207,
+        1014,
+        367
+      ],
+      "identity": "跨越上层河峡的多孔石拱桥，桥下见水。",
+      "shot": "On the long high medieval viaduct. Multiple pale stone arches span the narrow blue gorge and banners hang from parapets. Use the exact high bridge from the crop, lower river far below."
+    },
+    {
+      "number": 24,
+      "key": "falls",
+      "name": "雪融瀑口",
+      "status": "concept",
+      "pin": [
+        837,
+        149
+      ],
+      "crop": [
+        721,
+        57,
+        930,
+        242
+      ],
+      "identity": "雪水沿黑色岩壁逐段跌落，水路通向高桥。",
+      "shot": "At the high snowmelt cascades beside the town, narrow streams of turquoise water stepping down dark ledges, white snow on alpine pines and rocks. A little traversable lookout and path along the water."
+    },
+    {
+      "number": 25,
+      "key": "northgate",
+      "name": "雪线北关",
+      "status": "concept",
+      "pin": [
+        562,
+        147
+      ],
+      "crop": [
+        414,
+        41,
+        708,
+        231
+      ],
+      "identity": "北关两塔为平顶垛口，朝山道开启。",
+      "shot": "At the northern mountain pass. Square FLAT-TOPPED crenellated towers with NO red roofs, twin orange braziers by the stone arch, red flag to the side and snowy peaks close behind. Distinct from the red-roof lower gate."
+    }
+  ],
+  "concept_roads": [
+    [
+      "boss",
+      "high_chapel"
+    ],
+    [
+      "boss",
+      "northgate"
+    ],
+    [
+      "northgate",
+      "falls"
+    ],
+    [
+      "falls",
+      "viaduct"
+    ],
+    [
+      "viaduct",
+      "armory"
+    ],
+    [
+      "viaduct",
+      "boss"
+    ]
+  ]
+}
