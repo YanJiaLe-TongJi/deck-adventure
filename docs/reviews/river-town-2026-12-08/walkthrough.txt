@@ -1,0 +1,90 @@
+River Road: native Cocos2d-x walk and reciprocal joins
+PASS forge -> market continuous player, camera and resident mesh
+PASS market -> post continuous player, camera and resident mesh
+PASS post -> forge continuous player, camera and resident mesh
+PASS forge -> bridge continuous player, camera and resident mesh
+PASS Keyboard crosses the same bridge in both directions without a zone cut
+PASS bridge -> sTop continuous player, camera and resident mesh
+PASS 15 individual treads, 2.52 m total rise
+PASS sTop -> boss continuous player, camera and resident mesh
+PASS Unbroken 360 degree circuit around the fountain, basin and wheel excluded
+PASS boss -> high_chapel continuous player, camera and resident mesh
+PASS high_chapel -> sTop continuous player, camera and resident mesh
+PASS sTop -> high_chapel continuous player, camera and resident mesh
+PASS high_chapel -> boss continuous player, camera and resident mesh
+PASS boss -> sTop continuous player, camera and resident mesh
+PASS sTop -> bridge continuous player, camera and resident mesh
+PASS bridge -> forge continuous player, camera and resident mesh
+PASS forge -> post continuous player, camera and resident mesh
+PASS post -> market continuous player, camera and resident mesh
+PASS market -> forge continuous player, camera and resident mesh
+PASS forge -> market continuous player, camera and resident mesh
+PASS Original districts still connected in both directions
+PASS Both market backdrops, battle and return
+PASS market -> south continuous player, camera and resident mesh
+PASS south -> toll continuous player, camera and resident mesh
+PASS toll -> start continuous player, camera and resident mesh
+PASS start -> barn continuous player, camera and resident mesh
+PASS Three separate 142 mm risers, entered the barn and returned through open doors
+PASS barn -> wood continuous player, camera and resident mesh
+PASS wood -> dock continuous player, camera and resident mesh
+PASS Nine 160 mm risers down to cargo berth
+PASS dock -> watergate continuous player, camera and resident mesh
+PASS watergate -> mill continuous player, camera and resident mesh
+PASS Six 140 mm steps connect mill yard to the upper lane
+PASS mill -> dock continuous player, camera and resident mesh
+PASS dock -> mill continuous player, camera and resident mesh
+PASS mill -> watergate continuous player, camera and resident mesh
+PASS watergate -> wheel continuous player, camera and resident mesh
+PASS wheel -> homes continuous player, camera and resident mesh
+PASS homes -> boss continuous player, camera and resident mesh
+PASS boss -> homes continuous player, camera and resident mesh
+PASS homes -> watergate continuous player, camera and resident mesh
+PASS watergate -> homes continuous player, camera and resident mesh
+PASS homes -> wheel continuous player, camera and resident mesh
+PASS Seven distinct 160 mm treads on each of the residential and mill stairs
+PASS wheel -> bridge continuous player, camera and resident mesh
+PASS bridge -> wheel continuous player, camera and resident mesh
+PASS wheel -> watergate continuous player, camera and resident mesh
+PASS watergate -> dock continuous player, camera and resident mesh
+PASS dock -> wood continuous player, camera and resident mesh
+PASS wood -> barn continuous player, camera and resident mesh
+PASS barn -> start continuous player, camera and resident mesh
+PASS start -> chapel continuous player, camera and resident mesh
+PASS Walked through the open chapel entrance and checked both masonry side walls
+PASS chapel -> orchard continuous player, camera and resident mesh
+PASS Walked the upper orchard road and gained elevation at the eastern sill
+PASS Crossed the oak gateway, checked its piers and returned to the orchard
+PASS orchard -> eastgate continuous player, camera and resident mesh
+PASS eastgate -> store continuous player, camera and resident mesh
+PASS Three loading steps and eight warehouse street treads match the rendered stone
+PASS store -> post continuous player, camera and resident mesh
+PASS post -> store continuous player, camera and resident mesh
+PASS store -> market continuous player, camera and resident mesh
+PASS market -> store continuous player, camera and resident mesh
+PASS store -> eastgate continuous player, camera and resident mesh
+PASS eastgate -> orchard continuous player, camera and resident mesh
+PASS orchard -> chapel continuous player, camera and resident mesh
+PASS chapel -> start continuous player, camera and resident mesh
+PASS start -> toll continuous player, camera and resident mesh
+PASS toll -> south continuous player, camera and resident mesh
+PASS south -> market continuous player, camera and resident mesh
+PASS market -> post continuous player, camera and resident mesh
+PASS Relocated lookout gallery reached and returned over all 17 timber treads
+PASS post -> armory continuous player, camera and resident mesh
+PASS armory -> viaduct continuous player, camera and resident mesh
+PASS viaduct -> falls continuous player, camera and resident mesh
+PASS falls -> northgate continuous player, camera and resident mesh
+PASS northgate -> high_chapel continuous player, camera and resident mesh
+PASS high_chapel -> northgate continuous player, camera and resident mesh
+PASS northgate -> viaduct continuous player, camera and resident mesh
+PASS viaduct -> northgate continuous player, camera and resident mesh
+PASS northgate -> falls continuous player, camera and resident mesh
+PASS falls -> viaduct continuous player, camera and resident mesh
+PASS viaduct -> armory continuous player, camera and resident mesh
+PASS armory -> boss continuous player, camera and resident mesh
+PASS boss -> armory continuous player, camera and resident mesh
+PASS armory -> store continuous player, camera and resident mesh
+PASS store -> armory continuous player, camera and resident mesh
+PASS armory -> post continuous player, camera and resident mesh
+PASS 36 map roads traversed both directions
