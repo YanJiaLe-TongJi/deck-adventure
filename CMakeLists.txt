@@ -94,6 +94,15 @@ foreach(chapter_name TOWN CANYON FORGE)
   get_filename_component(${lower}_package "${${chapter_name}_SURVEY_ASSETS}/.." ABSOLUTE)
 endforeach()
 
+if(DECK_BUILD_GAME)
+  add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
+    view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
+    view/hd2d/hd2d_scene_base.cc view/hd2d/presentation_data.cc view/hd2d/landmark_stage.cc
+    view/hd2d/town_stage.cc)
+  target_compile_definitions(deck_hd2d PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(deck_hd2d PUBLIC battle_core exploration_core cocos2d)
+endif()
+
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
   add_executable(wiki_catalog tools/wiki_catalog.cc)
