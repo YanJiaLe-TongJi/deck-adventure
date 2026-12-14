@@ -24,6 +24,12 @@ endif()
 
 add_library(course_solver STATIC solver/solver.cc)
 target_link_libraries(course_solver PUBLIC battle_core)
+add_executable(deck_solver solver/main.cc)
+target_link_libraries(deck_solver PRIVATE course_solver)
+if(MINGW)
+  target_link_options(deck_solver PRIVATE -municode)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(core_tests core/tests.cc)
