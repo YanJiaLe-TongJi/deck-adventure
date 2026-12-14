@@ -285,6 +285,74 @@ if(BUILD_TESTING)
     endif()
   endif()
   if(DECK_BUILD_GAME)
+    if(EXISTS "${TOWN_SURVEY_ASSETS}/anim/transition_anchors.json" AND
+       EXISTS "${CANYON_SURVEY_ASSETS}/anim/transition_doors.json" AND
+       EXISTS "${FORGE_SURVEY_ASSETS}/anim/minecart_lines.json")
+      add_test(NAME unified_native_demo COMMAND "$<TARGET_FILE_DIR:town_walk>/DeckAdventure_三章完整试玩版.exe"
+        --seed 3 --unified-checks "${PROJECT_SOURCE_DIR}/out/runtime-review/screens/unified-demo")
+      add_test(NAME unified_native_shortcuts COMMAND town_walk --seed 3
+        --shortcut-checks "${CMAKE_CURRENT_BINARY_DIR}/unified-shortcuts")
+      add_test(NAME unified_native_campaign COMMAND town_walk --demo --combat --seed 3
+        --journey-checks "${CMAKE_CURRENT_BINARY_DIR}/unified-campaign")
+      add_test(NAME town_v5_native_streaming COMMAND town_walk --chapter 1 --seed 3
+        --perf-checks "${CMAKE_CURRENT_BINARY_DIR}/town-v5-native-streaming")
+      set_tests_properties(unified_native_demo unified_native_shortcuts unified_native_campaign town_v5_native_streaming
+        PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    endif()
+    if(EXISTS "${FORGE_SURVEY_ASSETS}/chunks/chunks_manifest.json" AND EXISTS "${FORGE_SURVEY_ASSETS}/nav/walk.bin")
+      add_test(NAME forge_native_scenic COMMAND town_walk --chapter 3 --seed 3 --assets "${forge_package}"
+        --portal-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-scenic")
+      add_test(NAME forge_native_combat COMMAND town_walk --chapter 3 --combat --seed 15 --assets "${forge_package}"
+        --portal-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-combat")
+      add_test(NAME forge_native_streaming COMMAND town_walk --chapter 3 --seed 3 --assets "${forge_package}"
+        --perf-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-streaming")
+      add_test(NAME forge_native_atmosphere COMMAND town_walk --chapter 3 --seed 3 --assets "${forge_package}"
+        --atmosphere-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-atmosphere")
+      add_test(NAME forge_native_kinetics COMMAND town_walk --chapter 3 --seed 3 --assets "${forge_package}"
+        --kinetic-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-kinetics")
+      add_test(NAME forge_native_autodetect
+        COMMAND "$<TARGET_FILE_DIR:town_walk>/ForgeWalk${CMAKE_EXECUTABLE_SUFFIX}"
+        --seed 15 --combat --portal-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-autodetect")
+      add_test(NAME forge_native_campaign COMMAND town_walk --chapter 3 --combat --seed 16 --assets "${forge_package}"
+        --campaign-checks "${CMAKE_CURRENT_BINARY_DIR}/forge-native-campaign")
+      set_tests_properties(forge_native_scenic forge_native_combat forge_native_streaming forge_native_atmosphere
+        forge_native_autodetect forge_native_campaign forge_native_kinetics
+        PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE)
+    endif()
+    if(EXISTS "${CANYON_SURVEY_ASSETS}/chunks/chunks_manifest.json")
+      add_test(NAME canyon_native_client COMMAND town_walk --chapter 2 --seed 3 --assets "${canyon_package}"
+        --live-checks "${CMAKE_CURRENT_BINARY_DIR}/canyon-native-client")
+      add_test(NAME canyon_native_streaming COMMAND town_walk --chapter 2 --seed 3 --assets "${canyon_package}"
+        --perf-checks "${CMAKE_CURRENT_BINARY_DIR}/canyon-native-streaming")
+      if(EXISTS "${CANYON_SURVEY_ASSETS}/anim/kinetic_props.json")
+        add_test(NAME canyon_native_kinetics COMMAND town_walk --chapter 2 --seed 3 --assets "${canyon_package}"
+          --kinetic-checks "${CMAKE_CURRENT_BINARY_DIR}/canyon-native-kinetics")
+        set_tests_properties(canyon_native_kinetics PROPERTIES TIMEOUT 90 RUN_SERIAL TRUE)
+      endif()
+      set_tests_properties(canyon_native_client canyon_native_streaming PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
+      add_test(NAME canyon_native_zipline_lower COMMAND town_walk --chapter 2 --seed 3 --assets "${canyon_package}"
+        --zipline-launch 11 --zipline-checks "${CMAKE_CURRENT_BINARY_DIR}/canyon-native-zipline-lower")
+      add_test(NAME canyon_native_zipline_upper COMMAND town_walk --chapter 2 --seed 0 --assets "${canyon_package}"
+        --zipline-launch 16 --zipline-checks "${CMAKE_CURRENT_BINARY_DIR}/canyon-native-zipline-upper")
+      set_tests_properties(canyon_native_zipline_lower canyon_native_zipline_upper
+        PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
+    endif()
+    if(EXISTS "${TOWN_SURVEY_ASSETS}/nodes/town/stage.mesh")
+      add_test(NAME town_native_rules COMMAND town_walk --seed 3 --assets "${town_package}"
+        --rules-checks "${CMAKE_CURRENT_BINARY_DIR}/town-native-rules")
+      add_test(NAME town_native_roads COMMAND town_walk --chapter 1 --seed 3 --assets "${town_package}"
+        --road-checks "${CMAKE_CURRENT_BINARY_DIR}/town-native-roads")
+      add_test(NAME town_native_seams COMMAND town_walk --chapter 1 --seed 3 --assets "${town_package}"
+       --seam-checks "${CMAKE_CURRENT_BINARY_DIR}/town-native-seams")
+      set_tests_properties(town_native_rules town_native_roads town_native_seams PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE)
+    endif()
+    add_executable(town_overview_mouse_tests tests/town_overview_mouse_test.cc)
+    target_compile_definitions(town_overview_mouse_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(town_overview_mouse_tests PRIVATE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_compile_features(town_overview_mouse_tests PRIVATE cxx_std_17)
+    target_compile_options(town_overview_mouse_tests PRIVATE /utf-8)
+    target_link_libraries(town_overview_mouse_tests PRIVATE cocos2d)
+    add_test(NAME town_overview_native_mouse COMMAND town_overview_mouse_tests)
     add_executable(animation_quality tests/animation_quality.cc view/presentation3d/visual_registry.cc)
     target_compile_definitions(animation_quality PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_include_directories(animation_quality PRIVATE "${PROJECT_SOURCE_DIR}")
@@ -292,6 +360,17 @@ if(BUILD_TESTING)
     target_link_libraries(animation_quality PRIVATE cocos2d)
     add_dependencies(animation_quality menu_art)
     add_test(NAME skeletal_playback COMMAND animation_quality)
+    add_executable(lens_gl_test tests/lens_gl_test.cc)
+    target_compile_definitions(lens_gl_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(lens_gl_test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_link_libraries(lens_gl_test PRIVATE chapter cocos2d)
+    add_test(NAME lens_native_depth_and_bokeh COMMAND lens_gl_test)
+    add_test(NAME forge_native_materials COMMAND lens_gl_test --forge-materials)
+    add_executable(world_pass_gl_test tests/world_pass_gl_test.cc)
+    target_compile_definitions(world_pass_gl_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(world_pass_gl_test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_link_libraries(world_pass_gl_test PRIVATE chapter cocos2d)
+    add_test(NAME world_pass_native_lifetime COMMAND world_pass_gl_test)
     add_executable(hd2d_frame_test tests/hd2d_frame_test.cc)
     target_compile_definitions(hd2d_frame_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(hd2d_frame_test PRIVATE deck_hd2d)
