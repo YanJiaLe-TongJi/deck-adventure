@@ -94,6 +94,16 @@ foreach(chapter_name TOWN CANYON FORGE)
   get_filename_component(${lower}_package "${${chapter_name}_SURVEY_ASSETS}/.." ABSOLUTE)
 endforeach()
 
+# Generate from the same source for the live renderer and the headless byte comparison.
+foreach(shader lens.vert lens.frag canyon_lens.frag winter.vert winter.frag market.vert market.frag
+               chapter_field.frag forge_atmosphere.vert forge_atmosphere.frag)
+  set(shader_path "${PROJECT_SOURCE_DIR}/scene/chapter1/Assets/${shader}")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${shader_path}")
+  string(REPLACE "." "_" shader_var "${shader}")
+  file(READ "${shader_path}" ${shader_var})
+endforeach()
+configure_file(scene/chapter1/Source/runtime/canyon_shaders.h.in generated/canyon_shaders.h @ONLY)
+
 if(DECK_BUILD_GAME)
   add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
     view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
