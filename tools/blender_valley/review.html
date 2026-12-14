@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一章 · 河谷小镇 | Blender 实模验收</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#e8e9e4;color:#263530;font:14px "Microsoft YaHei",system-ui,sans-serif}header,footer{display:flex;gap:16px;align-items:center;padding:12px 22px;border-color:#bdc9bd;border-style:solid;border-width:0;background:#f5f3ea}header{border-bottom-width:1px;justify-content:space-between}header h1{font:600 20px "Microsoft YaHei",system-ui;margin:0}nav,.modes{display:flex;gap:5px;flex-wrap:wrap}button{font:inherit;background:transparent;border:1px solid transparent;color:#34423c;border-radius:4px;padding:6px 10px;cursor:pointer}button:hover{background:#e3e8da}button[aria-pressed=true]{background:#374d40;color:white}button:focus-visible{outline:2px solid #8b681c}main{display:grid;place-items:center;overflow:hidden;position:relative;background:#9db5ce}main img,canvas{width:100%;height:100%;object-fit:contain;display:block}footer{border-top-width:1px;flex-wrap:wrap;justify-content:space-between;gap:6px 14px}footer span{color:#4c5a51}#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#f7f4e9eF;border-radius:4px;padding:9px 15px;max-width:88%;text-align:center}[hidden]{display:none!important}canvas{touch-action:none}body:has(canvas:not([hidden])) main{background:linear-gradient(#9bb4ce,#c6d5da)}
+@media(max-width:760px){header,footer{padding:8px 10px}header{align-items:flex-start;gap:4px;flex-direction:column}header h1{font-size:16px}button{font-size:12px;padding:5px 6px}.modes span{display:none}}
+</style>
+<style>
+.editions{display:flex;gap:4px;border-right:1px solid #bdc9bd;padding-right:10px;margin-right:5px}.modes{align-items:center}.pair{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;gap:3px}.pair figure{display:grid;grid-template-rows:1fr auto;min-width:0;min-height:0;margin:0;overflow:hidden}.pair figcaption{text-align:center;background:#f5f3ea;padding:6px}.pair img{min-height:0}.pixels{image-rendering:pixelated}
+@media(max-width:680px) and (orientation:portrait){.pair{grid-template:1fr 1fr / 1fr}}
+</style>
+<header><h1>第一章 · 河谷小镇</h1><nav aria-label="机位"></nav></header>
+<main><img id="photo" alt="所选视角的场景图"><div class="pair" hidden><figure><img id="pairFine" alt="精修版"><figcaption>精修版</figcaption></figure><figure><img id="pairPixel" class="pixels" alt="像素风版"><figcaption>像素风版</figcaption></figure></div><p id="status" role="status" hidden></p></main>
+<footer><div class="modes"><div class="editions" role="group" aria-label="模型版本"><button id="fine">精修版</button><button id="pixel">像素风版</button></div><button id="render">实模渲染</button><button id="detail">商铺近景</button><button id="compare">并排对比</button><button id="before">修改前</button><button id="ref">对应参考图</button><button id="orbit">自由查看 3D</button></div><span id="caption"></span></footer>
+<!-- THREE_LICENSE -->
+<script>
+'use strict';
+const data=VIEW_DATA, embedded=MODULE_DATA;
+const refs=REFERENCE_DATA,previous=PREVIOUS_DATA;
+const $=s=>document.querySelector(s);
+const query=new URLSearchParams(location.search);
+let key=query.get('view')||'W';if(!data[key])key='W';
+let edition=query.get('style')==='pixel'?'pixel':'fine';
+let mode=query.get('mode')==='compare'?'compare':query.get('mode')==='orbit'?'orbit':'render';
+let engine=null,ticket=0;
+const nav=$('nav'),photo=$('#photo'),caption=$('#caption'),status=$('#status'),main=$('main');
+for(const [id,view] of Object.entries(data)){
+  const button=document.createElement('button');button.dataset.key=id;button.textContent=view.name;
+  button.onclick=()=>{key=id;if((mode==='detail'&&!view.detail)||(mode==='ref'&&!refs[id])||(mode==='before'&&!previous[id]))mode='render';show()};nav.append(button);
+}
+async function show(){
+  const turn=++ticket;
+  const item=data[key];
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.key===key);
+  for(const id of ['render','detail','before','ref','orbit','compare'])$('#'+id).setAttribute('aria-pressed',mode===id);
+  for(const id of ['fine','pixel'])$('#'+id).setAttribute('aria-pressed',edition===id&&['orbit','render','detail'].includes(mode));
+  $('#detail').hidden=!item.detail;$('#ref').hidden=!refs[key];$('#before').hidden=!previous[key];photo.hidden=['orbit','compare'].includes(mode);status.hidden=true;
+  $('.pair').hidden=mode!=='compare';
+  const canvas=main.querySelector('canvas');if(canvas)canvas.hidden=mode!=='orbit';
+  if(mode==='orbit'){
+    caption.textContent='拖动旋转 · 滚轮缩放 · 右键平移';
+    status.textContent='正在打开'+(edition==='pixel'?'像素风版':'精修版')+'三维模型…';status.hidden=false;
+    try{
+      if(!engine)engine=init3D();
+      const view=await engine;if(turn!==ticket)return;
+      await view(key,edition,turn);if(turn===ticket)status.hidden=true;
+    }catch(e){if(turn===ticket){status.textContent='三维视图未能打开。可切换至实模渲染，或在 Blender 中打开模型。';console.error(e)}}
+  }else if(mode==='compare'){
+    $('#pairFine').src=item.image;$('#pairPixel').src='像素风/'+item.image;caption.textContent=item.caption;
+  }else{
+    photo.classList.toggle('pixels',edition==='pixel'&&['render','detail'].includes(mode));
+    photo.src=mode==='ref'?refs[key]:mode==='before'?previous[key]:(edition==='pixel'?'像素风/':'')+(mode==='detail'?item.detail:item.image);
+    photo.alt=(mode==='detail'?item.detailLabel:item.name)+(mode==='ref'?'概念参考图':mode==='before'?'修改前的 Blender 实模':'的 Blender 实模渲染');
+    caption.textContent=mode==='ref'?(key==='K'?'你提供的城门、平市与广场布局参考图。':key==='W'?'城镇参考图中，沿河上山的临街住宅。':'SR'.includes(key)?'基于原图生成的建模辅助视图':'已确认的第一章概念图'):
+                        mode==='before'?('KWLM'.includes(key)?'本轮调整前的实模，同一机位。':'此前版本的同一区域。'):mode==='detail'?item.detailLabel:item.caption;
+  }
+}
+for(const id of ['render','detail','before','ref','orbit','compare'])$('#'+id).onclick=()=>{mode=id;show()};
+for(const id of ['fine','pixel'])$('#'+id).onclick=()=>{edition=id;if(!['orbit','detail'].includes(mode))mode='render';show()};
+async function unpack(s){
+  const bytes=Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function init3D(){
+  const imports={};
+  for(const [name,value] of Object.entries(embedded))imports[name]=URL.createObjectURL(new Blob([await unpack(value)],{type:'text/javascript'}));
+  const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports});document.head.append(map);
+  const T=await import('three'),{GLTFLoader}=await import('loader'),{OrbitControls}=await import('orbit');
+  const cache={},scene=new T.Scene();let current=null,lastId=null;
+  async function load(style){
+    const source=style==='pixel'?'#modelPixel':'#model';
+    const gltf=await new GLTFLoader().parseAsync(await unpack($(source).textContent.trim()),'');
+    gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    return gltf;
+  }
+  const render=new T.WebGLRenderer({alpha:true,antialias:true});
+  render.setPixelRatio(Math.min(devicePixelRatio,1.65));render.setClearColor(0,0);
+  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;render.shadowMap.autoUpdate=false;
+  main.append(render.domElement);render.domElement.hidden=mode!=='orbit';
+  scene.add(new T.HemisphereLight(0xf3f5ff,0xa1a99a,1.55));
+  const sun=new T.DirectionalLight(0xffe4bd,2.68);sun.position.set(-64,100,56);sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-78,right:78,top:80,bottom:-80,near:1,far:235});sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.bias=-.00022;sun.shadow.normalBias=.045;scene.add(sun,sun.target);
+  render.shadowMap.needsUpdate=true;const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,450),persp=new T.PerspectiveCamera(48,1,.1,450);let camera=ortho;
+  const controls=new OrbitControls(camera,render.domElement);controls.maxPolarAngle=Math.PI*.49;controls.minZoom=.44;controls.maxZoom=18;
+  let width=124,height=94;
+  function draw(){if(mode==='orbit')render.render(scene,camera)}
+  function resize(){
+    const w=Math.max(1,main.clientWidth),h=Math.max(1,main.clientHeight),a=w/h;
+    const y=Math.max(height,width/a);
+    if(camera.isPerspectiveCamera)camera.aspect=a;
+    else{camera.top=y/2;camera.bottom=-y/2;camera.left=-y*a/2;camera.right=-camera.left}
+    camera.updateProjectionMatrix();render.setSize(w,h,false);draw();
+  }
+  controls.addEventListener('change',draw);new ResizeObserver(resize).observe(main);
+  return async function(id,style,turn){
+    if(!cache[style])cache[style]=load(style).catch(err=>{delete cache[style];throw err});
+    const gltf=await cache[style];if(turn!==ticket)return;
+    if(current!==gltf){if(current)scene.remove(current.scene);scene.add(gltf.scene);current=gltf;scene.updateMatrixWorld(true);render.shadowMap.needsUpdate=true}
+    render.domElement.hidden=false;
+    document.documentElement.dataset.modelLoaded='true';document.documentElement.dataset.edition=style;
+    if(lastId===id){resize();return}lastId=id;
+    const item=data[id];const saved=gltf.scene.getObjectByName('Camera_'+id)||gltf.scene.getObjectByName('Camera '+id);
+    if(saved){camera=saved.isPerspectiveCamera?persp:ortho;controls.object=camera;
+      if(saved.isPerspectiveCamera)camera.fov=saved.fov;
+      saved.getWorldPosition(camera.position);const dir=new T.Vector3();saved.getWorldDirection(dir);
+      controls.target.copy(camera.position).addScaledVector(dir,saved.userData.focus_m||155);}
+    width=item.width;if(saved&&saved.isOrthographicCamera&&['S','K'].includes(id))width=saved.right-saved.left;
+    height=width/item.aspect;camera.zoom=1;controls.update();resize();
+    document.documentElement.dataset.modelLoaded='true';
+  };
+}
+show();
+</script><script id="model" type="application/octet-stream">MODEL_DATA</script><script id="modelPixel" type="application/octet-stream">PIXEL_GLB_DATA</script>
+</html>
