@@ -60,6 +60,21 @@ if(MINGW)
 endif()
 
 find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_executable(wiki_catalog tools/wiki_catalog.cc)
+  target_link_libraries(wiki_catalog PRIVATE chapter battle_core)
+  set(wiki_page "${CMAKE_CURRENT_BINARY_DIR}/wiki.html")
+  add_custom_command(OUTPUT "${wiki_page}"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/generate_wiki.py"
+      "$<TARGET_FILE:wiki_catalog>" "${wiki_page}"
+    DEPENDS wiki_catalog tools/generate_wiki.py tools/wiki/template.html tools/wiki/app.js tools/wiki/style.css tools/wiki/rules.json
+      assets/illustrations/spire.svg
+    VERBATIM)
+  add_custom_target(game_wiki ALL DEPENDS "${wiki_page}")
+  add_custom_target(update_wiki COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+    "${wiki_page}" "${PROJECT_SOURCE_DIR}/docs/wiki.html" DEPENDS game_wiki VERBATIM)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(campaign_integrity_tests tests/campaign_integrity_test.cc view/chapter_save.cc)
