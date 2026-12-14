@@ -1,0 +1,114 @@
+{
+  "bag_open_31.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/rJuZexcuhU",
+    "sha256": "a8bd10aeb91889f0333a3998b0d4c89ff23cee013941c8972d0be7c922ad8163",
+    "placed": true
+  },
+  "bags_21.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/gzvyAQ797z",
+    "sha256": "ad5ebf8f6c7082662cbefd93e960dc33a9a70239d36b23d0ec0c7fdcc8588c95",
+    "placed": true
+  },
+  "barrel_23.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/zjCQP1TAci",
+    "sha256": "acf56e7eb64e37ea4ab2a6b072dbbcfd315ba45a511bee141e5541421e2f2238",
+    "placed": true
+  },
+  "blacksmith_06.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/bV52eTG1Aj",
+    "sha256": "264fc6abe5be8c091a1c6f293dce9e8ae79b96b50ccec45f0a7fb12201db1d7c",
+    "placed": true
+  },
+  "cart_34.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/l7bDe7ak6j",
+    "sha256": "c98eee1d2a91a1a894bbbe5b54f0b262bfcfc268d4eab17fbbde5b0a40885f53",
+    "placed": true
+  },
+  "crate_26.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/3OEFd1AWfa",
+    "sha256": "57031e1b6102dd9bec3e27e966655588d18c3fdede34232a6b6497ce57030a85",
+    "placed": true
+  },
+  "house_01.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/BH2XHWUNmF",
+    "sha256": "74d4c91022414875ec61ab80835705a9c0e9415aa0dd413fc8e83cbfd861a5c9",
+    "placed": true
+  },
+  "house_05.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/dcPho4SUA3",
+    "sha256": "39b9d7d4c85e170f64d066a3f762ab88689a614c270e95c52927908fb52fa36a",
+    "placed": true
+  },
+  "inn_08.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/x3ZcGn3jr4",
+    "sha256": "106ac5aef624710d5a8e14ce076d73b4fd85312688cc80cebb6bd45cf61daefe",
+    "placed": true
+  },
+  "kenney_chimney.glb": {
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "source": "https://kenney.nl/assets/fantasy-town-kit",
+    "sha256": "a15cdbd13860092f6d793e5b785043eb90a49cdaa725bb71df9fd154ca68dac6",
+    "placed": true
+  },
+  "kenney_stall-red.glb": {
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "source": "https://kenney.nl/assets/fantasy-town-kit",
+    "sha256": "aa20a630f417032c46aaefbc779fd2b3355b451bf05d31acc36fd664146866b1",
+    "placed": false
+  },
+  "market_stand_32.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/hts7l0NZxW",
+    "sha256": "8f3aadd10a1392e5dcc9890d8c331b53cadbb9afc0ebab935256b2905a3e0487",
+    "placed": true
+  },
+  "market_stand_38.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/DGIM5HGISb",
+    "sha256": "19b9b99c84d41c0b1124fe286ac3b99668d2f2d489d44affa559188881448d75",
+    "placed": false
+  },
+  "sawmill_03.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/alxTTFjKDM",
+    "sha256": "45b86787f29746003eb6b3eb889555b5d4cd99983f77011cb7d0d461cd6e547e",
+    "placed": true
+  },
+  "stable_04.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/qhNQSOGGbi",
+    "sha256": "c5ed9626d931c52b5a2b48d805bccd4232239da5ba677ca169730c036eb5b8c8",
+    "placed": false
+  },
+  "well_24.glb": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://poly.pizza/m/QlqncKYxXb",
+    "sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
+    "placed": true
+  }
+}
