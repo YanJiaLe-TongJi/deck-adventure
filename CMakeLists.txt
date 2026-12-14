@@ -59,6 +59,17 @@ if(MINGW)
   target_link_options(deck_act1 PRIVATE -municode)
 endif()
 
+set(TOWN_SURVEY_ASSETS "${PROJECT_SOURCE_DIR}/../第一章河谷镇合模验收版/Assets"
+    CACHE PATH "TownWalk acceptance Assets directory for surveyed staging validation")
+set(CANYON_SURVEY_ASSETS "${PROJECT_SOURCE_DIR}/../第二章雪岭冰关合模验收版/Assets"
+    CACHE PATH "Glacier Canyon acceptance Assets directory")
+set(FORGE_SURVEY_ASSETS "${PROJECT_SOURCE_DIR}/../第三章矮人熔炉地窟合模验收版/Assets"
+    CACHE PATH "Forge Depths acceptance Assets directory")
+foreach(chapter_name TOWN CANYON FORGE)
+  string(TOLOWER "${chapter_name}" lower)
+  get_filename_component(${lower}_package "${${chapter_name}_SURVEY_ASSETS}/.." ABSOLUTE)
+endforeach()
+
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
   add_executable(wiki_catalog tools/wiki_catalog.cc)
