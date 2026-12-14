@@ -107,6 +107,8 @@ if(BUILD_TESTING)
   target_link_libraries(solver_tests PRIVATE course_solver)
   add_test(NAME solver_replay COMMAND solver_tests)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME wiki_is_current COMMAND "${CMAKE_COMMAND}" -E compare_files
+      "${wiki_page}" "${PROJECT_SOURCE_DIR}/docs/wiki.html")
     add_test(NAME python_solver_backend
       COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/solver_backend_test.py" "$<TARGET_FILE:deck_solver>")
   endif()
