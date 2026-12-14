@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="500" viewBox="0 0 600 500">
+<title>行囊 · 遗物与药水</title>
+<defs>
+<g id="coin">
+<ellipse cx="51" cy="51" rx="31" ry="34" fill="#cc8255"/>
+<ellipse cx="48" cy="48" rx="29" ry="31" fill="#ecba70"/>
+<ellipse cx="48" cy="48" rx="21" ry="23" fill="#925747"/>
+<ellipse cx="48" cy="47" rx="18" ry="20" fill="#ecba70"/>
+<path fill="#ffebbf" d="M48 32 58 47 48 62 38 47Z"/>
+</g>
+<g id="bottle">
+<path fill="#96c7cc" d="M39 13H60V29Q62 36 72 45 91 70 72 83Q51 94 30 82C13 69 22 50 34 38L40 28Z"/>
+<path fill="#5d8e71" d="M30 59Q39 55 49 60 59 65 75 56 82 77 65 82Q40 90 30 77Z"/>
+<path fill="#d0e3d4" d="M43 20H56V28H43Z"/>
+<path fill="#ecba70" d="M37 12H62V19H37Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M30 54Q30 47 38 40"/>
+</g>
+<g id="mushroom">
+<path fill="#ffebbf" d="M42 52 57 50 61 73 66 83Q52 91 34 84L41 76Z"/>
+<path fill="#bc5554" d="M11 54Q15 35 34 24 54 10 72 27 84 37 91 54 64 66 37 63Z"/>
+<path fill="#925747" d="M11 54Q49 61 90 53 78 67 51 66 27 65 11 54Z"/>
+<ellipse cx="38" cy="37" rx="8" ry="4" fill="#ecba70"/>
+<ellipse cx="60" cy="28" rx="5" ry="3" fill="#ffebbf"/>
+<ellipse cx="73" cy="44" rx="6" ry="3" fill="#ecba70"/>
+</g>
+<g id="lantern">
+<path fill="#ecba70" d="M41 23Q38 6 49 7 62 8 59 22Z"/>
+<ellipse cx="50" cy="16" rx="6" ry="7" fill="#182831"/>
+<path fill="#466274" d="M30 32 38 22H62L72 32 67 38 62 72 69 78 65 83H33L30 78 37 71 32 38Z"/>
+<path fill="#ecba70" d="M38 38H64L59 68H42Z"/>
+<path fill="#ffebbf" d="M42 46 57 39 54 64 47 65Z"/>
+<path fill="#cc8255" d="M29 31H73V36H29Z M33 73H66V78H33Z"/>
+</g>
+<g id="wisp">
+<path fill="#96c7cc" d="M26 69C13 50 35 44 34 26Q39 32 40 40 60 23 56 8 76 26 68 44 78 39 80 31 88 59 70 76 49 94 31 79Z"/>
+<path fill="#d0e3d4" d="M34 68Q29 57 46 44 42 56 50 52 61 43 62 34 75 55 61 72 46 84 35 73Z"/>
+<path fill="#182831" d="M38 62 46 64 44 68 39 68Z M53 63 61 58 59 65 53 67Z"/>
+</g>
+<g id="anchor">
+<path fill="none" stroke="#ecba70" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M50 22V75 M31 42H69"/>
+<path fill="#6d99ad" d="M13 53 34 61 26 64Q32 73 50 74 67 72 75 61L66 59 88 48 85 71 81 66Q69 83 49 89 29 81 20 69L16 75Z"/>
+<circle cx="50" cy="21" r="11" fill="#ecba70"/>
+<circle cx="50" cy="21" r="5" fill="#304451"/>
+<path fill="none" stroke="#d0e3d4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M26 65Q36 76 49 78 M52 78Q66 75 74 66"/>
+</g>
+<g id="crown">
+<path fill="#ecba70" d="M17 34 36 47 49 24 62 43 84 29 75 65 28 72Z"/>
+<path fill="#ffebbf" d="M30 65 75 58 73 66 30 73Z"/>
+<path fill="#bc5554" d="M45 48 51 39 58 47 51 56Z"/>
+</g>
+<g id="bag">
+<path fill="#925747" d="M22 36Q27 18 45 20L54 13 62 16 65 22Q78 26 81 40L79 78Q52 91 22 77Z"/>
+<path fill="none" stroke="#ecba70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M43 25V18Q51 9 60 19L61 25"/>
+<path fill="#cc8255" d="M24 37Q46 25 76 33L72 48 52 55 32 50Z"/>
+<path fill="#ecba70" d="M39 48H50L52 59 42 60Z"/>
+<path fill="#793d48" d="M26 60 38 62 37 76 26 72Z M61 58 74 55 73 71 61 75Z"/>
+</g>
+<g id="scales">
+<path fill="#cc8255" d="M17 27 35 22 50 31 43 49 29 59 19 47Z"/>
+<path fill="#ecba70" d="M44 22 62 16 77 25 70 43 56 54 46 42Z"/>
+<path fill="#cc8255" d="M31 51 51 44 67 53 62 71 45 83 34 70Z"/>
+<path fill="#ecba70" d="M59 48 77 39 86 48 80 63 66 74 63 63Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M21 32 33 28 M49 27 61 22 M36 55 49 50"/>
+</g>
+<g id="vajra">
+<path fill="#ecba70" d="M43 63 61 38 67 42 50 69Z"/>
+<path fill="#ecba70" d="M54 39 53 28 61 15 63 29 73 11 77 12 72 33 84 25 82 34 69 44Z M50 65 50 77 39 88 41 75 24 90 22 86 30 69 17 73 20 63 37 58Z"/>
+<path fill="#d0e3d4" d="M45 49 51 42 64 49 59 56Z M36 61 41 54 54 62 48 69Z"/>
+</g>
+<g id="marbles">
+<path fill="#bc5554" d="M32 31 38 19 48 24 56 16 65 23 68 32 63 39Q82 52 80 70 74 84 48 85 25 83 21 71 18 54 38 40Z"/>
+<path fill="none" stroke="#ecba70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M34 37Q51 43 68 35"/>
+<circle cx="39" cy="68" r="11" fill="#96c7cc"/>
+<circle cx="59" cy="65" r="9" fill="#ecba70"/>
+<circle cx="49" cy="77" r="7" fill="#c2a2bb"/>
+<circle cx="36" cy="65" r="2.5" fill="#d0e3d4"/>
+</g>
+<g id="berry">
+<path fill="#bc5554" d="M19 41Q23 24 47 30 73 21 81 39 85 63 53 85 45 91 33 77 22 61 19 41Z"/>
+<path fill="#83a56c" d="M46 33 29 24 42 25 45 14 52 24 67 17 61 28 75 30 57 37 47 34 37 42Z"/>
+<path fill="#ffebbf" d="M27 44Q30 35 38 36L35 41Z M37 57 42 56 40 62Z M57 49 62 47 60 54Z M50 70 54 68 53 74Z"/>
+</g>
+<g id="ingot">
+<path fill="#6d99ad" d="M14 60 29 37 70 25 86 34 82 57 39 77Z"/>
+<path fill="#d0e3d4" d="M15 58 31 37 69 26 80 32 65 48 33 62Z"/>
+<path fill="#466274" d="M37 64 66 51 80 37 76 53 39 71Z"/>
+<g transform="translate(66 26) scale(0.8)">
+<path fill="#ecba70" d="M0 -10 Q2 -2 8 0 Q2 2 0 10 Q-2 2 -8 0 Q-2 -2 0 -10Z"/>
+</g>
+</g>
+<g id="clay">
+<path fill="#cc8255" d="M17 72Q23 57 35 55 24 48 32 32 41 23 55 28 54 15 61 12 70 13 72 24 71 41 61 46 80 47 83 65 82 81 57 82Z"/>
+<path fill="#925747" d="M28 68Q46 59 62 64 52 58 43 57 34 49 38 39 42 33 48 34 40 43 47 48 62 54 70 56 79 63 74 71 64 73 40 70L28 74Z"/>
+<path fill="none" stroke="#f5ce84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M55 39Q66 35 66 23"/>
+</g>
+<g id="flower">
+<path fill="none" stroke="#5d8e71" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M49 48 47 83"/>
+<path fill="#83a56c" d="M48 72Q26 69 24 57 42 57 48 72Z M48 66Q56 49 73 52 66 65 48 66Z"/>
+<path fill="#ecba70" d="M40 35C29 25 38 14 48 20 55 7 69 18 63 29 81 27 83 43 69 46 76 59 61 65 53 53 46 66 33 58 36 48 21 51 20 34 33 32Z"/>
+<circle cx="51" cy="38" r="9" fill="#925747"/>
+<circle cx="49" cy="36" r="5" fill="#ffebbf"/>
+</g>
+<g id="pass">
+<path fill="#ecba70" d="M13 32 77 20 87 65 24 78Z"/>
+<path fill="#bc5554" d="M19 38 77 27 79 35 21 47Z"/>
+<path fill="#ffebbf" d="M34 53 46 50 51 62 39 65Z"/>
+<path fill="none" stroke="#925747" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M56 51 74 47 M58 59 68 57"/>
+</g>
+<g id="pear">
+<path fill="#83a56c" d="M49 20Q63 18 64 37 64 45 73 53 90 75 62 84 36 91 23 73 16 62 29 47 40 37 40 27Z"/>
+<path fill="#acd1a1" d="M31 56Q25 72 44 78 28 79 25 66Z"/>
+<path fill="#925747" d="M49 25Q47 13 60 9L62 14Q53 17 54 25Z"/>
+<path fill="#5d8e71" d="M54 21Q63 7 76 16 65 25 54 21Z"/>
+</g>
+<g id="mango">
+<path fill="#ecba70" d="M16 54C17 32 39 22 57 26 68 27 77 23 81 16 93 51 75 78 48 82 26 85 13 73 16 54Z"/>
+<path fill="#ed8555" d="M17 61Q19 43 40 38 63 32 79 22 72 41 55 49 34 54 25 68Z"/>
+<path fill="#83a56c" d="M71 24Q64 13 48 13 56 25 71 24Z"/>
+</g>
+<g id="waffle">
+<path fill="#925747" d="M13 49 47 23Q52 19 59 23L86 41 86 55 54 82 45 83 14 62Z"/>
+<path fill="#ecba70" d="M13 48 49 22Q53 20 59 24L85 42 47 70Z"/>
+<path fill="#cc8255" d="M26 48 34 42 41 46 33 52Z M41 37 49 31 56 35 48 41Z M41 56 48 50 55 54 48 60Z M56 45 63 39 70 43 62 49Z"/>
+<path fill="#ffebbf" d="M53 34 60 28 70 31 67 37 60 39Z"/>
+</g>
+<g id="scent">
+<path fill="none" stroke="#acd1a1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M29 29Q34 21 28 16 M72 30Q78 21 74 16"/>
+<use xlink:href="#mushroom" transform="translate(3 13) scale(0.88)"/>
+<path fill="#5d8e71" d="M16 61Q45 70 78 60 62 75 33 69Z"/>
+</g>
+<g id="poison-seal">
+<use xlink:href="#bottle" transform="translate(7 4) scale(0.88)"/>
+<use xlink:href="#crown" transform="translate(28 -3) scale(0.47)"/>
+</g>
+<g id="blood-relic">
+<g transform="translate(51 51) scale(1.9)">
+<path fill="#bc5554" d="M0 -16 C-4 -6 -11 0 -11 7 A11 11 0 0 0 11 7 C11 0 4 -7 0 -16Z"/>
+</g>
+<path fill="#ecba70" d="M46 66Q33 61 42 48 43 52 48 53 56 46 55 39 69 55 55 66Z"/>
+</g>
+</defs>
+<svg id="tile-Blood" x="0" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>燃烧之血</title>
+<use xlink:href="#blood-relic"/>
+</svg>
+<svg id="tile-Vajra" x="100" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>金刚杵</title>
+<use xlink:href="#vajra"/>
+</svg>
+<svg id="tile-Anchor" x="200" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>锚</title>
+<use xlink:href="#anchor"/>
+</svg>
+<svg id="tile-Bag" x="300" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>准备背包</title>
+<use xlink:href="#bag"/>
+</svg>
+<svg id="tile-Scales" x="400" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>铜制鳞片</title>
+<use xlink:href="#scales"/>
+</svg>
+<svg id="tile-Marble" x="500" y="0" width="100" height="100" viewBox="0 0 100 100">
+<title>弹珠袋</title>
+<use xlink:href="#marbles"/>
+</svg>
+<svg id="tile-Strawberry" x="0" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>草莓</title>
+<use xlink:href="#berry"/>
+</svg>
+<svg id="tile-Lantern" x="100" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>灯笼</title>
+<use xlink:href="#lantern"/>
+</svg>
+<svg id="tile-Orichalcum" x="200" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>奥利哈钢</title>
+<use xlink:href="#ingot"/>
+</svg>
+<svg id="tile-Clay" x="300" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>自成型黏土</title>
+<use xlink:href="#clay"/>
+</svg>
+<svg id="tile-HappyFlower" x="400" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>开心小花</title>
+<use xlink:href="#flower"/>
+</svg>
+<svg id="tile-BloodVial" x="500" y="100" width="100" height="100" viewBox="0 0 100 100">
+<title>小血瓶</title>
+<path fill="#96c7cc" d="M40 18H61V33L70 41 68 73Q56 90 34 79 27 73 31 61L37 42 41 34Z"/>
+<path fill="#bc5554" d="M35 58Q44 51 51 55 61 57 66 50L62 70Q54 82 39 75 31 72 35 58Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#ffebbf" d="M0 -10Q-12 2 -4 7 6 13 8 3Z"/>
+</g>
+</svg>
+<svg id="tile-Membership" x="0" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>会员卡</title>
+<use xlink:href="#pass"/>
+</svg>
+<svg id="tile-Pear" x="100" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>梨</title>
+<use xlink:href="#pear"/>
+</svg>
+<svg id="tile-Mango" x="200" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>芒果</title>
+<use xlink:href="#mango"/>
+</svg>
+<svg id="tile-Waffle" x="300" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>李家华夫饼</title>
+<use xlink:href="#waffle"/>
+</svg>
+<svg id="tile-FakeAnchor" x="400" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>锚？？？</title>
+<use xlink:href="#anchor"/>
+<path fill="none" stroke="#57465d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M45 49 56 50 48 59 54 62"/>
+<path fill="none" stroke="#c2a2bb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M45 49 56 50 48 59 54 62"/>
+</svg>
+<svg id="tile-FakeMango" x="500" y="200" width="100" height="100" viewBox="0 0 100 100">
+<title>芒果？？？</title>
+<use xlink:href="#mango"/>
+<path fill="none" stroke="#57465d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M48 31 43 46 57 51 48 67"/>
+<path fill="none" stroke="#c2a2bb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M48 31 43 46 57 51 48 67"/>
+</svg>
+<svg id="tile-FakeSteel" x="0" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>奥利哈钢？？？</title>
+<use xlink:href="#ingot"/>
+<path fill="none" stroke="#57465d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M48 36 46 47 56 49 49 59"/>
+<path fill="none" stroke="#c2a2bb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M48 36 46 47 56 49 49 59"/>
+</svg>
+<svg id="tile-BigMushroom" x="100" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>大蘑菇</title>
+<use xlink:href="#mushroom"/>
+</svg>
+<svg id="tile-FragrantMushroom" x="200" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>芳香蘑菇</title>
+<use xlink:href="#scent"/>
+</svg>
+<svg id="tile-RoyalPoison" x="300" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>王室猛毒</title>
+<use xlink:href="#poison-seal"/>
+</svg>
+<svg id="tile-LostWisp" x="400" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>迷失鬼火</title>
+<use xlink:href="#wisp"/>
+</svg>
+<svg id="tile-Fire" x="500" y="300" width="100" height="100" viewBox="0 0 100 100">
+<title>火焰药水</title>
+<path fill="#96c7cc" d="M38 22H62V34L77 53Q87 75 71 82Q50 91 29 82 14 74 23 55L38 35Z"/>
+<path fill="#bc5554" d="M27 57Q42 51 52 57T75 57Q80 76 66 80 44 86 30 76Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#f5ce84" d="M-7 6Q-13 -2 -3 -11L-1 -2 5 -11Q16 1 4 8Z"/>
+</g>
+</svg>
+<svg id="tile-Block" x="0" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>格挡药水</title>
+<path fill="#96c7cc" d="M36 23H64V36L76 46V75L66 84H33L23 74V46L36 36Z"/>
+<path fill="#466274" d="M28 53Q41 48 53 54L72 51V72L63 78H36L28 71Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#d0e3d4" d="M-12 -8 0 -11 12 -8 10 2 0 10 -10 2Z"/>
+</g>
+</svg>
+<svg id="tile-Strength" x="100" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>力量药水</title>
+<path fill="#96c7cc" d="M38 20H62V34L80 54 76 78 67 85H30L21 72 24 53 38 35Z"/>
+<path fill="#925747" d="M29 56Q43 50 55 55L74 52 70 75 62 80 34 77 27 68Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#ffebbf" d="M-12 2 -3 -8 1 -4 6 -9 12 -3 2 8H-9Z"/>
+</g>
+</svg>
+<svg id="tile-Energy" x="200" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>能量药水</title>
+<path fill="#96c7cc" d="M40 19H60V34L80 65Q87 80 67 83H31Q14 81 22 67L40 34Z"/>
+<path fill="#cc8255" d="M26 67Q37 56 51 59L69 54 77 68Q81 78 65 79H35Q23 79 26 67Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#ffebbf" d="M2 -12 -9 1H-1L-5 11 11 -3H3L9 -12Z"/>
+</g>
+</svg>
+<svg id="tile-Explosive" x="300" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>爆炸药水</title>
+<path fill="#96c7cc" d="M38 22H61V32Q83 40 82 60 83 83 52 87 18 85 19 62 19 43 39 33Z"/>
+<path fill="#793d48" d="M25 58Q38 49 53 57 68 61 77 53 83 77 58 81 30 85 25 68Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#f5ce84" d="M0 -13 4 -4 12 -6 7 1 13 6 4 6 0 12 -3 5 -12 7 -7 0 -10 -7 -3 -4Z"/>
+</g>
+</svg>
+<svg id="tile-Swift" x="400" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>迅捷药水</title>
+<path fill="#96c7cc" d="M40 18H61V33L70 41 68 73Q56 90 34 79 27 73 31 61L37 42 41 34Z"/>
+<path fill="#5d8e71" d="M35 58Q44 51 51 55 61 57 66 50L62 70Q54 82 39 75 31 72 35 58Z"/>
+<path fill="#cc8255" d="M37 16H64V23H37Z"/>
+<path fill="#ecba70" d="M39 13H62V18H39Z"/>
+<path fill="none" stroke="#ffebbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M40 30V35L33 44"/>
+<g transform="translate(50 65) scale(.77)">
+<path fill="#ffebbf" d="M-12 9 -7 -4 12 -12 6 -1 0 1 3 2Z"/>
+</g>
+</svg>
+<svg id="tile-Gold" x="500" y="400" width="100" height="100" viewBox="0 0 100 100">
+<title>金币</title>
+<use xlink:href="#coin" transform="translate(5 7) scale(0.85) rotate(-10 50 50)"/>
+<use xlink:href="#coin" transform="translate(28 24) scale(0.61) rotate(12 50 50)"/>
+</svg>
+</svg>
