@@ -1,0 +1,2187 @@
+{
+  "version": 6,
+  "units": "metres",
+  "axes": {
+    "x": "east",
+    "y": "up",
+    "z": "south",
+    "handedness": "right",
+    "yaw_degrees": "right-handed around +Y; positive rotates +X toward -Z"
+  },
+  "theme": "alpine_winter",
+  "map": {
+    "source": "../../Source/layout/chapter-two.json",
+    "raster_size": [
+      2048,
+      1365
+    ],
+    "pixel_origin": "top_left",
+    "world_x": [
+      -1.95,
+      1.95
+    ],
+    "world_z": [
+      -1.3,
+      1.3
+    ],
+    "plane_y": 0.012,
+    "obj_uv": "u = (wx + 1.95) / 3.90, v = (1.30 - wz) / 2.60",
+    "table_top_y": 0,
+    "roller_open_x": [
+      -2.02,
+      2.02
+    ],
+    "source_raster_size": [
+      1672,
+      941
+    ],
+    "pixel_convention": "pin is an edge-based continuous coordinate in scroll_map.png; chapter_pin is in the chapter reference raster.",
+    "base_radius_method": "Enclosing XZ radius of the exported mesh, plus 1.8 mm, rounded up to 1 mm."
+  },
+  "candle_wicks": [
+    [
+      -2.322,
+      0.286,
+      -0.983
+    ],
+    [
+      2.324,
+      0.25168,
+      -0.894
+    ]
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "number": 1,
+      "name": "雪线谷口哨碑",
+      "pin": [
+        171.1918,
+        1178.0512
+      ],
+      "landmark": "start",
+      "yaw_degrees": -8,
+      "world": [
+        -1.624,
+        0.012,
+        0.943907
+      ],
+      "table_pos": [
+        -1.624,
+        0.943907
+      ],
+      "chapter_pin": [
+        175,
+        855
+      ],
+      "map_uv": [
+        0.08358974,
+        0.13695885
+      ],
+      "base_radius": 0.165,
+      "obj": "landmarks/start.obj",
+      "texture": "landmarks/start.png"
+    },
+    {
+      "id": "ice_floes",
+      "number": 2,
+      "name": "冻河碎冰滩",
+      "pin": [
+        432.7198,
+        1175.9533
+      ],
+      "landmark": "ice_floes",
+      "yaw_degrees": 17,
+      "world": [
+        -1.125973,
+        0.012,
+        0.939911
+      ],
+      "table_pos": [
+        -1.125973,
+        0.939911
+      ],
+      "chapter_pin": [
+        355,
+        825
+      ],
+      "map_uv": [
+        0.21128897,
+        0.13849577
+      ],
+      "base_radius": 0.169,
+      "obj": "landmarks/ice_floes.obj",
+      "texture": "landmarks/ice_floes.png"
+    },
+    {
+      "id": "cliff_stairs",
+      "number": 3,
+      "name": "绝壁攀登石梯",
+      "pin": [
+        1087.0154,
+        1199.625
+      ],
+      "landmark": "cliff_stairs",
+      "yaw_degrees": -9,
+      "world": [
+        0.12,
+        0.012,
+        0.985
+      ],
+      "table_pos": [
+        0.12,
+        0.985
+      ],
+      "chapter_pin": [
+        1015,
+        765
+      ],
+      "map_uv": [
+        0.53076923,
+        0.12115385
+      ],
+      "base_radius": 0.173,
+      "obj": "landmarks/cliff_stairs.obj",
+      "texture": "landmarks/cliff_stairs.png"
+    },
+    {
+      "id": "boulder_bank",
+      "number": 4,
+      "name": "冰川巨砾滩",
+      "pin": [
+        598.9029,
+        975.2326
+      ],
+      "landmark": "boulder_bank",
+      "yaw_degrees": -17,
+      "world": [
+        -0.809511,
+        0.012,
+        0.557586
+      ],
+      "table_pos": [
+        -0.809511,
+        0.557586
+      ],
+      "chapter_pin": [
+        550,
+        760
+      ],
+      "map_uv": [
+        0.29243308,
+        0.28554385
+      ],
+      "base_radius": 0.161,
+      "obj": "landmarks/boulder_bank.obj",
+      "texture": "landmarks/boulder_bank.png"
+    },
+    {
+      "id": "frozen_falls",
+      "number": 5,
+      "name": "冻结冰瀑湾",
+      "pin": [
+        181.2779,
+        914.4991
+      ],
+      "landmark": "frozen_falls",
+      "yaw_degrees": 8,
+      "world": [
+        -1.604793,
+        0.012,
+        0.441903
+      ],
+      "table_pos": [
+        -1.604793,
+        0.441903
+      ],
+      "chapter_pin": [
+        165,
+        675
+      ],
+      "map_uv": [
+        0.08851462,
+        0.33003731
+      ],
+      "base_radius": 0.165,
+      "obj": "landmarks/frozen_falls.obj",
+      "texture": "landmarks/frozen_falls.png"
+    },
+    {
+      "id": "lower_trestle",
+      "number": 6,
+      "name": "第一悬崖栈道",
+      "pin": [
+        1391.5897,
+        1123.5
+      ],
+      "landmark": "lower_trestle",
+      "yaw_degrees": -13,
+      "world": [
+        0.7,
+        0.012,
+        0.84
+      ],
+      "table_pos": [
+        0.7,
+        0.84
+      ],
+      "chapter_pin": [
+        1145,
+        690
+      ],
+      "map_uv": [
+        0.67948718,
+        0.17692308
+      ],
+      "base_radius": 0.169,
+      "obj": "landmarks/lower_trestle.obj",
+      "texture": "landmarks/lower_trestle.png"
+    },
+    {
+      "id": "wind_tower",
+      "number": 7,
+      "name": "东崖猎风哨塔",
+      "pin": [
+        1876.8082,
+        981.75
+      ],
+      "landmark": "wind_tower",
+      "yaw_degrees": 9,
+      "world": [
+        1.624,
+        0.012,
+        0.57
+      ],
+      "table_pos": [
+        1.624,
+        0.57
+      ],
+      "chapter_pin": [
+        1570,
+        645
+      ],
+      "map_uv": [
+        0.91641026,
+        0.28076923
+      ],
+      "base_radius": 0.155,
+      "obj": "landmarks/wind_tower.obj",
+      "texture": "landmarks/wind_tower.png"
+    },
+    {
+      "id": "ice_bridge",
+      "number": 8,
+      "name": "断冰木石桥",
+      "pin": [
+        787.6923,
+        1199.625
+      ],
+      "landmark": "ice_bridge",
+      "yaw_degrees": 8,
+      "world": [
+        -0.45,
+        0.012,
+        0.985
+      ],
+      "table_pos": [
+        -0.45,
+        0.985
+      ],
+      "chapter_pin": [
+        805,
+        818
+      ],
+      "map_uv": [
+        0.38461538,
+        0.12115385
+      ],
+      "base_radius": 0.161,
+      "obj": "landmarks/ice_bridge.obj",
+      "texture": "landmarks/ice_bridge.png"
+    },
+    {
+      "id": "chain_gate",
+      "number": 9,
+      "name": "河谷铁锁卡口",
+      "pin": [
+        847.8011,
+        906.8168
+      ],
+      "landmark": "chain_gate",
+      "yaw_degrees": 13,
+      "world": [
+        -0.335535,
+        0.012,
+        0.42727
+      ],
+      "table_pos": [
+        -0.335535,
+        0.42727
+      ],
+      "chapter_pin": [
+        442,
+        690
+      ],
+      "map_uv": [
+        0.41396538,
+        0.33566538
+      ],
+      "base_radius": 0.165,
+      "obj": "landmarks/chain_gate.obj",
+      "texture": "landmarks/chain_gate.png"
+    },
+    {
+      "id": "crevasse_flats",
+      "number": 10,
+      "name": "冰河裂隙浅滩",
+      "pin": [
+        292.8782,
+        678.6166
+      ],
+      "landmark": "crevasse_flats",
+      "yaw_degrees": 8,
+      "world": [
+        -1.392273,
+        0.012,
+        -0.007397
+      ],
+      "table_pos": [
+        -1.392273,
+        -0.007397
+      ],
+      "chapter_pin": [
+        225,
+        595
+      ],
+      "map_uv": [
+        0.14300692,
+        0.502845
+      ],
+      "base_radius": 0.169,
+      "obj": "landmarks/crevasse_flats.obj",
+      "texture": "landmarks/crevasse_flats.png"
+    },
+    {
+      "id": "rock_gallery",
+      "number": 11,
+      "name": "崖壁凿岩窄廊",
+      "pin": [
+        1354.8308,
+        840.0
+      ],
+      "landmark": "rock_gallery",
+      "yaw_degrees": -8,
+      "world": [
+        0.63,
+        0.012,
+        0.3
+      ],
+      "table_pos": [
+        0.63,
+        0.3
+      ],
+      "chapter_pin": [
+        1255,
+        435
+      ],
+      "map_uv": [
+        0.66153846,
+        0.38461538
+      ],
+      "base_radius": 0.173,
+      "obj": "landmarks/rock_gallery.obj",
+      "texture": "landmarks/rock_gallery.png"
+    },
+    {
+      "id": "cliff_rope_bridge",
+      "number": 12,
+      "name": "风雪悬索吊桥",
+      "pin": [
+        1659.4051,
+        1199.625
+      ],
+      "landmark": "cliff_rope_bridge",
+      "yaw_degrees": -11,
+      "world": [
+        1.21,
+        0.012,
+        0.985
+      ],
+      "table_pos": [
+        1.21,
+        0.985
+      ],
+      "chapter_pin": [
+        1390,
+        675
+      ],
+      "map_uv": [
+        0.81025641,
+        0.12115385
+      ],
+      "base_radius": 0.161,
+      "obj": "landmarks/cliff_rope_bridge.obj",
+      "texture": "landmarks/cliff_rope_bridge.png"
+    },
+    {
+      "id": "shipwreck_cave",
+      "number": 13,
+      "name": "沉船冰洞营",
+      "pin": [
+        282.7338,
+        421.1372
+      ],
+      "landmark": "shipwreck_cave",
+      "yaw_degrees": 14,
+      "world": [
+        -1.411591,
+        0.012,
+        -0.497834
+      ],
+      "table_pos": [
+        -1.411591,
+        -0.497834
+      ],
+      "chapter_pin": [
+        215,
+        495
+      ],
+      "map_uv": [
+        0.13805359,
+        0.69147462
+      ],
+      "base_radius": 0.165,
+      "obj": "landmarks/shipwreck_cave.obj",
+      "texture": "landmarks/shipwreck_cave.png"
+    },
+    {
+      "id": "gorge_pass",
+      "number": 14,
+      "name": "冰峡河床隘口",
+      "pin": [
+        668.6463,
+        663.5816
+      ],
+      "landmark": "gorge_pass",
+      "yaw_degrees": 7,
+      "world": [
+        -0.676699,
+        0.012,
+        -0.036035
+      ],
+      "table_pos": [
+        -0.676699,
+        -0.036035
+      ],
+      "chapter_pin": [
+        410,
+        465
+      ],
+      "map_uv": [
+        0.32648744,
+        0.51385962
+      ],
+      "base_radius": 0.169,
+      "obj": "landmarks/gorge_pass.obj",
+      "texture": "landmarks/gorge_pass.png"
+    },
+    {
+      "id": "canyon_bridge",
+      "number": 15,
+      "name": "跨峡铁链木索桥",
+      "pin": [
+        1028.4615,
+        689.0693
+      ],
+      "landmark": "canyon_bridge",
+      "yaw_degrees": -9,
+      "world": [
+        0.008496,
+        0.012,
+        0.012513
+      ],
+      "table_pos": [
+        0.008496,
+        0.012513
+      ],
+      "chapter_pin": [
+        730,
+        462
+      ],
+      "map_uv": [
+        0.50217846,
+        0.49518731
+      ],
+      "base_radius": 0.192,
+      "obj": "landmarks/canyon_bridge.obj",
+      "texture": "landmarks/canyon_bridge.png"
+    },
+    {
+      "id": "upper_trestle",
+      "number": 16,
+      "name": "第二高崖栈道",
+      "pin": [
+        1438.8513,
+        568.05
+      ],
+      "landmark": "upper_trestle",
+      "yaw_degrees": 10,
+      "world": [
+        0.79,
+        0.012,
+        -0.218
+      ],
+      "table_pos": [
+        0.79,
+        -0.218
+      ],
+      "chapter_pin": [
+        1210,
+        325
+      ],
+      "map_uv": [
+        0.7025641,
+        0.58384615
+      ],
+      "base_radius": 0.161,
+      "obj": "landmarks/upper_trestle.obj",
+      "texture": "landmarks/upper_trestle.png"
+    },
+    {
+      "id": "cliff_camp",
+      "number": 17,
+      "name": "魔军崖顶营寨",
+      "pin": [
+        1850.6363,
+        710.7718
+      ],
+      "landmark": "cliff_camp",
+      "yaw_degrees": -7,
+      "world": [
+        1.574161,
+        0.012,
+        0.053851
+      ],
+      "table_pos": [
+        1.574161,
+        0.053851
+      ],
+      "chapter_pin": [
+        1385,
+        270
+      ],
+      "map_uv": [
+        0.90363103,
+        0.47928808
+      ],
+      "base_radius": 0.165,
+      "obj": "landmarks/cliff_camp.obj",
+      "texture": "landmarks/cliff_camp.png"
+    },
+    {
+      "id": "ice_dam",
+      "number": 18,
+      "name": "冰坝水门关",
+      "pin": [
+        623.6407,
+        405.1226
+      ],
+      "landmark": "ice_dam",
+      "yaw_degrees": -8,
+      "world": [
+        -0.762403,
+        0.012,
+        -0.528338
+      ],
+      "table_pos": [
+        -0.762403,
+        -0.528338
+      ],
+      "chapter_pin": [
+        445,
+        295
+      ],
+      "map_uv": [
+        0.30451205,
+        0.70320692
+      ],
+      "base_radius": 0.175,
+      "obj": "landmarks/ice_dam.obj",
+      "texture": "landmarks/ice_dam.png"
+    },
+    {
+      "id": "east_iron_gate",
+      "number": 19,
+      "name": "东崖铁闸关楼",
+      "pin": [
+        1756.4294,
+        465.181
+      ],
+      "landmark": "east_iron_gate",
+      "yaw_degrees": -11,
+      "world": [
+        1.394763,
+        0.012,
+        -0.413941
+      ],
+      "table_pos": [
+        1.394763,
+        -0.413941
+      ],
+      "chapter_pin": [
+        1095,
+        225
+      ],
+      "map_uv": [
+        0.85763154,
+        0.65920808
+      ],
+      "base_radius": 0.164,
+      "obj": "landmarks/east_iron_gate.obj",
+      "texture": "landmarks/east_iron_gate.png"
+    },
+    {
+      "id": "fortress_wall",
+      "number": 20,
+      "name": "冰关要塞主墙",
+      "pin": [
+        977.0031,
+        430.7557
+      ],
+      "landmark": "fortress_wall",
+      "yaw_degrees": 8,
+      "world": [
+        -0.089496,
+        0.012,
+        -0.479513
+      ],
+      "table_pos": [
+        -0.089496,
+        -0.479513
+      ],
+      "chapter_pin": [
+        825,
+        240
+      ],
+      "map_uv": [
+        0.47705231,
+        0.68442808
+      ],
+      "base_radius": 0.18,
+      "obj": "landmarks/fortress_wall.obj",
+      "texture": "landmarks/fortress_wall.png"
+    },
+    {
+      "id": "chasm_viaduct",
+      "number": 21,
+      "name": "冰渊悬桥通道",
+      "pin": [
+        729.4566,
+        165.375
+      ],
+      "landmark": "chasm_viaduct",
+      "yaw_degrees": -8,
+      "world": [
+        -0.560898,
+        0.012,
+        -0.985
+      ],
+      "table_pos": [
+        -0.560898,
+        -0.985
+      ],
+      "chapter_pin": [
+        515,
+        148
+      ],
+      "map_uv": [
+        0.35618,
+        0.87884615
+      ],
+      "base_radius": 0.182,
+      "obj": "landmarks/chasm_viaduct.obj",
+      "texture": "landmarks/chasm_viaduct.png"
+    },
+    {
+      "id": "west_shrine",
+      "number": 22,
+      "name": "西峰雪岭祭道",
+      "pin": [
+        324.9478,
+        165.375
+      ],
+      "landmark": "west_shrine",
+      "yaw_degrees": 12,
+      "world": [
+        -1.331203,
+        0.012,
+        -0.985
+      ],
+      "table_pos": [
+        -1.331203,
+        -0.985
+      ],
+      "chapter_pin": [
+        205,
+        165
+      ],
+      "map_uv": [
+        0.1586659,
+        0.87884615
+      ],
+      "base_radius": 0.169,
+      "obj": "landmarks/west_shrine.obj",
+      "texture": "landmarks/west_shrine.png"
+    },
+    {
+      "id": "demon_keep",
+      "number": 23,
+      "name": "魔军指挥主堡",
+      "pin": [
+        1576.1518,
+        275.5631
+      ],
+      "landmark": "demon_keep",
+      "yaw_degrees": -9,
+      "world": [
+        1.051461,
+        0.012,
+        -0.775118
+      ],
+      "table_pos": [
+        1.051461,
+        -0.775118
+      ],
+      "chapter_pin": [
+        1045,
+        118
+      ],
+      "map_uv": [
+        0.76960538,
+        0.79812231
+      ],
+      "base_radius": 0.18,
+      "obj": "landmarks/demon_keep.obj",
+      "texture": "landmarks/demon_keep.png"
+    },
+    {
+      "id": "summit_arcade",
+      "number": 24,
+      "name": "绝巅悬崖箭关",
+      "pin": [
+        1338.8747,
+        165.375
+      ],
+      "landmark": "summit_arcade",
+      "yaw_degrees": -8,
+      "world": [
+        0.599615,
+        0.012,
+        -0.985
+      ],
+      "table_pos": [
+        0.599615,
+        -0.985
+      ],
+      "chapter_pin": [
+        1305,
+        82
+      ],
+      "map_uv": [
+        0.65374744,
+        0.87884615
+      ],
+      "base_radius": 0.16,
+      "obj": "landmarks/summit_arcade.obj",
+      "texture": "landmarks/summit_arcade.png"
+    },
+    {
+      "id": "summit_cavern",
+      "number": 25,
+      "name": "山体巨洞封印门",
+      "pin": [
+        1876.8082,
+        165.375
+      ],
+      "landmark": "summit_cavern",
+      "yaw_degrees": 9,
+      "world": [
+        1.624,
+        0.012,
+        -0.985
+      ],
+      "table_pos": [
+        1.624,
+        -0.985
+      ],
+      "chapter_pin": [
+        1535,
+        145
+      ],
+      "map_uv": [
+        0.91641026,
+        0.87884615
+      ],
+      "base_radius": 0.183,
+      "obj": "landmarks/summit_cavern.obj",
+      "texture": "landmarks/summit_cavern.png"
+    }
+  ],
+  "traveler": {
+    "model": "traveler_piece",
+    "obj": "landmarks/traveler_piece.obj",
+    "texture": "landmarks/traveler_piece.png",
+    "scale": 1.0
+  },
+  "disasters": {
+    "fire": {
+      "model": "fire_ruin",
+      "obj": "disasters/fire_ruin.obj",
+      "texture": "disasters/fire_ruin.png",
+      "decal": "disasters/burn_hole.png",
+      "scale": 1.0,
+      "review_world": [
+        0.09,
+        0.012,
+        -0.96
+      ],
+      "review_decal_size_m": [
+        0.45,
+        0.36
+      ],
+      "paper_aperture": "disasters/fire_aperture.png",
+      "aperture_white": "Reveal the actual frost-grey pine tabletop through the parchment and decal."
+    },
+    "flood": {
+      "model": "flood_bridge",
+      "obj": "disasters/flood_bridge.obj",
+      "texture": "disasters/flood_bridge.png",
+      "decal": "disasters/flood_stain.png",
+      "scale": 1.0,
+      "review_world": [
+        -1.07,
+        0.012,
+        -0.27
+      ],
+      "review_decal_size_m": [
+        0.39,
+        0.3
+      ]
+    },
+    "rubble": {
+      "model": "rubble_wall",
+      "obj": "disasters/rubble_wall.obj",
+      "texture": "disasters/rubble_wall.png",
+      "decal": "disasters/rubble_decal.png",
+      "scale": 1.0,
+      "review_world": [
+        -1.18,
+        0.012,
+        0.36
+      ],
+      "review_decal_size_m": [
+        0.4,
+        0.3
+      ]
+    },
+    "raider": {
+      "model": "raider_fort",
+      "obj": "disasters/raider_fort.obj",
+      "texture": "disasters/raider_fort.png",
+      "decal": "disasters/raider_decal.png",
+      "scale": 1.0,
+      "review_world": [
+        0.16,
+        0.012,
+        0.5
+      ],
+      "review_decal_size_m": [
+        0.42,
+        0.31
+      ]
+    }
+  },
+  "mist": {
+    "texture": "mist_puff.png",
+    "alpha": "straight",
+    "textures": [
+      "mist_puff.png",
+      "mist_puff_1.png",
+      "mist_puff_2.png"
+    ]
+  },
+  "assets": {
+    "boulder_bank": {
+      "obj": "landmarks/boulder_bank.obj",
+      "texture": "landmarks/boulder_bank.png",
+      "triangles": 1612,
+      "vertices": 870,
+      "closed_shells": 32,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.158081502,
+        0.0,
+        -0.12962684
+      ],
+      "bounds_max_m": [
+        0.158081502,
+        0.135973901,
+        0.12962684
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 5.085231936e-06,
+      "radial_extent_m": 0.158999998,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000224,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.444107,
+        "charts": 704
+      }
+    },
+    "canyon_bridge": {
+      "obj": "landmarks/canyon_bridge.obj",
+      "texture": "landmarks/canyon_bridge.png",
+      "triangles": 3412,
+      "vertices": 1912,
+      "closed_shells": 109,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.184347779,
+        0.0,
+        -0.116139099
+      ],
+      "bounds_max_m": [
+        0.184347779,
+        0.232847869,
+        0.116139099
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 1.814816002e-06,
+      "radial_extent_m": 0.190000005,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000207,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.288055,
+        "charts": 1570
+      }
+    },
+    "chain_gate": {
+      "obj": "landmarks/chain_gate.obj",
+      "texture": "landmarks/chain_gate.png",
+      "triangles": 2676,
+      "vertices": 1436,
+      "closed_shells": 62,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.162058398,
+        0.0,
+        -0.132887885
+      ],
+      "bounds_max_m": [
+        0.162058398,
+        0.198305458,
+        0.132887885
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 3.638699322e-06,
+      "radial_extent_m": 0.163000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.00025,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.381748,
+        "charts": 1224
+      }
+    },
+    "chasm_viaduct": {
+      "obj": "landmarks/chasm_viaduct.obj",
+      "texture": "landmarks/chasm_viaduct.png",
+      "triangles": 2328,
+      "vertices": 1364,
+      "closed_shells": 100,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.179384053,
+        0.0,
+        -0.113011949
+      ],
+      "bounds_max_m": [
+        0.179384053,
+        0.172666013,
+        0.113011949
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 1.573684386e-06,
+      "radial_extent_m": 0.180000007,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000243,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.387569,
+        "charts": 1075
+      }
+    },
+    "cliff_camp": {
+      "obj": "landmarks/cliff_camp.obj",
+      "texture": "landmarks/cliff_camp.png",
+      "triangles": 2236,
+      "vertices": 1244,
+      "closed_shells": 63,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.162058398,
+        0.0,
+        -0.132887885
+      ],
+      "bounds_max_m": [
+        0.162058398,
+        0.194986522,
+        0.132887885
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.679326467e-07,
+      "radial_extent_m": 0.163000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000316,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.372768,
+        "charts": 1002
+      }
+    },
+    "cliff_rope_bridge": {
+      "obj": "landmarks/cliff_rope_bridge.obj",
+      "texture": "landmarks/cliff_rope_bridge.png",
+      "triangles": 2624,
+      "vertices": 1452,
+      "closed_shells": 70,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.157676011,
+        0.0,
+        -0.099300422
+      ],
+      "bounds_max_m": [
+        0.157619715,
+        0.192219809,
+        0.099300422
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188713858e-07,
+      "radial_extent_m": 0.159000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000293,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.342896,
+        "charts": 1182
+      }
+    },
+    "cliff_stairs": {
+      "obj": "landmarks/cliff_stairs.obj",
+      "texture": "landmarks/cliff_stairs.png",
+      "triangles": 3368,
+      "vertices": 1822,
+      "closed_shells": 69,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.170012191,
+        0.0,
+        -0.139409989
+      ],
+      "bounds_max_m": [
+        0.170012191,
+        0.200204149,
+        0.139409989
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188448495e-07,
+      "radial_extent_m": 0.171000007,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.00021,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.317368,
+        "charts": 1475
+      }
+    },
+    "crevasse_flats": {
+      "obj": "landmarks/crevasse_flats.obj",
+      "texture": "landmarks/crevasse_flats.png",
+      "triangles": 1592,
+      "vertices": 876,
+      "closed_shells": 40,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.166035295,
+        0.0,
+        -0.136148944
+      ],
+      "bounds_max_m": [
+        0.166035295,
+        0.094903365,
+        0.136148944
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 1.606307754e-06,
+      "radial_extent_m": 0.167000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000223,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.384487,
+        "charts": 706
+      }
+    },
+    "demon_keep": {
+      "obj": "landmarks/demon_keep.obj",
+      "texture": "landmarks/demon_keep.png",
+      "triangles": 3422,
+      "vertices": 1979,
+      "closed_shells": 134,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.176971748,
+        0.0,
+        -0.145116836
+      ],
+      "bounds_max_m": [
+        0.176971748,
+        0.428578407,
+        0.145116836
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.570141443e-07,
+      "radial_extent_m": 0.178000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.00054,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.349602,
+        "charts": 1575
+      }
+    },
+    "desk_props": {
+      "obj": "desk_props.obj",
+      "texture": "desk_props.png",
+      "triangles": 3206,
+      "vertices": 1953,
+      "closed_shells": 175,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGBA",
+      "bounds_min_m": [
+        -2.604492426,
+        -0.035,
+        -1.540318608
+      ],
+      "bounds_max_m": [
+        2.583934784,
+        0.430999994,
+        1.372093081
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.014218038e-07
+    },
+    "east_iron_gate": {
+      "obj": "landmarks/east_iron_gate.obj",
+      "texture": "landmarks/east_iron_gate.png",
+      "triangles": 3480,
+      "vertices": 1992,
+      "closed_shells": 126,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.161064178,
+        0.0,
+        -0.132072628
+      ],
+      "bounds_max_m": [
+        0.161064178,
+        0.328206539,
+        0.132072628
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 5.102312725e-07,
+      "radial_extent_m": 0.162000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000231,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.337597,
+        "charts": 1613
+      }
+    },
+    "fire_ruin": {
+      "obj": "disasters/fire_ruin.obj",
+      "texture": "disasters/fire_ruin.png",
+      "triangles": 3220,
+      "vertices": 1762,
+      "closed_shells": 82,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.218942046,
+        0.0,
+        -0.123447135
+      ],
+      "bounds_max_m": [
+        0.217987806,
+        0.164808258,
+        0.13552703
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 2.628197629e-07,
+      "radial_extent_m": 0.219000005,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000221,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.383773,
+        "charts": 1492
+      }
+    },
+    "flood_bridge": {
+      "obj": "disasters/flood_bridge.obj",
+      "texture": "disasters/flood_bridge.png",
+      "triangles": 1268,
+      "vertices": 728,
+      "closed_shells": 47,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.218802184,
+        0.0,
+        -0.114088744
+      ],
+      "bounds_max_m": [
+        0.221708298,
+        0.140996784,
+        0.11307732
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 5.328467511e-07,
+      "radial_extent_m": 0.231000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000345,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.569339,
+        "charts": 562
+      }
+    },
+    "fortress_wall": {
+      "obj": "landmarks/fortress_wall.obj",
+      "texture": "landmarks/fortress_wall.png",
+      "triangles": 2110,
+      "vertices": 1221,
+      "closed_shells": 83,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.177390888,
+        0.0,
+        -0.111756265
+      ],
+      "bounds_max_m": [
+        0.177390888,
+        0.266111821,
+        0.111756265
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.679521792e-07,
+      "radial_extent_m": 0.177999998,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000217,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.449318,
+        "charts": 973
+      }
+    },
+    "frozen_falls": {
+      "obj": "landmarks/frozen_falls.obj",
+      "texture": "landmarks/frozen_falls.png",
+      "triangles": 2500,
+      "vertices": 1368,
+      "closed_shells": 59,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.162058398,
+        0.0,
+        -0.132887885
+      ],
+      "bounds_max_m": [
+        0.162058398,
+        0.229005456,
+        0.132887885
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188451531e-07,
+      "radial_extent_m": 0.163000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000204,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.335796,
+        "charts": 1110
+      }
+    },
+    "gorge_pass": {
+      "obj": "landmarks/gorge_pass.obj",
+      "texture": "landmarks/gorge_pass.png",
+      "triangles": 2374,
+      "vertices": 1315,
+      "closed_shells": 64,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.166035295,
+        0.0,
+        -0.136148944
+      ],
+      "bounds_max_m": [
+        0.166035295,
+        0.269478977,
+        0.136148944
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.679521792e-07,
+      "radial_extent_m": 0.167000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000205,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.396797,
+        "charts": 1083
+      }
+    },
+    "ice_bridge": {
+      "obj": "landmarks/ice_bridge.obj",
+      "texture": "landmarks/ice_bridge.png",
+      "triangles": 1816,
+      "vertices": 1038,
+      "closed_shells": 65,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.158081502,
+        0.0,
+        -0.12962684
+      ],
+      "bounds_max_m": [
+        0.158081502,
+        0.173204839,
+        0.12962684
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 3.595470337e-06,
+      "radial_extent_m": 0.158999998,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000307,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.423218,
+        "charts": 820
+      }
+    },
+    "ice_dam": {
+      "obj": "landmarks/ice_dam.obj",
+      "texture": "landmarks/ice_dam.png",
+      "triangles": 2906,
+      "vertices": 1663,
+      "closed_shells": 109,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.172000632,
+        0.0,
+        -0.141040519
+      ],
+      "bounds_max_m": [
+        0.172000632,
+        0.186403558,
+        0.141040519
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 1.606364799e-06,
+      "radial_extent_m": 0.173000002,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000215,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.342953,
+        "charts": 1358
+      }
+    },
+    "ice_floes": {
+      "obj": "landmarks/ice_floes.obj",
+      "texture": "landmarks/ice_floes.png",
+      "triangles": 1682,
+      "vertices": 921,
+      "closed_shells": 40,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.166035295,
+        0.0,
+        -0.136148944
+      ],
+      "bounds_max_m": [
+        0.166035295,
+        0.121512063,
+        0.136148944
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188752908e-07,
+      "radial_extent_m": 0.167000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000288,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.438915,
+        "charts": 734
+      }
+    },
+    "lower_trestle": {
+      "obj": "landmarks/lower_trestle.obj",
+      "texture": "landmarks/lower_trestle.png",
+      "triangles": 2186,
+      "vertices": 1231,
+      "closed_shells": 69,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.166035295,
+        0.0,
+        -0.136148944
+      ],
+      "bounds_max_m": [
+        0.166035295,
+        0.160268277,
+        0.136148944
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188752908e-07,
+      "radial_extent_m": 0.167000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000214,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.364334,
+        "charts": 943
+      }
+    },
+    "raider_fort": {
+      "obj": "disasters/raider_fort.obj",
+      "texture": "disasters/raider_fort.png",
+      "triangles": 1454,
+      "vertices": 821,
+      "closed_shells": 47,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.200075865,
+        0.0,
+        -0.059531476
+      ],
+      "bounds_max_m": [
+        0.200075865,
+        0.244746059,
+        0.126449123
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.015743573e-07,
+      "radial_extent_m": 0.215999993,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000211,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.462781,
+        "charts": 642
+      }
+    },
+    "rock_gallery": {
+      "obj": "landmarks/rock_gallery.obj",
+      "texture": "landmarks/rock_gallery.png",
+      "triangles": 3394,
+      "vertices": 1915,
+      "closed_shells": 111,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.170012191,
+        0.0,
+        -0.139409989
+      ],
+      "bounds_max_m": [
+        0.170012191,
+        0.268888861,
+        0.139409989
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.531916027e-07,
+      "radial_extent_m": 0.171000007,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000233,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.30864,
+        "charts": 1554
+      }
+    },
+    "rubble_wall": {
+      "obj": "disasters/rubble_wall.obj",
+      "texture": "disasters/rubble_wall.png",
+      "triangles": 2682,
+      "vertices": 1465,
+      "closed_shells": 62,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.159450263,
+        0.0,
+        -0.127426833
+      ],
+      "bounds_max_m": [
+        0.209884778,
+        0.133674726,
+        0.147780806
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.01585641e-07,
+      "radial_extent_m": 0.209999996,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000186,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.439577,
+        "charts": 1190
+      }
+    },
+    "scroll_roller": {
+      "obj": "scroll_roller.obj",
+      "texture": "scroll_roller.png",
+      "triangles": 6328,
+      "vertices": 3256,
+      "closed_shells": 46,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.096000001,
+        -6.1e-08,
+        -1.601999998
+      ],
+      "bounds_max_m": [
+        0.096000001,
+        0.192000061,
+        1.601999998
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 3.447657206e-07
+    },
+    "scroll_roller_left": {
+      "obj": "scroll_roller_left.obj",
+      "texture": "scroll_rollers.png",
+      "triangles": 6328,
+      "vertices": 3256,
+      "closed_shells": 46,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.096000001,
+        -6.1e-08,
+        -1.601999998
+      ],
+      "bounds_max_m": [
+        0.096000001,
+        0.192000061,
+        1.601999998
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 3.447657206e-07
+    },
+    "scroll_roller_right": {
+      "obj": "scroll_roller_right.obj",
+      "texture": "scroll_rollers.png",
+      "triangles": 6328,
+      "vertices": 3256,
+      "closed_shells": 46,
+      "texture_size": [
+        1024,
+        1024
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.096000001,
+        -6.1e-08,
+        -1.601999998
+      ],
+      "bounds_max_m": [
+        0.096000001,
+        0.192000061,
+        1.601999998
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 3.447657206e-07
+    },
+    "scroll_sheet": {
+      "obj": "scroll_sheet.obj",
+      "texture": "scroll_map.png",
+      "triangles": 52448,
+      "vertices": 26226,
+      "closed_shells": 1,
+      "texture_size": [
+        2048,
+        1365
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -1.945998192,
+        0.008528761,
+        -1.299550056
+      ],
+      "bounds_max_m": [
+        1.945998192,
+        0.052028,
+        1.299988031
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 2.289386738e-05
+    },
+    "shipwreck_cave": {
+      "obj": "landmarks/shipwreck_cave.obj",
+      "texture": "landmarks/shipwreck_cave.png",
+      "triangles": 2778,
+      "vertices": 1539,
+      "closed_shells": 75,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.162058398,
+        0.0,
+        -0.132887885
+      ],
+      "bounds_max_m": [
+        0.162058398,
+        0.157688245,
+        0.132887885
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.313438961e-07,
+      "radial_extent_m": 0.163000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000205,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.34375,
+        "charts": 1264
+      }
+    },
+    "start": {
+      "obj": "landmarks/start.obj",
+      "texture": "landmarks/start.png",
+      "triangles": 2028,
+      "vertices": 1108,
+      "closed_shells": 47,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.162058398,
+        0.0,
+        -0.132887885
+      ],
+      "bounds_max_m": [
+        0.162058398,
+        0.208262205,
+        0.132887885
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188721154e-07,
+      "radial_extent_m": 0.163000001,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000208,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.386829,
+        "charts": 897
+      }
+    },
+    "summit_arcade": {
+      "obj": "landmarks/summit_arcade.obj",
+      "texture": "landmarks/summit_arcade.png",
+      "triangles": 3334,
+      "vertices": 1923,
+      "closed_shells": 128,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.157087281,
+        0.0,
+        -0.128811568
+      ],
+      "bounds_max_m": [
+        0.157087281,
+        0.308038503,
+        0.128811568
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 6.679521792e-07,
+      "radial_extent_m": 0.158,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000223,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.353249,
+        "charts": 1535
+      }
+    },
+    "summit_cavern": {
+      "obj": "landmarks/summit_cavern.obj",
+      "texture": "landmarks/summit_cavern.png",
+      "triangles": 3438,
+      "vertices": 1899,
+      "closed_shells": 90,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.17995441,
+        0.0,
+        -0.147562623
+      ],
+      "bounds_max_m": [
+        0.17995441,
+        0.282609373,
+        0.147562623
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188417943e-07,
+      "radial_extent_m": 0.180999993,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000244,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.318024,
+        "charts": 1513
+      }
+    },
+    "traveler_piece": {
+      "obj": "landmarks/traveler_piece.obj",
+      "texture": "landmarks/traveler_piece.png",
+      "triangles": 1524,
+      "vertices": 818,
+      "closed_shells": 28,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.067000002,
+        0.0,
+        -0.051466055
+      ],
+      "bounds_max_m": [
+        0.067000002,
+        0.183187589,
+        0.051466055
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.327756018e-08,
+      "radial_extent_m": 0.067000002,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000217,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.408253,
+        "charts": 643
+      }
+    },
+    "upper_trestle": {
+      "obj": "landmarks/upper_trestle.obj",
+      "texture": "landmarks/upper_trestle.png",
+      "triangles": 2458,
+      "vertices": 1385,
+      "closed_shells": 80,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.158081502,
+        0.0,
+        -0.12962684
+      ],
+      "bounds_max_m": [
+        0.158081502,
+        0.286876827,
+        0.12962684
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 2.214885718e-06,
+      "radial_extent_m": 0.158999998,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000247,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.326538,
+        "charts": 1083
+      }
+    },
+    "war_table": {
+      "obj": "war_table.obj",
+      "texture": "war_table.png",
+      "triangles": 11828,
+      "vertices": 6620,
+      "closed_shells": 357,
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -2.700000048,
+        -0.879999995,
+        -1.68900001
+      ],
+      "bounds_max_m": [
+        2.700000048,
+        0.719963729,
+        1.732774377
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 2.068433012e-08
+    },
+    "west_shrine": {
+      "obj": "landmarks/west_shrine.obj",
+      "texture": "landmarks/west_shrine.png",
+      "triangles": 2070,
+      "vertices": 1143,
+      "closed_shells": 54,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.166035295,
+        0.0,
+        -0.136148944
+      ],
+      "bounds_max_m": [
+        0.166035295,
+        0.198834613,
+        0.136148944
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.188523704e-07,
+      "radial_extent_m": 0.167000004,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000216,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.420906,
+        "charts": 919
+      }
+    },
+    "wind_tower": {
+      "obj": "landmarks/wind_tower.obj",
+      "texture": "landmarks/wind_tower.png",
+      "triangles": 2218,
+      "vertices": 1227,
+      "closed_shells": 59,
+      "texture_size": [
+        512,
+        512
+      ],
+      "texture_mode": "RGB",
+      "bounds_min_m": [
+        -0.152116165,
+        0.0,
+        -0.124735259
+      ],
+      "bounds_max_m": [
+        0.152116165,
+        0.374615431,
+        0.124735259
+      ],
+      "boundary_or_nonmanifold_edges": 0,
+      "inconsistent_edges": 0,
+      "degenerate_uv_triangles": 0,
+      "degenerate_geometry_triangles": 0,
+      "min_uv_double_area": 4.18869569e-07,
+      "radial_extent_m": 0.153,
+      "bake": {
+        "ao_rays": 40,
+        "ao_visible_range": [
+          0.000206,
+          1.0
+        ],
+        "atlas_ink_fraction": 0.382221,
+        "charts": 965
+      }
+    }
+  }
+}
