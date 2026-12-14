@@ -220,6 +220,16 @@ if(BUILD_TESTING)
   target_include_directories(town_blockade_obj_tests PRIVATE "${PROJECT_SOURCE_DIR}")
   target_compile_features(town_blockade_obj_tests PRIVATE cxx_std_17)
   add_test(NAME town_blockade_obj COMMAND town_blockade_obj_tests)
+  if(Python3_Interpreter_FOUND AND EXISTS "${TOWN_SURVEY_ASSETS}/nodes/town/region.bin")
+    add_test(NAME town_staging_survey COMMAND "${Python3_EXECUTABLE}"
+      "${PROJECT_SOURCE_DIR}/tools/generate_town_staging.py" "${TOWN_SURVEY_ASSETS}")
+    execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import numpy"
+      RESULT_VARIABLE town_numpy OUTPUT_QUIET ERROR_QUIET)
+    if(town_numpy EQUAL 0 AND EXISTS "${TOWN_SURVEY_ASSETS}/nodes/town/stage.mesh")
+      add_test(NAME town_staging_sightlines COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/generate_town_staging.py" "${TOWN_SURVEY_ASSETS}" --visibility)
+    endif()
+  endif()
   if(DECK_BUILD_GAME)
     add_executable(animation_quality tests/animation_quality.cc view/presentation3d/visual_registry.cc)
     target_compile_definitions(animation_quality PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
