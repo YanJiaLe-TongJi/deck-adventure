@@ -1,0 +1,8 @@
+PASS one editable mesh, 506081 triangles, 25 district groups, 130 packed images, animated rotor isolated
+PASS 639 bridge / armoury / watch court samples at 4.66 m; max deviation 0.00013 m
+PASS 899 lower-yard shoulder samples, 4 oblique rays through prior gap and 172 submerged gorge transect samples
+851 sampled playable centre/shoulder cells, largest navigation-to-visible-floor difference 0.0000 m. 140 bridge-abutment samples, two open gate cells, five river/building exclusions.
+
+365 cross-sections, both shoulders covered, largest height difference (new sloping terrain compared at its common edge): 0.0034 m
+
+PASS all 627071 playable cell centres lie inside the diorama boundary; minimum margin 2.779 metres.
