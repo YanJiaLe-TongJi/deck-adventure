@@ -1,0 +1,1667 @@
+{
+  "chapter": 2,
+  "id": "glacier_canyon_citadel",
+  "name": "凛冬雪岭 · 大冰峡要塞",
+  "size": [
+    1672,
+    941
+  ],
+  "overview_sha256": "928e618b59d609c47d2864609b19e7ad49c41d9af4b1f612a5572931b2180785",
+  "coordinate_convention": "Blender metric: X east, Y north, Z up; Cocos export: (x, z, -y)",
+  "elevation_contract": {
+    "left_valley_floor_z_m": [
+      0.0,
+      13.0
+    ],
+    "right_sheer_cliff_z_m": [
+      9.0,
+      31.0
+    ],
+    "summit_cavern_z_m": 32.0,
+    "zipline_1_drop_m": 16.5,
+    "zipline_2_drop_m": 13.5,
+    "camera_fov_deg": 24.0,
+    "camera_pitch_deg": [
+      22.0,
+      26.0
+    ]
+  },
+  "edges": [
+    {
+      "from": "start",
+      "to": "ice_floes",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "start",
+      "to": "ice_bridge",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_floes",
+      "to": "boulder_bank",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_floes",
+      "to": "frozen_falls",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "boulder_bank",
+      "to": "ice_bridge",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "boulder_bank",
+      "to": "chain_gate",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "frozen_falls",
+      "to": "crevasse_flats",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "chain_gate",
+      "to": "crevasse_flats",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "chain_gate",
+      "to": "shipwreck_cave",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "chain_gate",
+      "to": "gorge_pass",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "crevasse_flats",
+      "to": "shipwreck_cave",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "shipwreck_cave",
+      "to": "gorge_pass",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "shipwreck_cave",
+      "to": "ice_dam",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "gorge_pass",
+      "to": "ice_dam",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_dam",
+      "to": "chasm_viaduct",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_dam",
+      "to": "west_shrine",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "west_shrine",
+      "to": "chasm_viaduct",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_bridge",
+      "to": "cliff_stairs",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "cliff_stairs",
+      "to": "lower_trestle",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "lower_trestle",
+      "to": "rock_gallery",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "lower_trestle",
+      "to": "cliff_rope_bridge",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "cliff_rope_bridge",
+      "to": "wind_tower",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "wind_tower",
+      "to": "cliff_camp",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "rock_gallery",
+      "to": "upper_trestle",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "upper_trestle",
+      "to": "cliff_camp",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "upper_trestle",
+      "to": "east_iron_gate",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "cliff_camp",
+      "to": "east_iron_gate",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "east_iron_gate",
+      "to": "demon_keep",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "demon_keep",
+      "to": "summit_arcade",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "gorge_pass",
+      "to": "canyon_bridge",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "canyon_bridge",
+      "to": "rock_gallery",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "canyon_bridge",
+      "to": "upper_trestle",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "ice_dam",
+      "to": "fortress_wall",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "fortress_wall",
+      "to": "east_iron_gate",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "fortress_wall",
+      "to": "chasm_viaduct",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "fortress_wall",
+      "to": "demon_keep",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "chasm_viaduct",
+      "to": "demon_keep",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "summit_arcade",
+      "to": "summit_cavern",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "demon_keep",
+      "to": "summit_cavern",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "east_iron_gate",
+      "to": "summit_cavern",
+      "directed": false,
+      "kind": "road"
+    },
+    {
+      "from": "rock_gallery",
+      "to": "chain_gate",
+      "directed": true,
+      "kind": "zipline",
+      "id": "zipline_lower",
+      "desc": "高崖凿岩廊 ──滑索速降▶ 河谷铁锁卡口 (落差 16.5m)"
+    },
+    {
+      "from": "upper_trestle",
+      "to": "ice_dam",
+      "directed": true,
+      "kind": "zipline",
+      "id": "zipline_upper",
+      "desc": "第二高崖栈道 ──滑索速降▶ 冰坝水门关 (落差 13.5m)"
+    }
+  ],
+  "blockade_zones": [
+    {
+      "id": "A1_falls_freeze",
+      "family": "A1",
+      "nodes": [
+        "frozen_falls",
+        "crevasse_flats"
+      ],
+      "reason": "冻结冰瀑崩塌封湾",
+      "badge": "冰崩",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "A1b_river_jam",
+      "family": "A1",
+      "nodes": [
+        "boulder_bank",
+        "chain_gate",
+        "crevasse_flats"
+      ],
+      "reason": "冰坝决裂封河道",
+      "badge": "冰裂",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "A2_cove_slide",
+      "family": "A2",
+      "nodes": [
+        "crevasse_flats",
+        "shipwreck_cave"
+      ],
+      "reason": "西崖雪崩埋冰洞",
+      "badge": "雪崩",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "A2b_gorge_lock",
+      "family": "A2",
+      "nodes": [
+        "shipwreck_cave",
+        "gorge_pass"
+      ],
+      "reason": "魔军铁锁封河峡",
+      "badge": "封峡",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "A3_west_shrine",
+      "family": "A3",
+      "nodes": [
+        "chasm_viaduct",
+        "west_shrine"
+      ],
+      "reason": "冰渊悬桥雪崩垮塌",
+      "badge": "桥断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "A3b_dam_full",
+      "family": "A3",
+      "nodes": [
+        "ice_dam",
+        "chasm_viaduct",
+        "west_shrine"
+      ],
+      "reason": "冰坝水门全段崩毁",
+      "badge": "水门毁",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B1_rope_snap",
+      "family": "B1",
+      "nodes": [
+        "wind_tower",
+        "cliff_rope_bridge"
+      ],
+      "reason": "东崖绝壁断吊桥",
+      "badge": "桥断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B1b_cliff_drop",
+      "family": "B1",
+      "nodes": [
+        "cliff_stairs",
+        "lower_trestle",
+        "cliff_rope_bridge"
+      ],
+      "reason": "暴雪压断首段栈道",
+      "badge": "断栈",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "B2_camp_siege",
+      "family": "B2",
+      "nodes": [
+        "upper_trestle",
+        "cliff_camp"
+      ],
+      "reason": "魔军重兵封崖营",
+      "badge": "封营",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "B2b_east_gate",
+      "family": "B2",
+      "nodes": [
+        "cliff_camp",
+        "east_iron_gate"
+      ],
+      "reason": "东崖铁闸重兵封关",
+      "badge": "封关",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "B3_summit_slide",
+      "family": "B3",
+      "nodes": [
+        "demon_keep",
+        "summit_arcade"
+      ],
+      "reason": "主堡与箭道攻城残骸",
+      "badge": "残骸",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "B3b_gate_wall",
+      "family": "B3",
+      "nodes": [
+        "east_iron_gate",
+        "fortress_wall"
+      ],
+      "reason": "冰关要塞前墙崩毁",
+      "badge": "墙塌",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "X1_bridge_west",
+      "family": "X1",
+      "nodes": [
+        "boulder_bank",
+        "ice_bridge"
+      ],
+      "reason": "断冰木石桥西裂",
+      "badge": "桥裂",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X2_canyon_snap",
+      "family": "X2",
+      "nodes": [
+        "gorge_pass",
+        "canyon_bridge"
+      ],
+      "reason": "跨峡铁链索桥断裂",
+      "badge": "索断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X2b_canyon_full",
+      "family": "X2",
+      "nodes": [
+        "gorge_pass",
+        "canyon_bridge",
+        "upper_trestle"
+      ],
+      "reason": "跨峡索桥与高栈崩毁",
+      "badge": "索断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "X3_wall_west",
+      "family": "X3",
+      "nodes": [
+        "fortress_wall",
+        "chasm_viaduct"
+      ],
+      "reason": "要塞主墙西翼塌毁",
+      "badge": "墙塌",
+      "kind": "rubble_slide"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "number": 1,
+      "name": "雪线谷口哨碑",
+      "lane": "HUB",
+      "identity": "冰峡谷底起点，石碑双红旗与铁火盆立于碎冰河口，左入冰河谷底、右通攀崖绝壁。",
+      "pin": [
+        175,
+        855
+      ],
+      "crop": [
+        10,
+        760,
+        340,
+        941
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -42.0,
+        -48.0,
+        0.0
+      ],
+      "theme": "valley_entry",
+      "blend": "Ch2_01_ValleyEntry.blend",
+      "links": [
+        {
+          "to": "ice_floes",
+          "to_number": 2,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "ice_bridge",
+          "to_number": 8,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "ice_floes",
+      "number": 2,
+      "name": "冻河碎冰滩",
+      "lane": "A",
+      "identity": "谷口浅滩覆满蓝白浮冰块与护栏雪路，贴着冰河水面缓步深入。",
+      "pin": [
+        355,
+        825
+      ],
+      "crop": [
+        190,
+        730,
+        520,
+        920
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -30.0,
+        -40.0,
+        0.5
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_02_IceFloes.blend",
+      "links": [
+        {
+          "to": "start",
+          "to_number": 1,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "boulder_bank",
+          "to_number": 4,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "frozen_falls",
+          "to_number": 5,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "cliff_stairs",
+      "number": 3,
+      "name": "绝壁攀登石梯",
+      "lane": "B",
+      "identity": "紧贴右岸垂直花岗岩巨崖之字盘升的陡峭石梯，灯笼一路向上引向高崖木栈道。",
+      "pin": [
+        1015,
+        765
+      ],
+      "crop": [
+        840,
+        650,
+        1190,
+        880
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        18.0,
+        -34.0,
+        9.0
+      ],
+      "theme": "cliff_stairs",
+      "blend": "Ch2_03_CliffStairs.blend",
+      "links": [
+        {
+          "to": "ice_bridge",
+          "to_number": 8,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "lower_trestle",
+          "to_number": 6,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "boulder_bank",
+      "number": 4,
+      "name": "冰川巨砾滩",
+      "lane": "A",
+      "identity": "冰河弯曲处的巨石雪滩，向右衔接断冰木石桥，向北直通铁锁卡口。",
+      "pin": [
+        550,
+        760
+      ],
+      "crop": [
+        385,
+        660,
+        715,
+        860
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -18.0,
+        -32.0,
+        1.5
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_04_BoulderBank.blend",
+      "links": [
+        {
+          "to": "ice_floes",
+          "to_number": 2,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "ice_bridge",
+          "to_number": 8,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chain_gate",
+          "to_number": 9,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "frozen_falls",
+      "number": 5,
+      "name": "冻结冰瀑湾",
+      "lane": "A",
+      "identity": "左外侧高耸冻结蓝冰瀑倾泻入冰潭，巨型冰柱垂挂岩壁。",
+      "pin": [
+        165,
+        675
+      ],
+      "crop": [
+        0,
+        560,
+        330,
+        790
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -48.0,
+        -24.0,
+        2.5
+      ],
+      "theme": "frozen_falls",
+      "blend": "Ch2_05_FrozenFalls.blend",
+      "links": [
+        {
+          "to": "ice_floes",
+          "to_number": 2,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "crevasse_flats",
+          "to_number": 10,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "lower_trestle",
+      "number": 6,
+      "name": "第一悬崖栈道",
+      "lane": "B",
+      "identity": "粗木斜撑深插垂直花岗岩绝壁的高空木栈道，脚下是数十米寒雾深渊。",
+      "pin": [
+        1145,
+        690
+      ],
+      "crop": [
+        965,
+        580,
+        1325,
+        800
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        26.0,
+        -22.0,
+        14.5
+      ],
+      "theme": "cliff_trestle",
+      "blend": "Ch2_06_LowerTrestle.blend",
+      "links": [
+        {
+          "to": "cliff_stairs",
+          "to_number": 3,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "rock_gallery",
+          "to_number": 11,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "cliff_rope_bridge",
+          "to_number": 12,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "wind_tower",
+      "number": 7,
+      "name": "东崖猎风哨塔",
+      "lane": "B",
+      "identity": "木哨塔立在东崖孤峰，塔基木栅与烽火盆围住岗哨，营寨方向留出警戒门。",
+      "pin": [
+        1570,
+        645
+      ],
+      "crop": [
+        1420,
+        520,
+        1672,
+        770
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        52.0,
+        -20.0,
+        15.5
+      ],
+      "theme": "cliff_tower",
+      "blend": "Ch2_07_WindTower.blend",
+      "links": [
+        {
+          "to": "cliff_rope_bridge",
+          "to_number": 12,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "cliff_camp",
+          "to_number": 17,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "ice_bridge",
+      "number": 8,
+      "name": "断冰木石桥",
+      "lane": "X",
+      "identity": "覆雪木石单拱桥跨越冰河。东桥头的低木石哨卡、尖桩与双火盆守住通往攀崖石梯的路。",
+      "pin": [
+        805,
+        818
+      ],
+      "crop": [
+        635,
+        723,
+        975,
+        913
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        -2.0,
+        -36.0,
+        2.2
+      ],
+      "theme": "river_bridge",
+      "blend": "Ch2_08_IceBridge.blend",
+      "links": [
+        {
+          "to": "start",
+          "to_number": 1,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "boulder_bank",
+          "to_number": 4,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "cliff_stairs",
+          "to_number": 3,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "chain_gate",
+      "number": 9,
+      "name": "河谷铁锁卡口",
+      "lane": "A",
+      "identity": "滑索①降至覆雪木台。邻近的进谷路穿过悬链龙门，哨棚、拒马与小战旗分列路侧。",
+      "pin": [
+        442,
+        690
+      ],
+      "crop": [
+        272,
+        580,
+        612,
+        800
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        -26.0,
+        -18.0,
+        4.5
+      ],
+      "theme": "river_gate",
+      "blend": "Ch2_09_ChainGate.blend",
+      "links": [
+        {
+          "to": "boulder_bank",
+          "to_number": 4,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "crevasse_flats",
+          "to_number": 10,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "shipwreck_cave",
+          "to_number": 13,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "gorge_pass",
+          "to_number": 14,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "crevasse_flats",
+      "number": 10,
+      "name": "冰河裂隙浅滩",
+      "lane": "A",
+      "identity": "冰瀑上方蓝冰裂隙交错的浅滩水道，连通冻结冰瀑湾与冰洞沉船营。",
+      "pin": [
+        225,
+        595
+      ],
+      "crop": [
+        60,
+        495,
+        390,
+        695
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -44.0,
+        -10.0,
+        5.0
+      ],
+      "theme": "glacier_river",
+      "blend": "Ch2_10_CrevasseFlats.blend",
+      "links": [
+        {
+          "to": "frozen_falls",
+          "to_number": 5,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chain_gate",
+          "to_number": 9,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "shipwreck_cave",
+          "to_number": 13,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "rock_gallery",
+      "number": 11,
+      "name": "崖壁凿岩窄廊",
+      "lane": "B",
+      "identity": "三孔暖光石拱廊凿入崖壁，廊前立盾墙、岗亭与火盆。木滑轮塔发射滑索①，通向谷底。",
+      "pin": [
+        1255,
+        435
+      ],
+      "crop": [
+        1045,
+        315,
+        1465,
+        555
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        28.0,
+        0.0,
+        21.0
+      ],
+      "theme": "rock_gallery",
+      "blend": "Ch2_11_RockGallery.blend",
+      "links": [
+        {
+          "to": "lower_trestle",
+          "to_number": 6,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "upper_trestle",
+          "to_number": 16,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "canyon_bridge",
+          "to_number": 15,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chain_gate",
+          "to_number": 9,
+          "directed": true,
+          "kind": "zipline",
+          "id": "zipline_lower",
+          "desc": "高崖凿岩廊 ──滑索速降▶ 河谷铁锁卡口 (落差 16.5m)"
+        }
+      ]
+    },
+    {
+      "id": "cliff_rope_bridge",
+      "number": 12,
+      "name": "风雪悬索吊桥",
+      "lane": "B",
+      "identity": "跨越右岸绝壁裂谷的高空木绳悬索桥，将猎风哨塔与第一悬崖栈道悬空相连。",
+      "pin": [
+        1390,
+        675
+      ],
+      "crop": [
+        1215,
+        575,
+        1565,
+        775
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        40.0,
+        -18.0,
+        15.0
+      ],
+      "theme": "rope_bridge",
+      "blend": "Ch2_12_CliffRopeBridge.blend",
+      "links": [
+        {
+          "to": "lower_trestle",
+          "to_number": 6,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "wind_tower",
+          "to_number": 7,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "shipwreck_cave",
+      "number": 13,
+      "name": "沉船冰洞营",
+      "lane": "A",
+      "identity": "冰凌巨洞旁搁浅的破损古木船残骸与灯火魔军营帐，藏于高崖阴影之下。",
+      "pin": [
+        215,
+        495
+      ],
+      "crop": [
+        35,
+        380,
+        395,
+        610
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -44.0,
+        4.0,
+        7.0
+      ],
+      "theme": "ice_cave",
+      "blend": "Ch2_13_ShipwreckCave.blend",
+      "links": [
+        {
+          "to": "chain_gate",
+          "to_number": 9,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "crevasse_flats",
+          "to_number": 10,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "gorge_pass",
+          "to_number": 14,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "gorge_pass",
+      "number": 14,
+      "name": "冰峡河床隘口",
+      "lane": "A",
+      "identity": "冰洞右侧的窄崖道绕向索桥西端。木石卡门横跨桥前坡道，两侧设尖刺路障。",
+      "pin": [
+        410,
+        465
+      ],
+      "crop": [
+        245,
+        360,
+        575,
+        570
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        -26.0,
+        6.0,
+        8.5
+      ],
+      "theme": "gorge_pass",
+      "blend": "Ch2_14_GorgePass.blend",
+      "links": [
+        {
+          "to": "chain_gate",
+          "to_number": 9,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "shipwreck_cave",
+          "to_number": 13,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "canyon_bridge",
+          "to_number": 15,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "canyon_bridge",
+      "number": 15,
+      "name": "跨峡铁链木索桥",
+      "lane": "X",
+      "identity": "铁链木索吊桥横跨冰峡，两端设对称的带顶射孔哨塔。桥心矩形观景台接向高崖支栈，战旗与风灯悬在外侧。",
+      "pin": [
+        730,
+        462
+      ],
+      "crop": [
+        470,
+        347,
+        990,
+        577
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        0.0,
+        5.0,
+        17.5
+      ],
+      "theme": "rope_bridge",
+      "blend": "Ch2_15_CanyonBridge.blend",
+      "links": [
+        {
+          "to": "gorge_pass",
+          "to_number": 14,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "rock_gallery",
+          "to_number": 11,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "upper_trestle",
+          "to_number": 16,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "upper_trestle",
+      "number": 16,
+      "name": "第二高崖栈道",
+      "lane": "B",
+      "identity": "凌驾于凿岩三拱廊正上方的高空粗木斜撑栈道，西端立有第二座木滑轮发射塔拉出单向滑索②俯冲冰坝水门。",
+      "pin": [
+        1210,
+        325
+      ],
+      "crop": [
+        1000,
+        225,
+        1420,
+        425
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        26.0,
+        14.0,
+        26.5
+      ],
+      "theme": "cliff_trestle",
+      "blend": "Ch2_16_UpperTrestle.blend",
+      "links": [
+        {
+          "to": "rock_gallery",
+          "to_number": 11,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "cliff_camp",
+          "to_number": 17,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "east_iron_gate",
+          "to_number": 19,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "canyon_bridge",
+          "to_number": 15,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": true,
+          "kind": "zipline",
+          "id": "zipline_upper",
+          "desc": "第二高崖栈道 ──滑索速降▶ 冰坝水门关 (落差 13.5m)"
+        }
+      ]
+    },
+    {
+      "id": "cliff_camp",
+      "number": 17,
+      "name": "魔军崖顶营寨",
+      "lane": "B",
+      "identity": "尖刺木栅围住东翼高崖营寨，望楼俯视入口。双峰暗色军帐沿后栅布置，兵器架与火堆靠近营门。",
+      "pin": [
+        1385,
+        270
+      ],
+      "crop": [
+        1195,
+        170,
+        1575,
+        370
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "world_xyz_m": [
+        44.0,
+        16.0,
+        27.5
+      ],
+      "theme": "demon_camp",
+      "blend": "Ch2_17_CliffCamp.blend",
+      "links": [
+        {
+          "to": "wind_tower",
+          "to_number": 7,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "upper_trestle",
+          "to_number": 16,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "east_iron_gate",
+          "to_number": 19,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "ice_dam",
+      "number": 18,
+      "name": "冰坝水门关",
+      "lane": "A",
+      "identity": "三孔巨石水坝锁住上游冰河，坝顶立绞盘和战旗。滑索②低台旁的进坝路穿过雪石关门，两侧列铁刺拒马和火盆。",
+      "pin": [
+        445,
+        295
+      ],
+      "crop": [
+        255,
+        175,
+        635,
+        415
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "world_xyz_m": [
+        -26.0,
+        22.0,
+        13.0
+      ],
+      "theme": "ice_dam",
+      "blend": "Ch2_18_IceDam.blend",
+      "links": [
+        {
+          "to": "shipwreck_cave",
+          "to_number": 13,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "gorge_pass",
+          "to_number": 14,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chasm_viaduct",
+          "to_number": 21,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "west_shrine",
+          "to_number": 22,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "fortress_wall",
+          "to_number": 20,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "east_iron_gate",
+      "number": 19,
+      "name": "东崖铁闸关楼",
+      "lane": "B",
+      "identity": "三翼堡垒南翼。重型扶壁承托覆雪圆穹顶，来自栈道、营寨与主墙的道路在堡前汇合，经铁栅石拱穿堂通往巨洞。",
+      "pin": [
+        1095,
+        225
+      ],
+      "crop": [
+        920,
+        120,
+        1270,
+        330
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "world_xyz_m": [
+        33.0,
+        28.5,
+        29.5
+      ],
+      "theme": "fortress_gate",
+      "blend": "Ch2_19_EastIronGate.blend",
+      "links": [
+        {
+          "to": "upper_trestle",
+          "to_number": 16,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "cliff_camp",
+          "to_number": 17,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "demon_keep",
+          "to_number": 23,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "fortress_wall",
+          "to_number": 20,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "summit_cavern",
+          "to_number": 25,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "fortress_wall",
+      "number": 20,
+      "name": "冰关要塞主墙",
+      "lane": "X",
+      "identity": "冰峡主墙连接冰坝与东崖铁闸。中段检阅门两侧排列箭垛与火盆，坡上设警戒架，墙后驻有军帐。",
+      "pin": [
+        825,
+        240
+      ],
+      "crop": [
+        605,
+        135,
+        1045,
+        345
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "hard",
+      "world_xyz_m": [
+        -2.0,
+        25.0,
+        24.0
+      ],
+      "theme": "fortress_wall",
+      "blend": "Ch2_20_FortressWall.blend",
+      "links": [
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "east_iron_gate",
+          "to_number": 19,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chasm_viaduct",
+          "to_number": 21,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "demon_keep",
+          "to_number": 23,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "chasm_viaduct",
+      "number": 21,
+      "name": "冰渊悬桥通道",
+      "lane": "A",
+      "identity": "跨越上游高崖冰瀑深渊的高架石桥，连接冰坝后山与雪山主堡西翼。",
+      "pin": [
+        515,
+        148
+      ],
+      "crop": [
+        340,
+        53,
+        690,
+        243
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -18.0,
+        36.0,
+        26.5
+      ],
+      "theme": "chasm_bridge",
+      "blend": "Ch2_21_ChasmViaduct.blend",
+      "links": [
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "west_shrine",
+          "to_number": 22,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "fortress_wall",
+          "to_number": 20,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "demon_keep",
+          "to_number": 23,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "west_shrine",
+      "number": 22,
+      "name": "西峰雪岭祭道",
+      "lane": "A",
+      "identity": "西北最高雪岭上的残破古石拱门祭坛步道，寒风凛冽、视野俯瞰全峡。",
+      "pin": [
+        205,
+        165
+      ],
+      "crop": [
+        30,
+        60,
+        380,
+        270
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "world_xyz_m": [
+        -46.0,
+        36.0,
+        25.0
+      ],
+      "theme": "snow_shrine",
+      "blend": "Ch2_22_WestShrine.blend",
+      "links": [
+        {
+          "to": "ice_dam",
+          "to_number": 18,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chasm_viaduct",
+          "to_number": 21,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "demon_keep",
+      "number": 23,
+      "name": "魔军指挥主堡",
+      "lane": "B",
+      "identity": "三翼堡垒中央主堡。冰渊桥与主墙石阶汇入高尖顶下的双铁闸拱厅，穿堡直抵巨洞前场。四角守望塔悬黑红军旗。",
+      "pin": [
+        1045,
+        118
+      ],
+      "crop": [
+        850,
+        13,
+        1240,
+        223
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "world_xyz_m": [
+        31.5,
+        38.0,
+        30.5
+      ],
+      "theme": "fortress_keep",
+      "blend": "Ch2_23_DemonKeep.blend",
+      "links": [
+        {
+          "to": "east_iron_gate",
+          "to_number": 19,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "summit_arcade",
+          "to_number": 24,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "fortress_wall",
+          "to_number": 20,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "chasm_viaduct",
+          "to_number": 21,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "summit_cavern",
+          "to_number": 25,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "summit_arcade",
+      "number": 24,
+      "name": "绝巅悬崖箭关",
+      "lane": "B",
+      "identity": "三翼堡垒北翼。陡坡尖顶与覆雪垛墙连入中央主堡，北路沿铺石穿过带石拱券与壁火的筒拱廊，直入巨洞前场。",
+      "pin": [
+        1305,
+        82
+      ],
+      "crop": [
+        1135,
+        0,
+        1475,
+        172
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "normal",
+      "world_xyz_m": [
+        30.0,
+        47.5,
+        30.8
+      ],
+      "theme": "fortress_wall",
+      "blend": "Ch2_24_SummitArcade.blend",
+      "links": [
+        {
+          "to": "demon_keep",
+          "to_number": 23,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "summit_cavern",
+          "to_number": 25,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    },
+    {
+      "id": "summit_cavern",
+      "number": 25,
+      "name": "山体巨洞封印门",
+      "lane": "BOSS",
+      "identity": "第二章终局：凿刻在垂直雪峰岩壁上的巨大冰柱山洞入口，双火盆守门，幽深洞内透出微弱地心暖光直通第三章。",
+      "pin": [
+        1535,
+        145
+      ],
+      "crop": [
+        1360,
+        20,
+        1672,
+        270
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "world_xyz_m": [
+        48.0,
+        46.0,
+        32.0
+      ],
+      "theme": "summit_cavern",
+      "blend": "Ch2_25_SummitCavern.blend",
+      "links": [
+        {
+          "to": "summit_arcade",
+          "to_number": 24,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "demon_keep",
+          "to_number": 23,
+          "directed": false,
+          "kind": "road"
+        },
+        {
+          "to": "east_iron_gate",
+          "to_number": 19,
+          "directed": false,
+          "kind": "road"
+        }
+      ]
+    }
+  ]
+}
