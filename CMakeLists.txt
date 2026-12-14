@@ -134,6 +134,34 @@ if(DECK_BUILD_GAME)
     VERBATIM)
   add_dependencies(deck_game menu_art)
   cocos_copy_target_dll(deck_game)
+  enable_language(RC)
+  # Use the generated include directory so rc.exe sees ASCII resource paths.
+  set(town_ao_files)
+  foreach(asset receiver_ao.png receiver_ao.json receiver_ao_original.png receiver_ao_original.json)
+    list(APPEND town_ao_files "${CMAKE_CURRENT_BINARY_DIR}/generated/${asset}")
+    configure_file("scene/chapter1/Assets/town/${asset}" "generated/${asset}" COPYONLY)
+  endforeach()
+  set_source_files_properties(scene/chapter1/Source/runtime/town_receiver.rc PROPERTIES
+    OBJECT_DEPENDS "${town_ao_files}")
+  add_executable(town_walk WIN32 scene/chapter1/Source/runtime/demo.cc
+    scene/chapter1/Source/runtime/town_receiver.rc)
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/chapter-packages.txt"
+    "${town_package}\n${canyon_package}\n${forge_package}\n")
+  # The four launchers are identical binaries. Only the executable stem
+  # supplies a default chapter, always overridable by --chapter.
+  foreach(launcher GlacierWalk ForgeWalk DeckAdventure_三章完整试玩版)
+    add_custom_command(TARGET town_walk POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:town_walk>"
+        "$<TARGET_FILE_DIR:town_walk>/${launcher}${CMAKE_EXECUTABLE_SUFFIX}" VERBATIM)
+  endforeach()
+  target_include_directories(town_walk PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  set_target_properties(town_walk PROPERTIES OUTPUT_NAME TownWalk)
+  target_compile_definitions(town_walk PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(town_walk PRIVATE chapter cocos2d winmm shell32)
+  target_link_options(town_walk PRIVATE /NODEFAULTLIB:LIBCMT)
+  cocos_copy_target_dll(town_walk)
+  configure_file(scene/chapter1/Assets/traveler_zipline.png Resources/Assets/traveler_zipline.png COPYONLY)
+  configure_file(scene/chapter1/Assets/fire_strip.png Resources/Assets/fire_strip.png COPYONLY)
 endif()
 
 find_package(Python3 COMPONENTS Interpreter)
