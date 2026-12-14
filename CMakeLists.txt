@@ -101,6 +101,29 @@ if(DECK_BUILD_GAME)
     view/hd2d/town_stage.cc)
   target_compile_definitions(deck_hd2d PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(deck_hd2d PUBLIC battle_core exploration_core cocos2d)
+  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/hd2d/preview.cc
+    view/chapter_scene.cc view/adventure_art.cc view/chapter_art.cc view/chapter_save.cc
+    view/presentation3d/world.cc view/presentation3d/visual_registry.cc view/presentation3d/diorama_map_scene_3d.cc)
+  target_compile_definitions(deck_game PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(deck_game PRIVATE chapter course_solver deck_hd2d winmm shell32)
+  add_custom_target(menu_art
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/hd2d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${PROJECT_SOURCE_DIR}/art/hd2d/HD2D_Ch1_DioramaMap.png"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d/locations/overview.png"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/maps"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/maps"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/3d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/3d"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/adventure"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/adventure"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+      "${PROJECT_SOURCE_DIR}/assets/menu/spire.png" "${PROJECT_SOURCE_DIR}/assets/menu/select.wav"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
+    VERBATIM)
+  add_dependencies(deck_game menu_art)
+  cocos_copy_target_dll(deck_game)
 endif()
 
 find_package(Python3 COMPONENTS Interpreter)
