@@ -1,0 +1,1074 @@
+{
+  "id": "dwarven_forge_depths",
+  "name": "赤岩地窟 · 矮人熔炉深渊",
+  "scenery": "3d/forge/forge.mesh",
+  "boss_visual": "VALLEY_BARLOK",
+  "initial_ap": 10,
+  "blocked_count": 0,
+  "overtime": {
+    "tier1_boss": {
+      "initial_block": 10,
+      "strength": 2
+    },
+    "tier2_global": {
+      "enemy_strength": 1,
+      "player_vulnerable": 1
+    },
+    "tier3_extra": {
+      "initial_block": 10,
+      "strength": 2
+    },
+    "chase_bonus_gold": 60
+  },
+  "nodes": [
+    {
+      "id": "sealed_gate",
+      "name": "封印矿门内口",
+      "kind": "START",
+      "content": "entrance",
+      "position": [
+        0,
+        35,
+        -40.9
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "light",
+      "map_pin": [
+        768.0,
+        113.78
+      ]
+    },
+    {
+      "id": "minecart_yard",
+      "name": "矿车编组大厅",
+      "kind": "COMBAT",
+      "content": "field_patrol",
+      "position": [
+        -22.8,
+        33.5,
+        -34.8
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "light",
+      "map_pin": [
+        390.4,
+        149.81
+      ]
+    },
+    {
+      "id": "shaft_winch",
+      "name": "巨型矿井绞盘台",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "position": [
+        0,
+        33,
+        -32.3
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "light",
+      "map_pin": [
+        768.0,
+        199.11
+      ]
+    },
+    {
+      "id": "conveyor_bridge",
+      "name": "悬吊传输廊桥",
+      "kind": "EVENT",
+      "content": "lost_crate",
+      "position": [
+        22.8,
+        33.5,
+        -34.8
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "map_pin": [
+        1086.4,
+        132.74
+      ]
+    },
+    {
+      "id": "ore_sorting_station",
+      "name": "原矿分拣站",
+      "kind": "COMBAT",
+      "content": "ash_raider",
+      "position": [
+        -39.9,
+        32,
+        -28.0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        179.2,
+        174.46
+      ],
+      "portal_group": "azure"
+    },
+    {
+      "id": "west_iron_stair",
+      "name": "西侧盘岩铁梯",
+      "kind": "COMBAT",
+      "content": "field_patrol",
+      "position": [
+        -26.6,
+        24,
+        -19.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "map_pin": [
+        331.2,
+        297.72
+      ]
+    },
+    {
+      "id": "shaft_truss_bridge",
+      "name": "纵井传输钢桁桥",
+      "kind": "COMBAT",
+      "content": "bridge_raiders",
+      "position": [
+        0,
+        23,
+        -20.2
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        769.6,
+        280.65
+      ]
+    },
+    {
+      "id": "steam_boiler_hub",
+      "name": "蒸汽锅炉枢纽",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "position": [
+        22.8,
+        23.5,
+        -19.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        1118.4,
+        316.68
+      ],
+      "portal_group": "amber"
+    },
+    {
+      "id": "cogwheel_powerhouse",
+      "name": "蒸汽巨轮动力坊",
+      "kind": "EVENT",
+      "content": "dusty_shrine",
+      "position": [
+        40.8,
+        22.5,
+        -15.9
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "map_pin": [
+        1356.8,
+        341.33
+      ]
+    },
+    {
+      "id": "pneumatic_hammer_shop",
+      "name": "气动压锤车间",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "position": [
+        -41.7,
+        22,
+        -11.6
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        137.6,
+        400.12
+      ]
+    },
+    {
+      "id": "golem_assembly_bay",
+      "name": "巨械装配台",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        -20.9,
+        21.5,
+        -9.0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        476.8,
+        405.81
+      ],
+      "portal_group": "violet"
+    },
+    {
+      "id": "ladle_crane_catwalk",
+      "name": "悬空铁水天车栈",
+      "kind": "COMBAT",
+      "content": "bridge_raiders",
+      "position": [
+        21.8,
+        21,
+        -9.0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        1068.8,
+        379.26
+      ]
+    },
+    {
+      "id": "east_ore_incline",
+      "name": "东壁重载矿轨斜道",
+      "kind": "COMBAT",
+      "content": "field_patrol",
+      "position": [
+        39.9,
+        13,
+        1.3
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "map_pin": [
+        1438.4,
+        460.8
+      ]
+    },
+    {
+      "id": "weapon_smithy",
+      "name": "兵刃精锻坊",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        22.8,
+        12.5,
+        2.9
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        1139.2,
+        548.03
+      ],
+      "portal_group": "azure"
+    },
+    {
+      "id": "quench_sluice_pool",
+      "name": "巨型淬火水闸池",
+      "kind": "EVENT",
+      "content": "lost_crate",
+      "position": [
+        -39.9,
+        13,
+        2.1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "light",
+      "map_pin": [
+        171.2,
+        582.16
+      ]
+    },
+    {
+      "id": "west_obsidian_gate",
+      "name": "西翼黑曜石铁关",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        -20.9,
+        12,
+        4.6
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        446.4,
+        621.99
+      ]
+    },
+    {
+      "id": "slag_arch_bridge",
+      "name": "熔岩飞瀑钢拱桥",
+      "kind": "COMBAT",
+      "content": "bridge_raiders",
+      "position": [
+        0,
+        11.5,
+        5.7
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        769.6,
+        559.41
+      ]
+    },
+    {
+      "id": "east_obsidian_gate",
+      "name": "东翼黑曜石铁关",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        21,
+        11,
+        11.6
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        1062.4,
+        650.43
+      ]
+    },
+    {
+      "id": "siege_cannon_foundry",
+      "name": "攻城巨炮铸造坪",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        -34.2,
+        10.5,
+        13.2
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        286.4,
+        731.97
+      ],
+      "portal_group": "amber"
+    },
+    {
+      "id": "blast_furnace_keep",
+      "name": "铸魔重炉堡垒",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        38,
+        10.5,
+        14.2
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "map_pin": [
+        1363.2,
+        654.22
+      ]
+    },
+    {
+      "id": "west_obsidian_dike",
+      "name": "西侧黑曜石长堤",
+      "kind": "COMBAT",
+      "content": "vanguard",
+      "position": [
+        -20.9,
+        3.5,
+        23.6
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "outpost",
+      "difficulty_band": "normal",
+      "map_pin": [
+        398.4,
+        777.48
+      ]
+    },
+    {
+      "id": "rune_charging_bay",
+      "name": "秘纹充能车间",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        21,
+        3.5,
+        23.6
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "aux_gate",
+      "difficulty_band": "hard",
+      "map_pin": [
+        1176.0,
+        756.62
+      ],
+      "portal_group": "violet"
+    },
+    {
+      "id": "core_guard_court",
+      "name": "炽核守卫铁庭",
+      "kind": "ELITE",
+      "content": "gate_guard",
+      "position": [
+        0,
+        3,
+        21.8
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "map_pin": [
+        772.8,
+        720.59
+      ]
+    },
+    {
+      "id": "molten_gear_bridge",
+      "name": "熔海齿轮断桥",
+      "kind": "EVENT",
+      "content": "dusty_shrine",
+      "position": [
+        0,
+        1.5,
+        30.5
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "wild",
+      "difficulty_band": "normal",
+      "map_pin": [
+        769.6,
+        815.41
+      ]
+    },
+    {
+      "id": "abyssal_core_altar",
+      "name": "深渊炽核古祭坛",
+      "kind": "BOSS",
+      "content": "barlok",
+      "position": [
+        0,
+        0,
+        40.0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "map_pin": [
+        768.0,
+        963.32
+      ]
+    },
+    {
+      "id": "secret_forge_vault",
+      "name": "秘锻玄金密库",
+      "kind": "EVENT",
+      "content": "dusty_shrine",
+      "position": [
+        0,
+        18,
+        -6.9
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "fortification_tier": "main_citadel",
+      "difficulty_band": "elite",
+      "map_pin": [
+        769.6,
+        479.76
+      ],
+      "portal_group": "azure"
+    }
+  ],
+  "edges": [
+    {
+      "from": "sealed_gate",
+      "to": "minecart_yard",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "sealed_gate",
+      "to": "shaft_winch",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "sealed_gate",
+      "to": "conveyor_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "minecart_yard",
+      "to": "shaft_winch",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "shaft_winch",
+      "to": "conveyor_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "minecart_yard",
+      "to": "ore_sorting_station",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "minecart_yard",
+      "to": "west_iron_stair",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "shaft_winch",
+      "to": "shaft_truss_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "conveyor_bridge",
+      "to": "cogwheel_powerhouse",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_iron_stair",
+      "to": "shaft_truss_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "shaft_truss_bridge",
+      "to": "steam_boiler_hub",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "steam_boiler_hub",
+      "to": "cogwheel_powerhouse",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_iron_stair",
+      "to": "pneumatic_hammer_shop",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_iron_stair",
+      "to": "golem_assembly_bay",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "pneumatic_hammer_shop",
+      "to": "golem_assembly_bay",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "steam_boiler_hub",
+      "to": "ladle_crane_catwalk",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "cogwheel_powerhouse",
+      "to": "ladle_crane_catwalk",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "pneumatic_hammer_shop",
+      "to": "quench_sluice_pool",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "golem_assembly_bay",
+      "to": "west_obsidian_gate",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "ladle_crane_catwalk",
+      "to": "weapon_smithy",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "cogwheel_powerhouse",
+      "to": "east_ore_incline",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "quench_sluice_pool",
+      "to": "west_obsidian_gate",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "quench_sluice_pool",
+      "to": "siege_cannon_foundry",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_obsidian_gate",
+      "to": "siege_cannon_foundry",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_obsidian_gate",
+      "to": "slag_arch_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "slag_arch_bridge",
+      "to": "weapon_smithy",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "weapon_smithy",
+      "to": "east_ore_incline",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "weapon_smithy",
+      "to": "east_obsidian_gate",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "slag_arch_bridge",
+      "to": "east_obsidian_gate",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "east_ore_incline",
+      "to": "blast_furnace_keep",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "east_obsidian_gate",
+      "to": "blast_furnace_keep",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "siege_cannon_foundry",
+      "to": "west_obsidian_dike",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "slag_arch_bridge",
+      "to": "core_guard_court",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "blast_furnace_keep",
+      "to": "rune_charging_bay",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_obsidian_dike",
+      "to": "core_guard_court",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "rune_charging_bay",
+      "to": "core_guard_court",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "core_guard_court",
+      "to": "molten_gear_bridge",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "west_obsidian_dike",
+      "to": "abyssal_core_altar",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "rune_charging_bay",
+      "to": "abyssal_core_altar",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "molten_gear_bridge",
+      "to": "abyssal_core_altar",
+      "breakable": false,
+      "bends": []
+    },
+    {
+      "from": "ore_sorting_station",
+      "to": "secret_forge_vault",
+      "breakable": false,
+      "bends": [],
+      "directed": false,
+      "traversal": "teleport",
+      "portal_group": "azure"
+    },
+    {
+      "from": "secret_forge_vault",
+      "to": "weapon_smithy",
+      "breakable": false,
+      "bends": [],
+      "directed": false,
+      "traversal": "teleport",
+      "portal_group": "azure"
+    },
+    {
+      "from": "steam_boiler_hub",
+      "to": "siege_cannon_foundry",
+      "breakable": false,
+      "bends": [],
+      "directed": false,
+      "traversal": "teleport",
+      "portal_group": "amber"
+    },
+    {
+      "from": "golem_assembly_bay",
+      "to": "rune_charging_bay",
+      "breakable": false,
+      "bends": [],
+      "directed": false,
+      "traversal": "teleport",
+      "portal_group": "violet"
+    }
+  ],
+  "blockade_zones": [
+    {
+      "id": "W1_sorting_collapse",
+      "family": "W1",
+      "nodes": [
+        "ore_sorting_station",
+        "minecart_yard"
+      ],
+      "reason": "矿车脱轨塌方封分拣线",
+      "badge": "塌轨",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "W1b_west_stair_drop",
+      "family": "W1",
+      "nodes": [
+        "west_iron_stair",
+        "pneumatic_hammer_shop"
+      ],
+      "reason": "西侧铁梯坍塌与压锤坠毁",
+      "badge": "梯断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "W2_hammer_sluice",
+      "family": "W2",
+      "nodes": [
+        "pneumatic_hammer_shop",
+        "quench_sluice_pool"
+      ],
+      "reason": "气动压锤倾覆堵淬火池",
+      "badge": "机毁",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "W2b_west_golem_jam",
+      "family": "W2",
+      "nodes": [
+        "pneumatic_hammer_shop",
+        "golem_assembly_bay",
+        "quench_sluice_pool"
+      ],
+      "reason": "西翼装配线坍塌连锁封锁",
+      "badge": "塌线",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "W3_sluice_cannon",
+      "family": "W3",
+      "nodes": [
+        "quench_sluice_pool",
+        "siege_cannon_foundry"
+      ],
+      "reason": "淬火闸决口冲毁铸炮坪",
+      "badge": "闸溃",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "W3b_west_gate_seal",
+      "family": "W3",
+      "nodes": [
+        "west_obsidian_gate",
+        "siege_cannon_foundry"
+      ],
+      "reason": "西翼黑曜石铁闸落锁封关",
+      "badge": "封关",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "W4_west_dike_breach",
+      "family": "W4",
+      "nodes": [
+        "siege_cannon_foundry",
+        "west_obsidian_dike"
+      ],
+      "reason": "熔渣溢流漫过西侧长堤",
+      "badge": "渣溢",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "E1_conveyor_snap",
+      "family": "E1",
+      "nodes": [
+        "conveyor_bridge",
+        "cogwheel_powerhouse"
+      ],
+      "reason": "悬吊传输廊桥断链坠毁",
+      "badge": "断廊",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "E1b_boiler_burst",
+      "family": "E1",
+      "nodes": [
+        "steam_boiler_hub",
+        "cogwheel_powerhouse"
+      ],
+      "reason": "蒸汽锅炉爆裂喷涌热雾",
+      "badge": "汽爆",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "E2_crane_drop",
+      "family": "E2",
+      "nodes": [
+        "cogwheel_powerhouse",
+        "ladle_crane_catwalk",
+        "east_ore_incline"
+      ],
+      "reason": "东壁天车坠落压断重载轨",
+      "badge": "坠车",
+      "kind": "siege_wreckage"
+    },
+    {
+      "id": "E2b_east_rail_slide",
+      "family": "E2",
+      "nodes": [
+        "east_ore_incline",
+        "blast_furnace_keep"
+      ],
+      "reason": "东壁红岩塌方掩埋斜轨",
+      "badge": "岩塌",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "E3_smithy_lock",
+      "family": "E3",
+      "nodes": [
+        "weapon_smithy",
+        "east_obsidian_gate"
+      ],
+      "reason": "兵刃精锻坊与东铁关落闸",
+      "badge": "铁闸",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "E3b_furnace_seal",
+      "family": "E3",
+      "nodes": [
+        "east_obsidian_gate",
+        "blast_furnace_keep"
+      ],
+      "reason": "铸魔重炉外围铁垒封道",
+      "badge": "炉封",
+      "kind": "spiked_barricade"
+    },
+    {
+      "id": "E4_furnace_rune",
+      "family": "E4",
+      "nodes": [
+        "blast_furnace_keep",
+        "rune_charging_bay"
+      ],
+      "reason": "重炉泄渣隔断充能车间",
+      "badge": "渣封",
+      "kind": "rubble_slide"
+    },
+    {
+      "id": "C1_shaft_truss_drop",
+      "family": "C1",
+      "nodes": [
+        "shaft_winch",
+        "shaft_truss_bridge"
+      ],
+      "reason": "纵井钢桁桥承重缆断裂",
+      "badge": "缆断",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "C2_slag_arch_drop",
+      "family": "C2",
+      "nodes": [
+        "west_obsidian_gate",
+        "slag_arch_bridge",
+        "east_obsidian_gate"
+      ],
+      "reason": "中段钢拱桥及双铁关塌毁",
+      "badge": "桥毁",
+      "kind": "bridge_collapse"
+    },
+    {
+      "id": "C3_gear_bridge_sink",
+      "family": "C3",
+      "nodes": [
+        "core_guard_court",
+        "molten_gear_bridge"
+      ],
+      "reason": "炽核铁庭与齿轮断桥沉陷",
+      "badge": "沉桥",
+      "kind": "bridge_collapse"
+    }
+  ]
+}
