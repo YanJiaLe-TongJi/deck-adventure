@@ -18,7 +18,6 @@ namespace ex = exploration;
 constexpr auto kScreen = static_cast<unsigned short>(CameraFlag::USER3);
 constexpr char kPath[] = "hd2d/blocks/";
 
-Vec3 V(const ex::Vec3& p) { return {p.x, p.y, p.z}; }
 Vec3 V(const rapidjson::Value& p) { return {p[0].GetFloat(), p[1].GetFloat(), p[2].GetFloat()}; }
 Vec2 Pair(const rapidjson::Value& p) { return {p[0].GetFloat(), p[1].GetFloat()}; }
 class BlockMesh final : public Sprite3D {
@@ -87,19 +86,31 @@ bool BlockStage::LoadAtlas() {
   const auto path = std::string(kPath) + "atlas.json";
   rapidjson::Document doc;
   doc.Parse(FileUtils::getInstance()->getStringFromFile(path).c_str());
-  if (doc.HasParseError() || !doc.IsObject() || !doc.HasMember("sites")) return false;
+  if (doc.HasParseError() || !doc.IsObject() || !doc.HasMember("map") || !doc["map"].IsString() ||
+      !doc.HasMember("size") || !deck::MeshBatch::Vector(doc["size"], 2) ||
+      !doc.HasMember("sites") || !doc["sites"].IsObject() ||
+      !doc.HasMember("blocks") || !doc["blocks"].IsObject())
+    return false;
   map_id_ = doc["map"].GetString();
   image_size_ = Pair(doc["size"]);
+  if (image_size_.x <= 0 || image_size_.y <= 0) return false;
   for (auto i = doc["sites"].MemberBegin(); i != doc["sites"].MemberEnd(); ++i) {
+    if (!i->value.IsObject() || !i->value.HasMember("pin") ||
+        !deck::MeshBatch::Vector(i->value["pin"], 2) || !i->value.HasMember("exits") ||
+        !i->value["exits"].IsObject())
+      return false;
     Site& site = sites_[i->name.GetString()];
     site.pin = Pair(i->value["pin"]);
-    if (!i->value.HasMember("exits")) return false;
     const auto& exits = i->value["exits"];
-    for (auto e = exits.MemberBegin(); e != exits.MemberEnd(); ++e)
+    for (auto e = exits.MemberBegin(); e != exits.MemberEnd(); ++e) {
+      if (!deck::MeshBatch::Vector(e->value, 2)) return false;
       site.exits[e->name.GetString()] = Pair(e->value);
+    }
   }
-  for (auto i = doc["blocks"].MemberBegin(); i != doc["blocks"].MemberEnd(); ++i)
+  for (auto i = doc["blocks"].MemberBegin(); i != doc["blocks"].MemberEnd(); ++i) {
+    if (!deck::MeshBatch::Vector(i->value, 2)) return false;
     block_pins_[i->name.GetString()] = Pair(i->value);
+  }
 
   auto* cache = Director::getInstance()->getTextureCache();
   auto* atlas_program = LoadProgram("landmark_waterlight");
@@ -153,7 +164,20 @@ bool BlockStage::LoadAtlas() {
 }
 
 bool BlockStage::Supports(const ex::ChapterMapConfig& map) const {
-  return map.id == map_id_ && map.nodes.size() == sites_.size();
+  if (map.id != map_id_ || map.nodes.size() != sites_.size()) return false;
+  for (const auto& node : map.nodes)
+    if (!sites_.count(node.key)) return false;
+  for (const auto& edge : map.edges) {
+    if (static_cast<size_t>(edge.from) >= map.nodes.size() ||
+        static_cast<size_t>(edge.to) >= map.nodes.size())
+      return false;
+    const auto& a = map.nodes[edge.from].key;
+    const auto& b = map.nodes[edge.to].key;
+    if (!sites_.at(a).exits.count(b) || (!edge.directed && !sites_.at(b).exits.count(a)) ||
+        (edge.breakable && !block_pins_.count(edge.roadblock_prop_id)))
+      return false;
+  }
+  return true;
 }
 
 bool BlockStage::LoadSet(const std::string& id) {
@@ -388,6 +412,7 @@ void BlockStage::Travel(const ex::ExplorationEngine& map,const std::vector<ex::M
   auto trace=[this,&seq,&cfg,speed](int a,int b,bool boss){
     std::vector<Vec2> points;
     for(const auto& p:cfg.Road(a,b)) points.push_back(OnMap({p.x*16+768,p.z*16+512}));
+    if (points.size() < 2) return;
     const auto color=boss?Color4F(1,.31f,.13f,1):Color4F(.4f,.95f,.85f,1);
     seq.pushBack(ActionFloat::create((boss?.27f:.42f)/speed,0,1,[this,points,color](float t){
       cue_->clear();

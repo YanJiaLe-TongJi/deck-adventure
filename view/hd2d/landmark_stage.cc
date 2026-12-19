@@ -6,6 +6,7 @@
 
 #include "2d/CCCameraBackgroundBrush.h"
 #include "json/document.h"
+#include "view/hd2d/block_stage.h"
 #include "view/hd2d/render_support.h"
 #include "view/hd2d/town_stage.h"
 #include "view/zipline_presentation.h"
@@ -32,11 +33,13 @@ using namespace cocos2d;
 
 LandmarkStage* LandmarkStage::Attach(Scene* scene) {
   auto* stage = new LandmarkStage();
-  if (!stage->init() || !stage->Load()) {
+  if (!stage->init()) {
     stage->release();
     return nullptr;
   }
   stage->autorelease();
+  // An unavailable legacy layout must not disable the current campaign.
+  stage->Load();
   stage->camera_ = Camera::createOrthographic(640, 360, -1024, 1024);
   stage->camera_->setCameraFlag(CameraFlag::USER3);
   stage->camera_->setDepth(-3);
@@ -47,6 +50,7 @@ LandmarkStage* LandmarkStage::Attach(Scene* scene) {
   stage->trail_->setCameraMask(kMask);
   stage->addChild(stage->trail_, 1);
   scene->addChild(stage, -3);
+  stage->blocks_ = BlockStage::Attach(scene);
   stage->town_ = TownStage::Attach(scene);
   stage->Hide();
   stage->scheduleUpdate();
@@ -83,8 +87,9 @@ bool LandmarkStage::Load() {
 }
 LandmarkStage::~LandmarkStage() { CC_SAFE_RELEASE(program_); }
 bool LandmarkStage::Supports(const ex::ChapterMapConfig& map) const {
+  if (blocks_ && blocks_->Supports(map)) return true;
   if (town_ && town_->Supports(map)) return true;
-  if (map.id != map_id_) return false;
+  if (!program_ || map.id != map_id_) return false;
   for (const auto& n : map.nodes)
     if (!locations_.count(n.key)) return false;
   for (const auto& e : map.edges) {
@@ -136,6 +141,14 @@ void LandmarkStage::SetArt(const std::string& key) {
   art_ = key;
 }
 void LandmarkStage::Show(const ex::ExplorationEngine& map, int site, bool show_party) {
+  if (blocks_ && blocks_->Supports(map.config())) {
+    if (town_) town_->Hide();
+    setVisible(false);
+    camera_->setVisible(false);
+    blocks_->Show(map, site, show_party);
+    return;
+  }
+  if (blocks_) blocks_->Hide();
   if (town_ && town_->Supports(map.config())) {
     setVisible(false);
     camera_->setVisible(false);
@@ -150,7 +163,8 @@ void LandmarkStage::Show(const ex::ExplorationEngine& map, int site, bool show_p
   camera_->setVisible(true);
 }
 Rect LandmarkStage::BattleArea(const ex::ExplorationEngine& map) const {
-  if (town_ && town_->Supports(map.config())) return {35, 48, 565, 185};
+  if ((blocks_ && blocks_->Supports(map.config())) || (town_ && town_->Supports(map.config())))
+    return {35, 48, 565, 185};
   const auto& art = locations_.at(map.config().nodes.at(map.current()).key);
   // World3D::Arrange places a solo ally/foe at (.24,.33) and (.72,.54) of its arena.
   // Align those feet to two pieces of walkable ground in this particular painting.
@@ -160,11 +174,13 @@ Rect LandmarkStage::BattleArea(const ex::ExplorationEngine& map) const {
           frame_.getMaxY() - art.ally_floor.y * frame_.size.height - .33f * height, width, height};
 }
 void LandmarkStage::Hide() {
+  if (blocks_) blocks_->Hide();
   if (town_) town_->Hide();
   setVisible(false);
   camera_->setVisible(false);
 }
 Vec2 LandmarkStage::Point(const ex::ChapterMapConfig& map, int site, int target) const {
+  if (blocks_ && blocks_->Supports(map)) return blocks_->Point(map, site, target);
   if (town_ && town_->Supports(map)) return town_->Point(map, site, target);
   const auto& key = map.nodes.at(target).key;
   const Vec2 p =
@@ -172,11 +188,13 @@ Vec2 LandmarkStage::Point(const ex::ChapterMapConfig& map, int site, int target)
   return {frame_.getMinX() + p.x * frame_.size.width, frame_.getMaxY() - p.y * frame_.size.height};
 }
 Vec2 LandmarkStage::Roadblock(const ex::ChapterMapConfig& map, const ex::MapEdge& edge) const {
+  if (blocks_ && blocks_->Supports(map)) return blocks_->Roadblock(edge);
   if (town_ && town_->Supports(map)) return town_->Roadblock(edge);
   return Point(map, -1, edge.from).lerp(Point(map, -1, edge.to), .5f);
 }
 int LandmarkStage::Pick(const ex::ChapterMapConfig& map, int site, Vec2 point) const {
-  const Rect bounds = town_ && town_->Supports(map) ? Rect(0, 0, site < 0 ? 535 : 640, 360) : frame_;
+  const bool spatial = (blocks_ && blocks_->Supports(map)) || (town_ && town_->Supports(map));
+  const Rect bounds = spatial ? Rect(0, 0, site < 0 ? 535 : 640, 360) : frame_;
   if (!bounds.containsPoint(point)) return -1;
   // Compare distances in a local ellipse so neighboring town buildings stay independently pickable.
   float closest = 1.f;
@@ -206,6 +224,10 @@ void LandmarkStage::update(float dt) {
 void LandmarkStage::Travel(const ex::ExplorationEngine& map,
                            const std::vector<ex::MapEvent>& events, bool fast, bool from_closeup,
                            const std::function<void(int)>& alert, std::function<void()> arrived) {
+  if (blocks_ && blocks_->Supports(map.config())) {
+    blocks_->Travel(map, events, fast, from_closeup, alert, std::move(arrived));
+    return;
+  }
   if (town_ && town_->Supports(map.config())) {
     town_->Travel(map, events, fast, from_closeup, alert, std::move(arrived));
     return;
