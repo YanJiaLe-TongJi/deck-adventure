@@ -10,8 +10,9 @@
 #include "core/exploration/exploration.h"
 
 namespace arena::hd2d {
+class BlockStage;
 class TownStage;
-// Current campaigns share a perspective town. Older recordings retain their original landmarks.
+// Route each map to its authored blocks, perspective town or painted landmarks.
 class LandmarkStage final : public cocos2d::Node {
  public:
   static LandmarkStage* Attach(cocos2d::Scene* scene);
@@ -42,6 +43,7 @@ class LandmarkStage final : public cocos2d::Node {
   std::string map_id_, art_;
   cocos2d::Rect frame_;
   cocos2d::Camera* camera_ = nullptr;
+  BlockStage* blocks_ = nullptr;
   TownStage* town_ = nullptr;
   cocos2d::Sprite* surface_ = nullptr;
   cocos2d::DrawNode* trail_ = nullptr;

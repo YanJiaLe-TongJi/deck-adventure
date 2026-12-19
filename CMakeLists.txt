@@ -98,7 +98,7 @@ if(DECK_BUILD_GAME)
   add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
     view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
     view/hd2d/hd2d_scene_base.cc view/hd2d/presentation_data.cc view/hd2d/landmark_stage.cc
-    view/hd2d/town_stage.cc)
+    view/hd2d/block_stage.cc view/hd2d/town_stage.cc)
   target_compile_definitions(deck_hd2d PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(deck_hd2d PUBLIC battle_core exploration_core cocos2d)
   add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/hd2d/preview.cc
@@ -233,6 +233,11 @@ if(BUILD_TESTING)
     target_link_libraries(hd2d_frame_test PRIVATE deck_hd2d)
     add_dependencies(hd2d_frame_test menu_art)
     add_test(NAME hd2d_framebuffer COMMAND hd2d_frame_test)
+    add_executable(landmark_stage_test tests/landmark_stage_test.cc)
+    target_compile_definitions(landmark_stage_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(landmark_stage_test PRIVATE deck_hd2d)
+    add_dependencies(landmark_stage_test menu_art)
+    add_test(NAME landmark_stage COMMAND landmark_stage_test)
   endif()
   add_executable(chapter_tests tests/chapter_test.cc)
   target_link_libraries(chapter_tests PRIVATE chapter)
