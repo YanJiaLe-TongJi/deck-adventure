@@ -15,6 +15,30 @@ if(MSVC AND CMAKE_GENERATOR STREQUAL "Ninja")
   endif()
 endif()
 
+option(DECK_BUILD_GAME "Build the Windows Cocos2d-x client" OFF)
+if(DECK_BUILD_GAME)
+  if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR "The Cocos2d-x 4.0 Windows dependencies require an x86 MSVC toolchain.")
+  endif()
+  set(COCOS2DX_ROOT_PATH "${PROJECT_SOURCE_DIR}/third_party/cocos2d-x" CACHE PATH "Cocos2d-x 4.0 SDK")
+  if(NOT EXISTS "${COCOS2DX_ROOT_PATH}/cocos/CMakeLists.txt")
+    message(FATAL_ERROR "Run python tools/prepare_sdk.py to prepare Cocos2d-x.")
+  endif()
+  list(PREPEND CMAKE_MODULE_PATH "${COCOS2DX_ROOT_PATH}/cmake/Modules")
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+  set(BUILD_EDITOR_COCOSTUDIO OFF CACHE BOOL "")
+  set(BUILD_EDITOR_SPINE OFF CACHE BOOL "")
+  include(CocosBuildSet)
+  add_subdirectory("${COCOS2DX_ROOT_PATH}/cocos" cocos-engine EXCLUDE_FROM_ALL)
+  # Express the 4.0 SDK's precompiled-header dependency to parallel generators.
+  set_property(TARGET cocos2d PROPERTY COMPILE_FLAGS "")
+  set_property(TARGET cocos2d PROPERTY INTERFACE_SOURCES "")
+  set_source_files_properties("${COCOS2DX_ROOT_PATH}/cocos/precheader.cpp"
+    TARGET_DIRECTORY cocos2d PROPERTIES COMPILE_FLAGS "")
+  target_precompile_headers(cocos2d PRIVATE
+    "$<$<COMPILE_LANGUAGE:CXX>:${COCOS2DX_ROOT_PATH}/cocos/precheader.h>")
+endif()
+
 add_library(battle_core STATIC core/battle.cc)
 target_include_directories(battle_core PUBLIC "${PROJECT_SOURCE_DIR}")
 target_compile_features(battle_core PUBLIC cxx_std_17)
@@ -69,6 +93,38 @@ foreach(chapter_name TOWN CANYON FORGE)
   string(TOLOWER "${chapter_name}" lower)
   get_filename_component(${lower}_package "${${chapter_name}_SURVEY_ASSETS}/.." ABSOLUTE)
 endforeach()
+
+if(DECK_BUILD_GAME)
+  add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
+    view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
+    view/hd2d/hd2d_scene_base.cc view/hd2d/presentation_data.cc view/hd2d/landmark_stage.cc
+    view/hd2d/block_stage.cc view/hd2d/town_stage.cc)
+  target_compile_definitions(deck_hd2d PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(deck_hd2d PUBLIC battle_core exploration_core cocos2d)
+  add_executable(deck_game WIN32 view/main.cc view/battle_scene.cc view/hd2d/preview.cc
+    view/chapter_scene.cc view/adventure_art.cc view/chapter_art.cc view/chapter_save.cc
+    view/presentation3d/world.cc view/presentation3d/visual_registry.cc view/presentation3d/diorama_map_scene_3d.cc)
+  target_compile_definitions(deck_game PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(deck_game PRIVATE chapter course_solver deck_hd2d winmm shell32)
+  add_custom_target(menu_art
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/hd2d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${PROJECT_SOURCE_DIR}/art/hd2d/HD2D_Ch1_DioramaMap.png"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/hd2d/locations/overview.png"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/maps"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/maps"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/3d"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/3d"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/assets/adventure"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/adventure"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+      "${PROJECT_SOURCE_DIR}/assets/menu/spire.png" "${PROJECT_SOURCE_DIR}/assets/menu/select.wav"
+      "$<TARGET_FILE_DIR:deck_game>/Resources/menu"
+    VERBATIM)
+  add_dependencies(deck_game menu_art)
+  cocos_copy_target_dll(deck_game)
+endif()
 
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
@@ -164,6 +220,25 @@ if(BUILD_TESTING)
   target_include_directories(town_blockade_obj_tests PRIVATE "${PROJECT_SOURCE_DIR}")
   target_compile_features(town_blockade_obj_tests PRIVATE cxx_std_17)
   add_test(NAME town_blockade_obj COMMAND town_blockade_obj_tests)
+  if(DECK_BUILD_GAME)
+    add_executable(animation_quality tests/animation_quality.cc view/presentation3d/visual_registry.cc)
+    target_compile_definitions(animation_quality PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(animation_quality PRIVATE "${PROJECT_SOURCE_DIR}")
+    target_compile_features(animation_quality PRIVATE cxx_std_17)
+    target_link_libraries(animation_quality PRIVATE cocos2d)
+    add_dependencies(animation_quality menu_art)
+    add_test(NAME skeletal_playback COMMAND animation_quality)
+    add_executable(hd2d_frame_test tests/hd2d_frame_test.cc)
+    target_compile_definitions(hd2d_frame_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(hd2d_frame_test PRIVATE deck_hd2d)
+    add_dependencies(hd2d_frame_test menu_art)
+    add_test(NAME hd2d_framebuffer COMMAND hd2d_frame_test)
+    add_executable(landmark_stage_test tests/landmark_stage_test.cc)
+    target_compile_definitions(landmark_stage_test PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(landmark_stage_test PRIVATE deck_hd2d)
+    add_dependencies(landmark_stage_test menu_art)
+    add_test(NAME landmark_stage COMMAND landmark_stage_test)
+  endif()
   add_executable(chapter_tests tests/chapter_test.cc)
   target_link_libraries(chapter_tests PRIVATE chapter)
   add_test(NAME first_act COMMAND chapter_tests)
