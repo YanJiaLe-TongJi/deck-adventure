@@ -101,6 +101,9 @@ foreach(shader lens.vert lens.frag canyon_lens.frag winter.vert winter.frag mark
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${shader_path}")
   string(REPLACE "." "_" shader_var "${shader}")
   file(READ "${shader_path}" ${shader_var})
+  # MSVC 19.44 limits each literal to 16 KiB. Concatenate adjacent raw
+  # literals at line boundaries, preserving the shader source byte for byte.
+  string(REPLACE "\n" "\n)GLSL\"\nR\"GLSL(" ${shader_var} "${${shader_var}}")
 endforeach()
 configure_file(scene/chapter1/Source/runtime/canyon_shaders.h.in generated/canyon_shaders.h @ONLY)
 
