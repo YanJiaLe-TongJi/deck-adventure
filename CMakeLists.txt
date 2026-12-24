@@ -94,6 +94,19 @@ foreach(chapter_name TOWN CANYON FORGE)
   get_filename_component(${lower}_package "${${chapter_name}_SURVEY_ASSETS}/.." ABSOLUTE)
 endforeach()
 
+# Generate from the same source for the live renderer and the headless byte comparison.
+foreach(shader lens.vert lens.frag canyon_lens.frag winter.vert winter.frag market.vert market.frag
+               chapter_field.frag forge_atmosphere.vert forge_atmosphere.frag)
+  set(shader_path "${PROJECT_SOURCE_DIR}/scene/chapter1/Assets/${shader}")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${shader_path}")
+  string(REPLACE "." "_" shader_var "${shader}")
+  file(READ "${shader_path}" ${shader_var})
+  # MSVC 19.44 limits each literal to 16 KiB. Concatenate adjacent raw
+  # literals at line boundaries, preserving the shader source byte for byte.
+  string(REPLACE "\n" "\n)GLSL\"\nR\"GLSL(" ${shader_var} "${${shader_var}}")
+endforeach()
+configure_file(scene/chapter1/Source/runtime/canyon_shaders.h.in generated/canyon_shaders.h @ONLY)
+
 if(DECK_BUILD_GAME)
   add_library(deck_hd2d STATIC view/ui_geometry.cc view/hd2d/render_support.cc
     view/hd2d/pixel_standee_node.cc view/hd2d/terrain_stage.cc view/hd2d/hd2d_post_process_pass.cc
@@ -161,6 +174,22 @@ if(BUILD_TESTING)
     add_test(NAME kinetic_props_canyon_manifest COMMAND kinetic_props_tests .)
     set_tests_properties(kinetic_props_canyon_manifest PROPERTIES WORKING_DIRECTORY "${CANYON_SURVEY_ASSETS}")
   endif()
+  add_executable(runtime_refinement_tests tests/runtime_refinement_test.cc)
+  target_include_directories(runtime_refinement_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(runtime_refinement_tests PRIVATE chapter)
+  add_test(NAME town_survey_validation COMMAND runtime_refinement_tests manifest)
+  add_test(NAME town_surface_preflight COMMAND runtime_refinement_tests terrain)
+  add_test(NAME battle_intent_layout COMMAND runtime_refinement_tests intents)
+  if(EXISTS "${TOWN_SURVEY_ASSETS}/chapter.json" AND EXISTS "${TOWN_SURVEY_ASSETS}/nodes/town/walk.bin")
+    add_test(NAME town_survey_navigation COMMAND runtime_refinement_tests town)
+    set_tests_properties(town_survey_navigation PROPERTIES WORKING_DIRECTORY "${TOWN_SURVEY_ASSETS}")
+  endif()
+  add_test(NAME runtime_lights_and_visibility COMMAND runtime_refinement_tests view)
+  add_test(NAME forge_materials_and_routes COMMAND runtime_refinement_tests forge)
+  add_test(NAME forge_atmosphere_contracts COMMAND runtime_refinement_tests atmosphere)
+  add_test(NAME embedded_shader_sources COMMAND runtime_refinement_tests shaders)
+  add_test(NAME town_ao_coverage COMMAND runtime_refinement_tests ao)
+  set_tests_properties(embedded_shader_sources town_ao_coverage PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/scene/chapter1/Assets")
   add_executable(campaign_integrity_tests tests/campaign_integrity_test.cc view/chapter_save.cc)
   target_link_libraries(campaign_integrity_tests PRIVATE chapter)
   add_test(NAME campaign_save_integrity COMMAND campaign_integrity_tests)
