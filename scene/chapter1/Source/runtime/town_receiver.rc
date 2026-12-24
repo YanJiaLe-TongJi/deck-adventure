@@ -1,0 +1,6 @@
+// The original v3 package has no map-wide AO. Keep the compatible supplement
+// with the executable, including when it is renamed or launched from elsewhere.
+TOWN_AO_STAMP RCDATA "receiver_ao.json"
+TOWN_AO_IMAGE RCDATA "receiver_ao.png"
+TOWN_ORIGINAL_STAMP RCDATA "receiver_ao_original.json"
+TOWN_ORIGINAL_IMAGE RCDATA "receiver_ao_original.png"
