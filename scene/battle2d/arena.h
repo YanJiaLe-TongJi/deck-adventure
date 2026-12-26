@@ -310,6 +310,8 @@ class Arena {
     root_->addChild(tag, 540);
   }
 
+ public:
+  // The title scene reuses the same embedded paintings and idle atlas.
   static cocos2d::Texture2D* Texture(const std::string& name, bool optional = false) {
     using namespace cocos2d;
     auto* cache = Director::getInstance()->getTextureCache();
@@ -328,6 +330,7 @@ class Arena {
     tex->setAliasTexParameters();
     return tex;
   }
+ private:
   void ReleasePlate() {
     if (background_.empty()) return;
     cocos2d::Director::getInstance()->getTextureCache()->removeTextureForKey(background_);

@@ -2,15 +2,23 @@
 
 ## 从河谷镇出发
 
-运行仓库内 `out/runtime-review/bin/DeckAdventure_三章完整试玩版.exe`，默认进入无怪巡景。进入两章的 25 号关口后，按 E 或点击屏幕下方的过关提示。第一章沿雪线北关进入雪林，第二章推开封印石扉进入矿廊。使用战役模式时，在打败每章首领并领取奖励后自动前往下一章。
+便携版解压后运行 `DeckAdventure.exe`。选择「新的冒险」进入三章战役，选择「章节选择」可以用起始牌组直接进入指定章节。标题页用方向键或 W/S 移动，Enter 或空格确认，也可以用鼠标。探索时连按两次 Esc 放弃本局并返回标题。战斗中的 Esc 仍用于取消瞄准。
 
-Win32 的 `town_walk` 目标生成四份字节相同的程序。文件名前缀决定默认章节，`--chapter 1`、`--chapter 2`、`--chapter 3` 可以指定起点。
+选择「局域网联机」会启动 `LAN/DeckAdventureLAN.exe`，退出联机客户端后恢复标题窗口。所有队员应使用同一个发布包。联机教程见 [Windows 局域网协作版](../coop/lan/README.md)。
+
+单独体验无怪巡景时使用 `--demo`。进入两章的 25 号关口后，按 E 或点击屏幕下方的过关提示。第一章沿雪线北关进入雪林，第二章推开封印石扉进入矿廊。使用战役模式时，在打败每章首领并领取奖励后自动前往下一章。
+
+Win32 的 `town_walk` 目标生成八份字节相同的程序。文件名前缀决定默认章节，`--chapter 1`、`--chapter 2`、`--chapter 3` 可以指定起点。
 
 | 启动方式 | 起点与地图 | 特殊路线 |
 | --- | --- | --- |
-| `DeckAdventure_三章完整试玩版.exe`、`TownWalk.exe`、`--demo` | 第一章河谷镇 V5，25 点、35 路 | 雪线北关通向第二章 |
-| `GlacierWalk.exe` | 第二章雪岭冰关 V5，25 点、40 路 | 四段载人吊桥、两条单向滑索，封印石扉通向第三章 |
-| `ForgeWalk.exe` | 第三章矮人熔炉地窟 V7，26 点、40 路 | 两条青蓝传送边、双向动力矿车、单向重力矿车 |
+| `DeckAdventure.exe`、`DeckAdventure_三章完整试玩版.exe`、`TownWalk.exe` | 标题菜单 | `--menu` 显式进入标题 |
+| `--demo` | 第一章河谷镇 V5，25 点、35 路 | 雪线北关通向第二章 |
+| `GlacierWalk.exe` | 第二章雪岭冰关 V5，25 点、42 路 | 四段载人吊桥、两条单向滑索，封印石扉通向第三章 |
+| `ForgeWalk.exe` | 第三章矮人熔炉地窟 V7，26 点、44 路 | 两条青蓝传送边、双向动力矿车、单向重力矿车 |
+| `BattlePreview.exe` | 河谷镇首场战斗（种子 3） | 直接进入正常战斗，可继续探索 |
+| `PotionPreview.exe` | 同一战斗，附带火焰、格挡和迅捷药水 | 仅供本机试玩，常规战役物品不变 |
+| `RewardPreview.exe` | 自动打完首场战斗 | 直接体验战利品选牌 |
 | `TownWalk.exe --legacy-town` | 传统 `MarketScene`，25 点、36 路 | 保留传统北关战役和原有回归命令 |
 
 在仓库根目录运行以下 PowerShell 命令。
@@ -41,6 +49,50 @@ $bin = Join-Path $PWD 'out/runtime-review/bin'
 - 点击路径与手动步进共用支撑、路障和对角约束。传统河谷镇允许在同一条路上绕开烘焙后被占用的折点，须精确到达原中心且只跨区一次。三章统一客户端先按只读导航表面预演，再对原状态指纹提交一次移动。矿车、滑索与传送边均不生成地面。
 
 三章步速按支撑面上的三维路程计算。常速每秒 6.4 米，传统河谷镇每秒 2.65 米，Shift 加倍。手动步进先采样再提交，遇到超出预算的末步，先按坡度缩短水平投影，再根据实际地面高度收紧步长。路径预检记录沿途的支撑点，避免用两端的直线距离为整段台阶计时。步频使用实走路程，平滑后的精灵高度只参与显示。
+
+## 三章战斗站位
+
+在 `scene/chapter1/Source/runtime/battle_positions.inc` 按章节和地图节点 ID 查找构图。同名 ID 可以跨章复用。河谷镇 25 点、雪岭冰关 25 点、矮人熔炉地窟 26 点，每点依次记录单敌、双敌和三敌阵型，共 228 组。起点、事件等位置也有预留坐标，战役仍按原有规则生成遭遇。
+
+每行依次为镜头偏航角、俯角、距离、角色缩放、注视点及角色脚点。角度用度，位置用 Cocos 世界坐标（米），Y 轴向上。脚点顺序是玩家、敌方第 1 至第 3 槽。根据开战时的敌方槽位数取整组，死亡不重排。新地图没有配置或遭遇超过三敌时沿用地面自动排布。
+
+开战后镜头在 0.36 秒内略微推近。立绘和接触阴影跟随吊桥，血条与点选范围按实际角色位置投影。挡住立绘的随机路障仅在战斗期间隐藏模型。战斗结束后恢复探索镜头，探索坐标、道路通行与存档不变。密库的双敌和三敌阵型同时缩短镜头距离并缩放角色，使双方留在两根柱子之间。
+
+### 复查单个节点和全章
+
+`battle_positions` 对三章逐点检查镜头推进的起始、中间和结束帧，校验左右顺序、手牌区、头顶留白和攻击间距。原生检查用固定阵容逐个渲染单敌首领、双敌卫队及带蜘蛛的三敌阵型，核对导航地面、敌人点击区域和探索坐标。截图中的怪物只用于验收。文件名 `08-2.png` 表示本章第 8 个节点的双敌构图。
+
+```powershell
+ctest --test-dir "$win32" -C Release -R '^battle_positions$' --output-on-failure
+foreach ($chapter in 1, 2, 3) {
+    $dir = Join-Path $win32 "battle-staging/ch$chapter"
+    $arguments = "--chapter $chapter --seed 3 --battle-staging-checks `"$dir`""
+    $process = Start-Process -FilePath "$win32\TownWalk.exe" -ArgumentList $arguments -WorkingDirectory $win32 -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { throw "第 $chapter 章站位检查失败，详见 $dir" }
+    Get-Content -LiteralPath "$dir\verification.txt" -Tail 1
+}
+```
+
+## 战斗中的牌堆和药水
+
+点击左下角抽牌堆或右下角弃牌堆可查看牌面。悬停放大，超过十张时可用滚轮、左右方向键或翻页按钮。点击“返回战斗”、按 Esc 或点右键关闭。查看时数字键和结束回合快捷键暂停生效。
+
+- `combat_ui::PileSnapshot` 在每次打开抽牌堆时复制 `Fight::draw`，用界面独立的随机数打乱副本，翻页保留次序。游戏的随机数、存档和下一张抽牌都不变。
+- 弃牌堆按 `Fight::discard` 的追加顺序排列，最早进入的编号为 1。保留重复牌及升级状态。消耗牌不会出现在弃牌堆。
+- 点击右上角药水查看效果和对象。火焰药水可点敌人、用面板箭头或左右方向键切换。爆炸药水作用于全体敌人。其余药水默认给自己。只有点击“确认使用”才生效。按 Esc、右键或“取消”可收起。
+
+### 接入队友目标
+
+在创建 `BattleStage` 后调用 `SetPotionParty`，传入 [PotionParty](../scene/chapter1/Source/runtime/battle_actions.h)。新章节创建战斗界面后可重新绑定。单机留空。
+
+| 回调 | 约定 |
+| --- | --- |
+| `eligible(potion)` | 提供本瓶药水当前可选队友的稳定 ID 和显示名。仅增益类药水查询。打开菜单时列出，确认时按 ID 再校验。 |
+| `use_on_ally(run, use)` | 接收药水槽位、药水种类、回合及所选队友。由多人模块负责扣瓶、效果和状态同步。成功返回 true，失败保留原状态并返回 false。 |
+
+确认前若回合、药水种类或队友资格已变，会丢弃请求。队友请求失败不改投自己。当前只提供选择和派发接口，联机同步仍由后续模块实现。
+
+`battle_hand_motion` 覆盖展示顺序、失效目标和重复确认。`battle_ui_native` 通过 GLFW 输入复验牌堆、快捷键隔离、药水确认与取消，并模拟队友请求被拒绝的场景。
 
 ## 过场与资源寿命
 
@@ -150,4 +202,20 @@ foreach ($build in @($headless, $win32)) {
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & "$win32\ForgeWalk.exe" --seed 3 --capture-walk "$env:TEMP\forge-reel"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+
+## 制作 Windows 便携包
+
+先构建 Win32 的 `town_walk` 目标与[独立联机版](../coop/lan/README.md)。打包脚本需要三章已烘焙的资源、Win32 运行库和完整联机目录。`--chapters` 的三个参数分别指向含 `Assets` 的章节目录，`--dll-dir` 指向运行库目录。已按工作区默认位置布置时可省略。
+
+```powershell
+python -X utf8 tools/release_windows/package.py --exe out/battle-ui/build/DeckAdventure.exe --output out/DeckAdventure-Windows.zip
+```
+
+脚本按清单选择地图、作战桌、动作、特效和许可证。`chapter-packages.txt` 中的相对路径以程序所在目录为准。验收时把完整 ZIP 解压到另一目录，从不同工作目录运行以下命令。`--menu-checks` 会遍历菜单、进入战役、检查两次 Esc 返回标题，并输出截图与 `verification.txt`。在检查目录预先创建空文件 `chapter2` 或 `chapter3` 可切换入口，创建 `lan` 可通过菜单运行联机版自检。
+
+```powershell
+& "$package/DeckAdventure.exe" --seed 3 --menu-checks "$checks/menu"
+& "$package/DeckAdventure.exe" --demo --combat --seed 3 --journey-checks "$checks/campaign"
+& "$package/LAN/DeckAdventureLAN.exe" --self-test
 ```

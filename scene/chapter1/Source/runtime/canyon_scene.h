@@ -41,6 +41,16 @@ class ChunkChapterScene final : public Scene {
         desk_fallback_(std::move(desk_fallback)) {}
 
   std::weak_ptr<int> Lifetime() const { return lifetime_; }
+  void CheckTitleReturn() {
+    if (!leave_to_title_ || !OnMap() || Map().scenic_roam())
+      throw std::runtime_error("Expected a campaign launched from the title");
+    Press(EventKeyboard::KeyCode::KEY_ESCAPE);
+    Release(EventKeyboard::KeyCode::KEY_ESCAPE);
+    if (changing_) throw std::runtime_error("Returned to title before confirming");
+    Press(EventKeyboard::KeyCode::KEY_ESCAPE);
+    if (!changing_) throw std::runtime_error("Failed to return to title");
+  }
+  void BindTitle(std::function<void()> leave) { leave_to_title_ = std::move(leave); }
   using SwitchChapter = std::function<void(ChapterKind, bool, std::optional<act::Run>)>;
   void BindJourney(SwitchChapter change, std::optional<act::Run> prior,
                    std::optional<bool> snow, TerrainBatches incoming,
@@ -634,6 +644,7 @@ class ChunkChapterScene final : public Scene {
     if (!motion_.empty() && before >= MapTransition::kCloseCover) Advance(dt);
   }
   void Press(Key key) {
+    if (key != Key::KEY_ESCAPE) return_until_ = -1;
     if (key==Key::KEY_F8 && arena_ && run_.screen==S::Fight) {
       arena_->VolumeKey();
       return;
@@ -689,7 +700,15 @@ class ChunkChapterScene final : public Scene {
       Choose("@flat");
     } else if (key == Key::KEY_ESCAPE &&
                (OnMap() || run_.stage != 1 || run_.screen == S::Won || run_.screen == S::Lost)) {
-      Director::getInstance()->end();
+      if (!leave_to_title_) {
+        Director::getInstance()->end();
+      } else if (OnMap() && clock_ > return_until_) {
+        return_until_ = clock_ + 2.7f;
+        Notice("再次按 Esc 结束本局并返回标题，当前进度不会保留");
+      } else {
+        changing_ = true;
+        leave_to_title_();
+      }
     } else if ((key >= Key::KEY_1 && key <= Key::KEY_9) ||
                (key == Key::KEY_0 && run_.screen == S::Fight)) {
       const int i = key == Key::KEY_0 ? 9 : static_cast<int>(key) - static_cast<int>(Key::KEY_1);
@@ -1764,6 +1783,8 @@ class ChunkChapterScene final : public Scene {
   std::shared_ptr<int> lifetime_=std::make_shared<int>(0);
   TerrainBatches terrain_;
   std::function<bool(ChapterKind)> preload_;
+  std::function<void()> leave_to_title_;
+  float return_until_ = -1;
   SwitchChapter switch_chapter_;
   LayerColor* veil_=nullptr;
   LayerColor* title_band_=nullptr;

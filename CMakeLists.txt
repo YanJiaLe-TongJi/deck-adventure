@@ -161,7 +161,7 @@ if(DECK_BUILD_GAME)
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/chapter-packages.txt"
     "${town_package}\n${canyon_package}\n${forge_package}\n")
   # The identical launchers use the executable stem for their defaults.
-  foreach(launcher GlacierWalk ForgeWalk DeckAdventure_三章完整试玩版 BattlePreview RewardPreview PotionPreview)
+  foreach(launcher GlacierWalk ForgeWalk DeckAdventure DeckAdventure_三章完整试玩版 BattlePreview RewardPreview PotionPreview)
     add_custom_command(TARGET town_walk POST_BUILD
       COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:town_walk>"
         "$<TARGET_FILE_DIR:town_walk>/${launcher}${CMAKE_EXECUTABLE_SUFFIX}" VERBATIM)
@@ -346,6 +346,9 @@ if(BUILD_TESTING)
     if(EXISTS "${TOWN_SURVEY_ASSETS}/anim/transition_anchors.json" AND
        EXISTS "${CANYON_SURVEY_ASSETS}/anim/transition_doors.json" AND
        EXISTS "${FORGE_SURVEY_ASSETS}/anim/minecart_lines.json")
+      add_test(NAME native_title_menu COMMAND town_walk --seed 3
+        --menu-checks "${CMAKE_CURRENT_BINARY_DIR}/title-menu")
+      set_tests_properties(native_title_menu PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
       add_test(NAME unified_native_demo COMMAND "$<TARGET_FILE_DIR:town_walk>/DeckAdventure_三章完整试玩版.exe"
         --seed 3 --unified-checks "${PROJECT_SOURCE_DIR}/out/runtime-review/screens/unified-demo")
       add_test(NAME unified_native_shortcuts COMMAND town_walk --seed 3
