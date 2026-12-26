@@ -21,6 +21,7 @@
 #include "map_transition.h"
 #include "town_camera.h"
 #include "town_world.h"
+#include "title_scene.h"
 #include "wartable.h"
 
 namespace market {
@@ -97,7 +98,11 @@ class MarketScene final : public Scene {
       }
       if (mode_ != Mode::kFight) return false;
       pressed_ = battle_->Hit(t->getLocation());
+      battle_->BeginPointer(pressed_, t->getLocation());
       return pressed_ != 0;
+    };
+    touch->onTouchMoved = [this](Touch* t, Event*) {
+      if (mode_ == Mode::kFight && pressed_) battle_->Hover(t->getLocation());
     };
     touch->onTouchEnded = [this](Touch* t, Event*) {
       if (map_transition_.Active()) return;
@@ -121,11 +126,11 @@ class MarketScene final : public Scene {
         return;
       }
       if (mode_ != Mode::kFight) return;
-      auto hit = battle_->Hit(t->getLocation());
-      if (hit && hit == pressed_) Command(hit);
+      if (const auto hit = battle_->ReleasePointer(run_, t->getLocation(), pressed_)) Command(hit);
       pressed_ = 0;
     };
     touch->onTouchCancelled = [this](Touch*, Event*) {
+      if (mode_ == Mode::kFight) battle_->CancelTarget();
       pressed_ = 0;
       pressed_marker_ = -1;
       map_press_.clear();
@@ -135,7 +140,17 @@ class MarketScene final : public Scene {
     mouse->onMouseMove = [this](EventMouse* e) {
       if (map_transition_.Active()) return;
       const auto point = wartable::MousePoint(*e);
-      overview_->Hover({point.x, point.y});
+      if (mode_ == Mode::kFight) battle_->Hover({point.x, point.y});
+      else overview_->Hover({point.x, point.y});
+    };
+    mouse->onMouseScroll = [this](EventMouse* e) {
+      if (mode_ == Mode::kFight) battle_->Scroll(e->getScrollY());
+    };
+    mouse->onMouseDown = [this](EventMouse* e) {
+      if (mode_ == Mode::kFight && e->getMouseButton() == EventMouse::MouseButton::BUTTON_RIGHT) {
+        pressed_ = 0;
+        battle_->CancelTarget();
+      }
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
     scheduleUpdate();
@@ -526,7 +541,10 @@ class MarketScene final : public Scene {
       if (k == Key::KEY_LEFT_ARROW) Command(BattleStage::kPrev);
       if (k == Key::KEY_RIGHT_ARROW) Command(BattleStage::kNext);
       if (k == Key::KEY_ESCAPE) {
-        if (ScenicCheck()) {
+        if (battle_->Inspecting()) {
+          pressed_ = 0;
+          battle_->CancelTarget();
+        } else if (ScenicCheck()) {
           run_.screen = act::Screen::Map;
           BeginReturn();
         } else if (run_.screen == act::Screen::Lost || run_.stage > 1) {
@@ -805,7 +823,7 @@ class MarketScene final : public Scene {
     battle_->Show(mode_==Mode::kFight);
     if (mode_ == Mode::kFight) {
       const Vec3 foot(feet_.x, tracked_height_, -feet_.y);
-      battle_->Draw(run_, ProjectFoes(), camera_->projectGL(foot).y,
+      battle_->Draw(run_, ProjectFoes(), camera_->projectGL(foot),
                     camera_->projectGL(foot + Vec3(0, kActorHeight, 0)).y);
     }
   }
@@ -824,6 +842,7 @@ class MarketScene final : public Scene {
     keys_.clear();
   }
   void Tick(float dt) {
+    if (mode_ == Mode::kFight) battle_->Advance(dt);
     using Phase = MapTransition::Phase;
     using Cut = MapTransition::Cut;
     while (dt > 0) {
@@ -1058,6 +1077,7 @@ class MarketScene final : public Scene {
           case act::Input::Drink:
             if (action.target>=0) Command(BattleStage::kEnemy+action.target);
             Command(BattleStage::kPotion+action.index);
+            Command(BattleStage::kUsePotion);
             break;
           case act::Input::Option: Command(BattleStage::kChoice+action.index); break;
           default: Need(false,"Unexpected combat action");
@@ -1852,9 +1872,13 @@ class App final : public Application {
         zipline_launch_(zipline_launch),
         shared_assets_(std::move(shared_assets)),
         canyon_desk_fallback_(std::move(canyon_desk_fallback)) {}
+  void EnableTitle(fs::path home, fs::path probe) {
+    menu_home_ = std::move(home);
+    menu_probe_ = std::move(probe);
+  }
   int status = 1;
   bool applicationDidFinishLaunching() override {
-    if (!checks_.empty()) {
+    if (!checks_.empty() || !menu_probe_.empty()) {
       glfwInit();
       glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
       glfwWindowHint(GLFW_FOCUSED, GLFW_FALSE);
@@ -1865,6 +1889,7 @@ class App final : public Application {
                                             (work.bottom - work.top - 64) * 16.f / 9.f}));
     if (!checks_.empty()) width = reel_ ? 960.f : 1920.f;
     if (check_ == ChunkCheck::kForgeReel) width = 1280.f;
+    if (check_ == ChunkCheck::kBattleStaging || !menu_probe_.empty()) width = 1280.f;
     auto context = GLView::getGLContextAttrs();
     context.multisamplingCount = 4;
     GLView::setGLContextAttrs(context);
@@ -1890,7 +1915,9 @@ class App final : public Application {
     d->setProjection(Director::Projection::_2D);
     d->setDisplayStats(false);
     Scene* scene = nullptr;
-    if (profile_.Chunked()) {
+    if (!menu_home_.empty()) {
+      scene = MakeTitle();
+    } else if (profile_.Chunked()) {
       scene=MakeChapter(std::nullopt,std::nullopt);
     } else {
       scene = stage_ = new MarketScene(checks_, status, reel_, seed_);
@@ -1902,7 +1929,7 @@ class App final : public Application {
       return false;
     }
     d->runWithScene(scene);
-    if (checks_.empty()) status = 0;
+    if (checks_.empty() && menu_probe_.empty()) status = 0;
     return true;
   }
   void applicationDidEnterBackground() override {
@@ -1912,11 +1939,97 @@ class App final : public Application {
   void applicationWillEnterForeground() override {}
 
  private:
+  fs::path menu_home_, menu_probe_;
+  bool probe_launched_ = false;
+
+  void Replace(Scene* scene) {
+    scene->autorelease();
+    if (!scene->init()) throw std::runtime_error("Cannot initialize scene");
+    Director::getInstance()->replaceScene(scene);
+  }
+  void Caption(const char* text) {
+    auto* view = static_cast<GLViewImpl*>(Director::getInstance()->getOpenGLView());
+    glfwSetWindowTitle(view->getWindow(), text);
+  }
+  void ChapterFiles(ChapterKind kind) {
+    const auto& root = packages_.at(int(kind)-1);
+    fs::current_path(root);
+    auto* files = FileUtils::getInstance();
+    files->setSearchPaths(base_paths_);
+    files->addSearchPath(root.generic_u8string()+"/", true);
+    if (root != shared_assets_) files->addSearchPath(shared_assets_.generic_u8string()+"/");
+    profile_ = Profile(kind);
+    canyon_desk_fallback_.clear();
+    Caption(profile_.title);
+  }
+  TitleScene* MakeTitle() {
+    Caption("卡组构筑冒险   ·   Deck Adventure");
+    auto lan = menu_home_ / "LAN" / "DeckAdventureLAN.exe";
+    if (!fs::is_regular_file(lan))
+      lan = menu_home_.parent_path() / L"DeckAdventure_局域网联机版" / "DeckAdventureLAN.exe";
+    std::array<bool,3> available{};
+    for (int i=0;i<3;++i) {
+      const auto profile=Profile(static_cast<ChapterKind>(i+1));
+      available[i]=!packages_[i].empty() && fs::is_regular_file(packages_[i]/ChunkFile(profile));
+    }
+    return new TitleScene([this](ChapterKind kind) {
+      Director::getInstance()->replaceScene(ChapterLoader::Make(false,[this,kind] {
+        ChapterFiles(kind);
+        combat_ = true;
+        if(menu_probe_.empty())
+          seed_=static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+        auto* next = MakeChapter(std::nullopt,std::nullopt);
+        Replace(next);
+        if(!menu_probe_.empty()) {
+          const int wanted=fs::exists(menu_probe_/"chapter3") ? 3 : fs::exists(menu_probe_/"chapter2") ? 2 : 1;
+          if(int(kind)!=wanted) throw std::runtime_error("Unexpected start chapter");
+          probe_launched_=true;
+          next->scheduleOnce([this](float) {
+            utils::captureScreen([this](bool ok,const std::string&){
+              if(!ok) throw std::runtime_error("Failed to capture first chapter frame");
+              canyon_stage_->scheduleOnce([this](float) {
+                canyon_stage_->CheckTitleReturn();
+              }, .4f, "title.return");
+            },(menu_probe_/"07-start.png").u8string());
+          },.65f,"title.check");
+        }
+      }));
+    },available,lan,probe_launched_ ? fs::path{} : menu_probe_);
+  }
+  void ReturnToTitle() {
+    auto retired=canyon_stage_->Lifetime();
+    canyon_stage_=nullptr;
+    Director::getInstance()->replaceScene(ChapterLoader::Make(false,[this,retired] {
+      if (!retired.expired()) throw std::runtime_error("Retained chapter under title");
+      if (pending_.valid()) pending_.get();
+      // Cocos 4's GL backend enables each layout's attributes without
+      // disabling the extra attributes from a retired 3D mesh. Detach them
+      // before submitting the unlit title geometry on the shared context.
+      GLint attributes = 0;
+      glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &attributes);
+      for (int i = 0; i < attributes; ++i) glDisableVertexAttribArray(i);
+      glBindBuffer(GL_ARRAY_BUFFER, 0);
+      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+      glActiveTexture(GL_TEXTURE0);
+      auto* title=MakeTitle();
+      Replace(title);
+      if(probe_launched_) {
+        title->scheduleOnce([this](float) {
+          std::ofstream(menu_probe_/"verification.txt") << "PASS menu, controls, chapter "
+            << int(profile_.kind) << ", retired game and restored title\n";
+          status=0;
+          Director::getInstance()->end();
+        },.12f,"title.done");
+      }
+    }));
+  }
+
   ChunkChapterScene* MakeChapter(std::optional<act::Run> previous, std::optional<bool> snow) {
     const bool regression=check_==ChunkCheck::kZipline || check_==ChunkCheck::kLive ||
                           (check_==ChunkCheck::kStreaming && profile_.kind==ChapterKind::kGlacierCanyon);
     canyon_stage_=new ChunkChapterScene(profile_,seed_,checks_,status,check_,wartable_external_assets,
                                   zipline_launch_,canyon_desk_fallback_,profile_.Mode(combat_ || regression));
+    if (!menu_home_.empty()) canyon_stage_->BindTitle([this] {ReturnToTitle();});
     TerrainBatches prepared;
     if (pending_.valid()) prepared=pending_.get();
     canyon_stage_->BindJourney([this](ChapterKind target,bool cold,std::optional<act::Run> carry) {
@@ -1924,21 +2037,14 @@ class App final : public Application {
       if (root.empty()) throw std::runtime_error("Missing chapter package " + std::to_string(int(target)));
       auto retired=canyon_stage_->Lifetime();
       canyon_stage_=nullptr;
-      auto* loader=ChapterLoader::Make(cold,[this,target,cold,root,retired,carry=std::move(carry)]() mutable {
+      auto* loader=ChapterLoader::Make(cold,[this,target,cold,retired,carry=std::move(carry)]() mutable {
         if (!retired.expired()) throw std::runtime_error("Outgoing chapter still retained");
         const auto started=std::chrono::steady_clock::now();
-        auto* files=FileUtils::getInstance();
-        fs::current_path(root);
-        files->setSearchPaths(base_paths_);
-        files->addSearchPath(root.generic_u8string()+"/",true);
-        if (root!=shared_assets_) files->addSearchPath(shared_assets_.generic_u8string()+"/");
-        profile_=Profile(target);
-        canyon_desk_fallback_.clear();
+        ChapterFiles(target);
         auto* next=MakeChapter(std::move(carry),cold);
         next->autorelease();
         if (!next->init()) throw std::runtime_error("Could not enter chapter");
         auto* director=Director::getInstance();
-        glfwSetWindowTitle(static_cast<GLViewImpl*>(director->getOpenGLView())->getWindow(),profile_.title);
         if (!checks_.empty()) {
           const auto elapsed=std::chrono::steady_clock::now()-started;
           std::ofstream(checks_/"verification.txt",std::ios::app)
@@ -1992,29 +2098,51 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
   fs::path assets;
   using market::ChunkCheck;
   auto check = ChunkCheck::kNone;
-  bool reel = false, combat = false, legacy=false;
+  bool reel = false, combat = false, legacy=false, seeded = false;
+  const auto stem = module.stem().wstring();
+  bool menu = argc == 1 && (stem == L"TownWalk" || stem.rfind(L"DeckAdventure",0)==0);
+  fs::path menu_probe;
   int zipline_launch = 0;
   auto seed =
       static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+  // Like the chapter launchers, the double-click preview needs no shell script.
+  if (argc == 1 && (module.stem() == L"BattlePreview" || module.stem() == L"RewardPreview" ||
+                    module.stem() == L"PotionPreview")) {
+    check = module.stem() == L"PotionPreview" ? ChunkCheck::kPotionPreview :
+            module.stem() == L"RewardPreview" ? ChunkCheck::kRewardPreview : ChunkCheck::kBattlePreview;
+    combat = true;
+    seed = 3;
+  }
   try {
     for (int i = 1; i < argc; ++i) {
       const std::wstring option = argv[i];
+      if (option == L"--menu") {menu=true;continue;}
       if (option == L"--demo" || option == L"--legacy-town") {
         kind=market::ChapterKind::kRiverTown;
         legacy=option==L"--legacy-town";
         continue;
       }
-      if (option == L"--combat") {
+      if (option == L"--combat" || option == L"--battle-preview" || option == L"--boss-preview") {
+        if (option == L"--battle-preview") check = ChunkCheck::kBattlePreview;
+        if (option == L"--boss-preview") check = ChunkCheck::kBossPreview;
         combat = true;
         continue;
       }
       if (i + 1 >= argc) throw std::invalid_argument("Missing TownWalk argument");
       const std::wstring value = argv[++i];
-      if (option == L"--assets") {
+      if (option == L"--menu-checks") {
+        menu = true;
+        menu_probe = fs::absolute(value);
+        fs::create_directories(menu_probe);
+      } else if (option == L"--assets") {
         assets = fs::absolute(value);
       } else if (option == L"--chapter") {
         kind = market::ChapterArgument(value);
         legacy=false;
+      } else if (option == L"--battle-ui-checks" || option == L"--battle-staging-checks") {
+        combat = true;
+        check = option == L"--battle-ui-checks" ? ChunkCheck::kBattleUI : ChunkCheck::kBattleStaging;
+        checks = fs::absolute(value);
       } else if (option==L"--shortcut-checks") {
         check=ChunkCheck::kShortcuts;
         checks=fs::absolute(value);
@@ -2040,6 +2168,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       } else if (option == L"--seed") {
         size_t end = 0;
         seed = std::stoull(value, &end);
+        seeded = true;
         if (value.empty() || value.front() == L'-' || end != value.size())
           throw std::invalid_argument("Expected an unsigned seed");
       } else if (option == L"--smoke" || option == L"--road-checks" || option == L"--seam-checks" ||
@@ -2054,9 +2183,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         throw std::invalid_argument("Unknown TownWalk argument");
       }
     }
+    if (menu && (legacy || check!=ChunkCheck::kNone || !checks.empty() || reel))
+      throw std::invalid_argument("Run --menu separately from gameplay checks");
     // The original TownWalk QA commands explicitly exercise MarketScene.
     if (kind==market::ChapterKind::kRiverTown && !checks.empty() && check==ChunkCheck::kNone)
       legacy=true;
+    if (check == ChunkCheck::kBossPreview && !seeded) seed = 3;
     const auto profile = legacy ? market::LegacyTownProfile() : market::Profile(kind);
     if (check==ChunkCheck::kJourney && !combat)
       throw std::invalid_argument("--journey-checks requires --combat");
@@ -2100,6 +2232,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     };
     const auto matches=[&](const fs::path& root){return package_matches(root,profile);};
     const auto here = fs::current_path();
+    // Resolve the portable package list once, before any chdir for a chapter.
+    std::ifstream roots(home / "chapter-packages.txt", std::ios::binary);
+    auto listed = market::PackageRoots(roots);
+    for (auto& root : listed)
+      if (root.is_relative()) root = (home / root).lexically_normal();
+    if (assets.empty())
+      for (const auto& root : listed)
+        if (matches(root)) { assets = root; break; }
     if (assets.empty()) {
       for (const auto& root : {home, package(home.parent_path()), here, package(here),
                                package(here.parent_path()), package(home)}) {
@@ -2108,16 +2248,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
           break;
         }
       }
-      if (assets.empty()) {
-        // The build tree can point at local survey packages without embedding
-        // a machine-specific path in a distributed executable.
-        std::ifstream roots(home / "chapter-packages.txt", std::ios::binary);
-        for (const auto& root : market::PackageRoots(roots))
-          if (matches(root)) {
-            assets = root;
-            break;
-          }
-      }
       if (assets.empty()) assets = home;
     } else {
       if (assets.filename().empty() && assets != assets.root_path()) assets = assets.parent_path();
@@ -2125,9 +2255,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       if (!matches(assets) && matches(package(assets))) assets = package(assets);
     }
     fs::path shared = home;
-    std::ifstream roots(home / "chapter-packages.txt", std::ios::binary);
-    auto shared_roots = market::PackageRoots(roots);
-    shared_roots.insert(shared_roots.begin(),
+    auto shared_roots = listed;
+    shared_roots.insert(shared_roots.end(),
                         {assets.parent_path() / town_folder, home.parent_path() / town_folder, home,
                          here.parent_path() / town_folder});
     for (const auto& root : shared_roots) {
@@ -2141,7 +2270,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       const auto wanted=market::Profile(static_cast<market::ChapterKind>(i+1));
       if (wanted.kind==kind) { packages[i]=assets; continue; }
       auto candidates=shared_roots;
-      candidates.insert(candidates.begin(),{assets.parent_path()/wanted.folder,home/wanted.folder,
+      candidates.insert(candidates.end(),{assets.parent_path()/wanted.folder,home/wanted.folder,
           home.parent_path()/wanted.folder,here/wanted.folder,here.parent_path()/wanted.folder});
       for (const auto& root : candidates)
         if (package_matches(root,wanted)) { packages[i]=root; break; }
@@ -2167,11 +2296,13 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
                                    : std::string{};
     market::App app(checks, reel, seed, profile, combat, check, zipline_launch, shared,
                     desk_fallback, std::move(packages));
+    if (menu) app.EnableTitle(home,menu_probe);
     app.run();
     LocalFree(argv);
     return app.status;
   } catch (const std::exception& e) {
     LocalFree(argv);
+    if (!menu_probe.empty()) checks=menu_probe;
     if (checks.empty())
       MessageBoxA(nullptr, e.what(), "Deck Adventure", MB_ICONERROR);
     else

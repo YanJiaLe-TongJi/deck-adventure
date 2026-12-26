@@ -1295,6 +1295,18 @@ const vector<Encounter>& Encounters() {
   return data;
 }
 const char* MonsterTip(const string& id) {
+  if (id == "ICE_WOLF") return "雪狼绕到背后会施加易伤。留意接下来的跃袭。";
+  if (id == "ICE_OWL") return "扬雪会让你虚弱，随后枭爪连续攻击两次。";
+  if (id == "ICE_GOLEM") return "魔像结冰时只加格挡。趁这回合布置能力，下一回合防住冰锤。";
+  if (id == "ICE_LANCER") return "架枪后接穿雪突刺，钩挑会让你下一回合获得的格挡减少。";
+  if (id == "ICE_WARDEN")
+    return "镇守熔炉大门的魔兽蓄势后会获得 12 格挡。冲锋当回合击破冰盾，就能让它扑空。";
+  if (id == "FORGE_IMP") return "每吞下一块炭，力量增加 1。连击的每一段都会得到加成。";
+  if (id == "FORGE_BEETLE") return "每回合第一次受击后获得 3 格挡，先用高伤害攻击更划算。";
+  if (id == "FORGE_SMITH") return "回火同时增加力量和格挡。锻工抬锤后，接下来的一击会越来越重。";
+  if (id == "FORGE_SENTINEL") return "重卫会先打两段连击，接着充压架盾，最后重击。";
+  if (id == "FORGE_DRAGON")
+    return "火龙吸气后会喷出三段烈焰。在喷火当回合累计打掉它 12 点生命，可打断整次吐息。";
   if (id == "QUEEN")
     return "女王用魂缚标记每回合先抽的三张牌，每回合只能打出其中一张。击倒女王即可结束战斗。";
   if (id == "CRUSHER" || id == "ROCKET")

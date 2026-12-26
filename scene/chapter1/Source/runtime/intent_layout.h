@@ -13,7 +13,7 @@ struct IntentRow {
 };
 
 inline IntentRow FitIntents(const std::vector<float>& ordered_heads, float lowest_foot,
-                            float highest_head) {
+                            float highest_head, float gap = 158.f) {
   IntentRow row{std::clamp(highest_head + 15.f, 157.f, 421.f), {}};
   if (ordered_heads.empty()) return row;
   if (highest_head + 6.f > row.y && lowest_foot >= 231.f)
@@ -22,7 +22,7 @@ inline IntentRow FitIntents(const std::vector<float>& ordered_heads, float lowes
   // Remove the minimum gap, then pool adjacent inversions at their mean.
   // This keeps separated labels anchored and centers crowded groups on their
   // actual actors, including when a foe dies or the formation is reversed.
-  constexpr float gap = 158.f;
+  const float inset = gap * .5f + 3.f;
   struct Group {
     float mean;
     std::size_t count;
@@ -38,10 +38,10 @@ inline IntentRow FitIntents(const std::vector<float>& ordered_heads, float lowes
     }
     groups.push_back(next);
   }
-  const float limit = std::max(82.f, 878.f - gap * (ordered_heads.size() - 1));
+  const float limit = std::max(inset, 960.f - inset - gap * (ordered_heads.size() - 1));
   for (const auto& group : groups)
     for (std::size_t n = 0; n < group.count; ++n)
-      row.centers.push_back(std::clamp(group.mean, 82.f, limit) + gap * row.centers.size());
+      row.centers.push_back(std::clamp(group.mean, inset, limit) + gap * row.centers.size());
   return row;
 }
 }  // namespace market

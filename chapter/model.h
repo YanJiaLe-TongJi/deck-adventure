@@ -171,6 +171,11 @@ const char* MonsterTip(const string& id);
 const char* AncientName(int stage, int index);
 const Monster& Species(const string& id, int ascension = 0);
 
+// Shared by the room host and the client resolving boss intents from a snapshot.
+constexpr int PartyEnemyMaxHp(int base, int players) {
+  return (base * (100 + 80 * (players - 1)) + 99) / 100;
+}
+
 struct Enemy {
   const Monster* model = nullptr;
   int hp = 0, max_hp = 0, block = 0, cursor = 0, strength = 0, ritual = 0;
@@ -206,11 +211,16 @@ struct Action {
   enum Kind { Play, End, Drink } kind = End;
   int index = 0, target = -1;
 };
-Fight BeginFight(const Player&, const Encounter&, std::uint64_t seed);
+Fight BeginFight(const Player&, const Encounter&, std::uint64_t seed, bool fixed_mountain = false);
 int Cost(const Fight&, Copy);
+// Preview a valid action and target without spending or checking energy.
+// Apply always checks Legal, including affordability.
+bool CanSelect(const Fight&, Action);
 bool Legal(const Fight&, Action);
 // Optional damage totals by enemy slot; -1 marks a slot that was not hit.
 bool Apply(Fight&, Action, vector<int>* enemy_damage = nullptr);
+// Resolved move for the current enemy state, including chase and conditional moves.
+const Move& NextMove(const Enemy&);
 int Threat(const Fight&, const Enemy&);
 string IntentText(const Fight&, const Enemy&);
 string EnemyStatus(const Enemy&);

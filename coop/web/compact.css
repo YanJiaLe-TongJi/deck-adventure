@@ -1,0 +1,152 @@
+/* Keep the targeting plane fixed when focusing cards or switching browser orientation. */
+body[data-scene=battle] #main{overflow:clip}
+#main{scrollbar-width:thin}
+@media(max-width:1050px){
+ #top{height:53px;gap:16px}
+ .brand{font-size:17px}.code{padding:6px;font-size:13px}
+ .mate{font-size:11px}
+ .place{width:min(4.5vw,5vh)}.place.blocked{width:min(3.3vw,4vh)}
+ .welcome-form{width:min(360px,52vw)}
+ #end{padding:.7em 1.1em;font-size:14px}
+ :root{--handH:min(24vh,17.8vw)}
+ .card{font-size:clamp(10px,1.35vw,13px)}
+ #battleHint{font-size:12px}
+}
+@media(max-height:635px) and (min-width:721px){
+ #top{height:40px}
+ .tool{padding:6px}.brand{font-size:15px}
+ #party{padding:4px var(--pad)}
+ .mate{row-gap:3px}.mate .hp{height:1.1em}
+ .hero img,.monster{height:17vh}.hero.local img{height:21vh}
+ #round{font-size:14px;top:1vh}
+ #activity{top:20vh;font-size:11px}
+ #energy{height:10vh;font-size:10px}#energy b{font-size:22px}
+ #end{padding:.5em 1em;font-size:13px}
+ #battleHint{font-size:11px}
+ .foe{font-size:12px}.intent{font-size:1.12em}
+ #drawPile,#discardPile{font-size:11px}
+ .card{font-size:clamp(9px,1.9vh,12px)}
+ .card .drawing{height:39%}
+}
+@media(max-height:490px) and (min-width:721px){
+ #top{height:34px}.tool{min-height:29px;padding:5px;font-size:13px}.code{padding:3px}.brand{font-size:14px}
+ #party{padding:3px var(--pad)}
+ .mate{font-size:10px}
+ .travel{min-height:285px;grid-template-columns:minmax(0,1fr) 238px}
+ .place{width:21px;border-width:1px}.place.blocked{width:15px}
+ .routes{font-size:12px}.routes h2{font-size:18px}
+ .battle{--feet:calc(var(--handH) + 4vh)}
+ #battleHint{display:none}
+ #round{left:42%;font-size:13px}
+ #potions{font-size:11px}.vial{padding:2px 5px}
+ #activity{top:20vh;max-width:34vw;white-space:nowrap;overflow:hidden;height:2.1em;padding:.3em .7em}
+ .foe{font-size:10px}.intent{margin:0}.foe small{min-height:1em}.foe .monster{height:15vh}
+ .foe:only-child .monster{height:18vh}
+ :root{--handH:min(95px,25vh);--handW:83px}
+ .card{padding:2px;transform:translateY(5%) rotate(calc(var(--d)*2deg))}
+ .card b.cost{font-size:1.05em}.card .drawing{height:37%}
+ .card .description{line-height:1.15}
+ #energy{font-size:9px;height:38px}#energy b{font-size:15px}
+ #drawPile,#discardPile{bottom:4px;gap:3px}#drawPile svg,#discardPile svg{width:15px;height:15px}
+ #end{font-size:11px}
+}
+@media(max-width:775px) and (orientation:portrait),(max-width:720px){
+ :root{--pad:14px;--handH:clamp(118px,17.8vh,205px);--handW:calc(var(--handH)*.72)}
+ #top{height:44px;gap:9px;padding:0 11px}
+ .brand{font-size:14px;gap:.5em;letter-spacing:0;white-space:nowrap}
+ .brand .icon{width:1.3em;height:1.3em}
+ .tools{gap:1px}.tool{padding:5px;min-width:30px;min-height:32px;font-size:14px}
+ .code{padding:3px 4px;gap:4px;font-size:12px;letter-spacing:.06em}
+ .code span,.tools span{display:none}
+ body[data-scene=camp] #land{background-image:linear-gradient(120deg,#0f1622e6,#101825cf 60%,#1117235f),var(--map)}
+ .welcome{align-items:center;justify-content:center;padding:7vh 6.5vw 14vh}
+ .welcome-form{width:min(380px,100%)}.welcome h1{font-size:min(14vw,56px)}.lead{font-size:13px}
+ .horizon{opacity:.72}.wanderer{right:5vw;bottom:2vh;width:88px}
+ #entry{gap:14px}#enter{margin-top:0}
+ .lobby{gap:16px;padding:3vh 5vw}.lobby .eyebrow{font-size:13px}
+ .share{font-size:13px;gap:15px}
+ .slots{grid-template-columns:1fr 1fr;width:100%;max-width:400px;gap:9px}
+ .slot{min-height:130px;padding:12px 9px}
+ .slot img{width:clamp(52px,8vh,88px);margin-bottom:4px}
+ .slot strong{font-size:15px}.slot span{font-size:12px}
+ .launch{gap:12px;width:100%}.begin{gap:9px;max-width:100%}.begin label{min-width:0;font-size:13px;max-width:49%}
+ .begin select,.begin input{padding:.64em .4em;width:100%;font-size:14px;height:45px}.begin input{max-width:145px}
+ .launch .tip{font-size:12px}
+ #party{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding:4px 21px 8px 14px}
+ .mate{width:100%;row-gap:2px;font-size:12px}.mateName{gap:.36em}
+ .mate .flag{font-size:11px}
+ .mate .replace{top:0;right:0;padding:0 6px;font-size:10px}
+ .mate .hp strong{font-size:10px}
+ .travel{display:flex;flex-direction:column;height:auto;min-height:100%;gap:12px;padding:6px var(--pad) 3vh}
+ .board{aspect-ratio:1.21;width:100%;height:auto;flex-shrink:0}
+ .place{width:clamp(22px,6.6vw,40px);border-width:1px}
+ .place.blocked{width:clamp(17px,5.2vw,30px)}
+ .place .votes{font-size:10px;gap:2px;padding:0 3px}.place .n-label{display:none!important}
+ .place.here{box-shadow:0 0 0 1px #171620,0 0 0 3px #f9d978}
+ .routes{width:100%;overflow:visible;padding:2px}.routes .eyebrow{display:none}
+ .routes h2{display:inline-block;font-size:19px;margin:.28em 0 .32em;max-width:61%}
+ .ap{float:right;border:0;font-size:13px;padding:0;gap:.35em}.ap .icon{width:1em}.ap small{display:none}
+ .routes h3{margin:.55em 0;font-size:13px}.action{padding:.72em .9em;font-size:14px}
+ .routes .last{display:none}
+ .routes .tip{margin-top:.5em;font-size:12px}
+ .choices section{gap:11px}.options.cards{gap:10px}.option.reward{width:42vw;min-height:177px;padding:12px;font-size:13px}
+ .options.cards .option:not(.reward){width:46%}
+ .options.many{grid-template-columns:1fr}.option{padding:.65em}.story{font-size:13px}
+ .sheet-head{padding:10px 15px}.content{padding:16px}.collection{padding:2px;gap:20px 13px}
+ #round{top:4px;left:3.5%;font-size:16px;transform:none}
+ #activity{top:calc(144px + 2vh);right:6px;font-size:11px;max-width:54vw;overflow:hidden}
+ #potions{left:3.5%;top:35px;font-size:12px;max-width:68%}.vial{padding:3px 5px}
+ #potions .vial{min-height:26px}
+ .battle{--feet:calc(var(--handH) + 127px)}
+ #heroes{left:4%;width:54%;max-width:277px;justify-content:flex-start}
+ #foes{right:4%;width:64%;height:auto;top:9%;bottom:clamp(60px,11vh,122px);max-width:350px;gap:7px}
+ .hero{width:12vw}.hero.local{width:21vw}
+ .hero img,.hero.local img{height:auto;width:100%;max-height:13vh}
+ .hero .hp{width:78px;max-width:120%;font-size:11px}.hero small{font-size:10px}
+ .hero>.tag{font-size:10px;padding:0 4px}
+ .foe{font-size:11px}
+ .foe .monster{width:100%;max-width:102px;height:auto;max-height:13vh}
+ .foe:only-child .monster{height:auto;max-height:16vh}
+ .foe .hp{width:92%;font-size:11px}.intent{font-size:14px}
+ .foe strong{font-weight:600;word-break:keep-all;white-space:nowrap}
+ #hand{bottom:66px;width:87vw}
+ .card{font-size:clamp(9.5px,1.35vh,14px);padding:4px;transform:translateY(calc(5% + min(12%,var(--arc)*.85%))) rotate(calc(var(--d)*2.4deg))}
+ .card .description{line-height:1.24}
+ .card:hover .cost,.card.picked .cost{z-index:50}
+ .card.picked:first-child{transform-origin:28% bottom}.card.picked:last-child{transform-origin:72% bottom}
+ #battleHint{bottom:calc(var(--handH) + 76px);font-size:11px}
+ #energy{bottom:9px;left:23%;height:40px;font-size:9px}#energy b{font-size:17px}
+ #end{right:22%;bottom:9px;font-size:12px;min-height:39px;padding:.5em .85em}
+ #drawPile,#discardPile{bottom:8px;font-size:12px;gap:2px}
+ #drawPile svg,#discardPile svg{height:20px;width:20px}
+}
+@media(max-width:398px){
+ .brand .icon{display:none}.brand{font-size:13px}
+ body[data-scene=camp] .brand .icon{display:block}
+ #top{gap:6px}.tools .tool{min-width:26px;padding:4px}
+ #top .code{font-size:11px}
+ .card{font-size:10px}
+}
+@media(max-width:360px){
+ .tools [data-op=sound]{display:none}.welcome h1{font-size:39px}
+ #activity{font-size:10px;max-height:40px}
+}
+@media(max-width:720px) and (max-height:715px){
+ .battle{--feet:calc(var(--handH) + 113px)}
+ .hero img,.hero.local img{max-height:10vh}
+ #foes{bottom:54px;width:62%}
+ .foe .monster,.foe:only-child .monster{max-height:11vh}
+ #activity{font-size:10px;max-height:32px}
+ #potions{top:30px}#round{font-size:13px}
+ .hero small{display:none}
+}
+@media(max-width:720px) and (max-height:575px){
+ body[data-scene=battle] #main{overflow:auto}
+ .battle{position:relative;min-height:485px}
+ .lobby{padding:2vh 4vw}
+ #activity{top:114px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ #embers{display:none}
+}

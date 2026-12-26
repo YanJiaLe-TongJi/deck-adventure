@@ -9,6 +9,7 @@
 #include "traversal_plan.h"
 #include "canyon_walk_motion.h"
 #include "encounter.h"
+#include "scene/battle2d/arena.h"
 #include "exploration_keys.h"
 #include "glfw3.h"
 #include "map_curtain.h"
@@ -19,7 +20,8 @@
 
 namespace market {
 enum class ChunkCheck {
-  kNone, kZipline, kStreaming, kLive, kPortals, kCampaign, kAtmosphere, kKinetic, kForgeReel, kUnified, kJourney, kShortcuts
+  kNone, kZipline, kStreaming, kLive, kPortals, kCampaign, kAtmosphere, kKinetic, kForgeReel, kUnified, kJourney, kShortcuts,
+  kBattlePreview, kRewardPreview, kPotionPreview, kBattleUI, kBattleStaging, kBossPreview
 };
 
 class ChunkChapterScene final : public Scene {
@@ -39,6 +41,16 @@ class ChunkChapterScene final : public Scene {
         desk_fallback_(std::move(desk_fallback)) {}
 
   std::weak_ptr<int> Lifetime() const { return lifetime_; }
+  void CheckTitleReturn() {
+    if (!leave_to_title_ || !OnMap() || Map().scenic_roam())
+      throw std::runtime_error("Expected a campaign launched from the title");
+    Press(EventKeyboard::KeyCode::KEY_ESCAPE);
+    Release(EventKeyboard::KeyCode::KEY_ESCAPE);
+    if (changing_) throw std::runtime_error("Returned to title before confirming");
+    Press(EventKeyboard::KeyCode::KEY_ESCAPE);
+    if (!changing_) throw std::runtime_error("Failed to return to title");
+  }
+  void BindTitle(std::function<void()> leave) { leave_to_title_ = std::move(leave); }
   using SwitchChapter = std::function<void(ChapterKind, bool, std::optional<act::Run>)>;
   void BindJourney(SwitchChapter change, std::optional<act::Run> prior,
                    std::optional<bool> snow, TerrainBatches incoming,
@@ -47,6 +59,9 @@ class ChunkChapterScene final : public Scene {
     preload_=std::move(preload);
     switch_chapter_ = std::move(change);
     if (prior) run_ = EnterChapter(profile_, *prior);
+    if (prior && (check_ == ChunkCheck::kBattlePreview || check_ == ChunkCheck::kRewardPreview ||
+                  check_ == ChunkCheck::kPotionPreview || check_ == ChunkCheck::kBossPreview))
+      check_ = ChunkCheck::kNone;
     if (snow) {
       snow_ = *snow;
       arrival_time_ = 0;
@@ -79,7 +94,13 @@ class ChunkChapterScene final : public Scene {
     desk_ = std::make_unique<WarTable>(this, chapter_, external_table_, profile_,
                                        fs::absolute("Assets/wartable").generic_u8string() + "/",
                                        desk_fallback_);
-    if (!Map().scenic_roam()) battle_ = std::make_unique<BattleStage>(this);
+    if (!Map().scenic_roam()) {
+      arena_ = std::make_unique<duel::Arena>(this,checks_);
+      battle_ = std::make_unique<BattleStage>(this);
+      battle_->OnResolvedPlay([this](act::Card kind,int hand,int swings,const act::Fight& after) {
+        arena_->Action(kind,hand,swings,after);
+      });
+    }
     curtain_ = MakeMapCurtain(this, profile_.kind == ChapterKind::kGlacierCanyon, profile_.Forge());
     veil_ = LayerColor::create({0,0,0,0},kWidth,kHeight);
     addChild(veil_,40);
@@ -94,6 +115,33 @@ class ChunkChapterScene final : public Scene {
     hud_ = Node::create();
     addChild(hud_, 5);
     sprint_status_ = PlaceLabel(this, "加速 ×2", 13, {936, 53}, {1, .5f}, {218, 243, 255});
+    const bool preview_boss = check_ == ChunkCheck::kBossPreview ||
+        (check_ == ChunkCheck::kBattleStaging &&
+         (fs::is_directory(checks_ / "boss") || fs::is_directory(checks_ / "dragon") ||
+          fs::is_directory(checks_ / "warden")));
+    if (check_ == ChunkCheck::kBattlePreview || check_ == ChunkCheck::kRewardPreview ||
+        check_ == ChunkCheck::kPotionPreview || check_ == ChunkCheck::kBattleUI || preview_boss) {
+      // Play a real route, including its events and rewards. Never manufacture a
+      // different enemy in an unrelated room or mutate the player's save.
+      const auto ready = [&] {
+        return run_.screen == S::Fight && (!preview_boss ||
+          (run_.actual == act::Room::Boss && Map().current() == Map().config().boss));
+      };
+      for (int n = 0; n < (preview_boss ? 600 : 80) && !ready(); ++n)
+        if (run_.screen == S::Lost || !act::Execute(run_, act::Recommend(run_))) break;
+      if (!ready()) throw std::runtime_error("Preview route did not reach the requested encounter");
+      if (preview_boss) staging_node_ = Map().current();
+      if (check_ == ChunkCheck::kPotionPreview) {
+        run_.player.potions = run_.fight.potions = {act::Potion::Fire, act::Potion::Block, act::Potion::Swift};
+      }
+      if (check_ == ChunkCheck::kRewardPreview) {
+        for (int n = 0; n < 100 && run_.screen == S::Fight; ++n)
+          if (!act::Execute(run_, act::Recommend(run_))) break;
+        if (run_.screen != S::Reward) throw std::runtime_error("No reward for preview");
+      }
+      run_.exploration->TakeEvents();
+      world_->UpdateForLocation(Map().current());
+    }
     ResetFeet(At(Map().current()));
     notice_ = PlaceLabel(this, "", 15, {480, 67}, {.5f,.5f}, {255,220,174});
     notice_->setLocalZOrder(6);
@@ -117,6 +165,10 @@ class ChunkChapterScene final : public Scene {
     mouse->onMouseMove = [this](EventMouse* e) {
       if (Locked()) return;
       const auto p = wartable::MousePoint(*e);
+      if (battle_ && (run_.screen == S::Fight || run_.screen == S::Reward)) {
+        battle_->Hover({p.x, p.y});
+        return;
+      }
       desk_->Hover({p.x, p.y});
       if (flat_map_ && flat_hover_) {
         const int id = PickFlat({p.x, p.y}, false);
@@ -127,17 +179,38 @@ class ChunkChapterScene final : public Scene {
         flat_hover_->setString(zip ? name + " " + exploration::presentation::kZiplineLabel : name);
       }
     };
+    mouse->onMouseScroll = [this](EventMouse* e) {
+      if (battle_ && run_.screen == S::Fight) battle_->Scroll(e->getScrollY());
+    };
+    mouse->onMouseDown = [this](EventMouse* event) {
+      if (battle_ && run_.screen == S::Fight &&
+          event->getMouseButton() == EventMouse::MouseButton::BUTTON_RIGHT) {
+        down_.clear();
+        battle_->CancelTarget();
+      }
+    };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
     auto* touch = EventListenerTouchOneByOne::create();
     touch->onTouchBegan = [this](Touch* t, Event*) {
       down_ = Hit(t->getLocation());
+      if (battle_ && !down_.empty() && down_.front() == '!')
+        battle_->BeginPointer(std::stoi(down_.substr(1)), t->getLocation());
       return !down_.empty();
+    };
+    touch->onTouchMoved = [this](Touch* t, Event*) {
+      if (battle_ && !down_.empty() && down_.front() == '!') battle_->Hover(t->getLocation());
     };
     touch->onTouchEnded = [this](Touch* t, Event*) {
       const auto choice = std::exchange(down_, {});
-      if (!choice.empty() && Hit(t->getLocation()) == choice) Choose(choice);
+      if (battle_ && !choice.empty() && choice.front() == '!') {
+        const int cmd = battle_->ReleasePointer(run_, t->getLocation(), std::stoi(choice.substr(1)));
+        if (cmd) Choose("!" + std::to_string(cmd));
+      } else if (!choice.empty() && Hit(t->getLocation()) == choice) Choose(choice);
     };
-    touch->onTouchCancelled = [this](Touch*, Event*) { down_.clear(); };
+    touch->onTouchCancelled = [this](Touch*, Event*) {
+      down_.clear();
+      if (battle_ && run_.screen == S::Fight) battle_->CancelTarget();
+    };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touch, this);
     scheduleUpdate();
     return true;
@@ -145,6 +218,10 @@ class ChunkChapterScene final : public Scene {
 
   void update(float dt) override {
     if (capture_pending_ || changing_) return;
+    if (check_ == ChunkCheck::kBattleStaging) {
+      CheckBattleStaging();
+      return;
+    }
     if (check_ == ChunkCheck::kStreaming && CheckStreaming(dt)) return;
     if (check_ == ChunkCheck::kKinetic && profile_.Forge()) {
       CheckForgeKinetics();
@@ -163,6 +240,8 @@ class ChunkChapterScene final : public Scene {
     if (check_ == ChunkCheck::kUnified || check_ == ChunkCheck::kJourney ||
         check_ == ChunkCheck::kShortcuts) dt=1.f/15.f;
     dt = std::clamp(dt, 0.f, .10f);
+    battle_dt_ = dt;
+    if (battle_) battle_->Advance(dt);
     const auto before = hero_;
     walking_=false;
     if (arrival_time_ >= 0) {
@@ -212,6 +291,7 @@ class ChunkChapterScene final : public Scene {
       case ChunkCheck::kKinetic: CheckCanyonKinetics(); break;
       case ChunkCheck::kUnified: CheckUnified(); break;
       case ChunkCheck::kJourney: CheckJourney(); break;
+      case ChunkCheck::kBattleUI: CheckBattleUI(); break;
       case ChunkCheck::kShortcuts: CheckShortcuts(); break;
       case ChunkCheck::kForgeReel:
         CaptureForgeReel();
@@ -354,7 +434,7 @@ class ChunkChapterScene final : public Scene {
         case Tier::kTier2Lockdown:
           return profile_.Town() ? "警戒 · 北关封锁" :
                  profile_.Forge() ? "警戒 · 熔炉封锁" : "警戒 · 冰关封锁";
-        case Tier::kTier3BossChase: return "警戒 · 督军追击";
+        case Tier::kTier3BossChase: return "警戒 · 首领追击";
         default: return "未触发";
       }
     };
@@ -564,6 +644,11 @@ class ChunkChapterScene final : public Scene {
     if (!motion_.empty() && before >= MapTransition::kCloseCover) Advance(dt);
   }
   void Press(Key key) {
+    if (key != Key::KEY_ESCAPE) return_until_ = -1;
+    if (key==Key::KEY_F8 && arena_ && run_.screen==S::Fight) {
+      arena_->VolumeKey();
+      return;
+    }
     // Shift can change speed on a queued walk. All other input is edge-triggered
     // and must not leak out of a map cut, arrival or jump.
     if (Locked() || portal_.Active() || pending_portal_ || close_age_ >= 0 || desk_->Hopping()) return;
@@ -605,15 +690,28 @@ class ChunkChapterScene final : public Scene {
     } else if (desk_->Visible() &&
                (key == Key::KEY_SPACE || key == Key::KEY_ENTER || key == Key::KEY_KP_ENTER)) {
       desk_->Skip();
+    } else if (battle_ && battle_->Inspecting() && run_.screen == S::Fight &&
+               (key == Key::KEY_LEFT_ARROW || key == Key::KEY_RIGHT_ARROW)) {
+      battle_->Command(run_, key == Key::KEY_LEFT_ARROW ? BattleStage::kPrev : BattleStage::kNext);
     } else if (key == Key::KEY_ESCAPE && battle_ && run_.screen == S::Fight) {
+      down_.clear();
       battle_->CancelTarget();
     } else if (key == Key::KEY_ESCAPE && flat_map_) {
       Choose("@flat");
     } else if (key == Key::KEY_ESCAPE &&
                (OnMap() || run_.stage != 1 || run_.screen == S::Won || run_.screen == S::Lost)) {
-      Director::getInstance()->end();
-    } else if (key >= Key::KEY_1 && key <= Key::KEY_9) {
-      const int i = static_cast<int>(key) - static_cast<int>(Key::KEY_1);
+      if (!leave_to_title_) {
+        Director::getInstance()->end();
+      } else if (OnMap() && clock_ > return_until_) {
+        return_until_ = clock_ + 2.7f;
+        Notice("再次按 Esc 结束本局并返回标题，当前进度不会保留");
+      } else {
+        changing_ = true;
+        leave_to_title_();
+      }
+    } else if ((key >= Key::KEY_1 && key <= Key::KEY_9) ||
+               (key == Key::KEY_0 && run_.screen == S::Fight)) {
+      const int i = key == Key::KEY_0 ? 9 : static_cast<int>(key) - static_cast<int>(Key::KEY_1);
       if (OnMap()) {
         if (static_cast<size_t>(i) < choices_.size()) Choose(choices_[i].first);
       } else if (battle_ && run_.stage == 1 && run_.screen != S::Lost) {
@@ -909,6 +1007,10 @@ class ChunkChapterScene final : public Scene {
         hero_=focus_=leg.to;
         footwork_.Reset(hero_.y);
         slide_.reset();
+        // Landing can enter the 2-D arena before the next map render. Release
+        // the cable pose here so the suspended map already has standing feet.
+        if (leg.traversal==E::kZipline && world_->UsingZiplineAtlas())
+          world_->Hero(hero_,rig_.Pose().yaw,0.f,row_,0,slide_);
       }
       motion_.pop_front();
       age_ = 0;
@@ -1002,6 +1104,30 @@ class ChunkChapterScene final : public Scene {
       quick_encounter_ = false;
       CloseDesk();
     }
+    // Switch to an independent, full-screen 2D scene. The same run owns
+    // rewards and the suspended map, so no combat state needs to be copied.
+    const bool overlay = battle_ && !portal_.Active() && !desk && motion_.empty() &&
+                         close_age_ < 0 && run_.stage == 1 && run_.screen != S::Map &&
+                         run_.screen != S::Lost && run_.screen != S::Won;
+    const int node = check_ == ChunkCheck::kBattleStaging ? staging_node_ : Map().current();
+    const bool in_arena = overlay && (run_.screen == S::Fight || run_.screen == S::Reward);
+    if (battle_) battle_->Show(overlay);
+    pass_->setVisible(!in_arena);
+    if (in_arena) {
+      camera_->setVisible(false);
+      screen_->setVisible(false);
+      hud_->setVisible(false);
+      cable_hud_->setVisible(false);
+      portal_hud_->setVisible(false);
+      sprint_status_->setVisible(false);
+      notice_->setVisible(false);
+      if (!checks_.empty()) arena_->SetClock(frames_/60.0);
+      arena_->Draw(run_, int(profile_.kind), node, *battle_, std::exchange(battle_dt_, 0.f));
+      ChapterOverlay();
+      return;
+    }
+    if (arena_ && arena_->Showing(int(profile_.kind), node)) pass_->ResetFocus();
+    if (arena_) arena_->Hide();
     TownCameraPose pose = rig_.Pose();
     const float lookout = vault_look_ > 0 && AtVault() ? wartable::Ease(vault_look_) : 0.f;
     if (lookout > 0) {
@@ -1024,24 +1150,8 @@ class ChunkChapterScene final : public Scene {
     const auto eye = pose.target + pose.Back() * pose.distance;
     camera_->setPosition3D(eye);
     camera_->lookAt(pose.target, Vec3::UNIT_Y);
-    const bool overlay = battle_ && !portal_.Active() && !desk && motion_.empty() &&
-                         close_age_ < 0 && run_.stage == 1 && run_.screen != S::Map &&
-                         run_.screen != S::Lost && run_.screen != S::Won;
     hud_->setVisible(!Locked() && !overlay && !desk && motion_.empty());
-    if (battle_) battle_->Show(overlay);
-    int facing = row_;
-    std::vector<EnemyProjection> projected;
-    if (overlay && run_.screen == S::Fight) {
-      const auto& feet = world_->Foes(run_.fight, Map().current(), hero_, pose);
-      for (size_t i = 0; i < feet.size(); ++i) {
-        const auto p = wartable::Vec(feet[i]);
-        if (run_.fight.foes[i].Alive()) facing = (p - hero_).dot(pose.Right()) < 0 ? 1 : 2;
-        const auto foot = camera_->projectGL(p), top = camera_->projectGL(p + Vec3(0, 2.05f, 0));
-        projected.push_back({top, {foot.x - 26, foot.y - 8, 52, top.y - foot.y + 12}});
-      }
-    } else {
-      world_->HideFoes();
-    }
+    const std::vector<EnemyProjection> projected;
     // Ground the sole and its contact shadow on the same moving plank.
     // Keep the baked walk surface, traversal speed and camera independent of roll.
     const auto feet = BridgeFeet();
@@ -1050,12 +1160,13 @@ class ChunkChapterScene final : public Scene {
     const Vec3 foot = probe_hero_.value_or(Vec3(hero_.x, y, hero_.z));
     const float tilt = profile_.Forge() ? std::max(0.f, pose.pitch - 38.f) : 0.f;
     const auto visual =
-        world_->Hero(foot + Vec3(0, slide_ || bridge ? 0.f : footwork_.Lift(stride_), 0), pose.yaw,
-                     footwork_.Lean(stride_side_) + 7.f*world_->Passage().Strain(),
-                     facing, int(stride_), slide_, tilt);
+        world_->Hero(foot + Vec3(0, slide_ || bridge ? 0.f : footwork_.Lift(stride_), 0),
+                     pose.yaw, footwork_.Lean(stride_side_) + 7.f*world_->Passage().Strain(),
+                     row_, int(stride_), slide_, tilt, 1.f);
     if (profile_.Forge()) pass_->SetFarBlur(1.f - .48f * lookout);
     pass_->FollowFocus(eye, -pose.Back(), visual, clock_, profile_.focus_distance,
-                       profile_.depth_range, probe_focus_, tilt > 0 ? world_->HeroUp() : Vec3::UNIT_Y);
+                       profile_.depth_range, probe_focus_,
+                       tilt > 0 ? world_->HeroUp() : Vec3::UNIT_Y);
     PortalPrompt();
     const bool exploring =
         !Locked() && !desk && !portal_.Active() && close_age_ < 0 && OnMap() && motion_.empty() && !flat_map_;
@@ -1090,10 +1201,12 @@ class ChunkChapterScene final : public Scene {
                   Map().current(), transfer);
     ChapterOverlay();
     if (overlay)
-      battle_->Draw(run_, projected, camera_->projectGL(visual).y,
+      battle_->Draw(run_, projected, camera_->projectGL(visual),
                     camera_->projectGL(visual + Vec3(0, kActorHeight, 0)).y);
   }
 
+  void CheckBattleUI();
+  void CheckBattleStaging();
   void Capture(const char* name) {
     Render();
     capture_pending_ = true;
@@ -1102,7 +1215,8 @@ class ChunkChapterScene final : public Scene {
       capture_pending_ = false;
     }, (checks_ / name).u8string());
   }
-  void Click(Vec2 point) {
+  void Click(Vec2 point) { Pointer(point, true, true); }
+  void Pointer(Vec2 point, bool press, bool release) {
     auto* view = static_cast<GLViewImpl*>(Director::getInstance()->getOpenGLView());
     auto* window = view->getWindow();
     const auto viewport = view->getViewPortRect();
@@ -1114,8 +1228,8 @@ class ChunkChapterScene final : public Scene {
     const double zoom = view->getFrameZoomFactor();
     cursor(window, (viewport.getMinX() + point.x * view->getScaleX()) * zoom,
            (viewport.getMaxY() - point.y * view->getScaleY()) * zoom);
-    button(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
-    button(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+    if (press) button(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
+    if (release) button(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
   }
   void LogStreaming(const char* phase, int node, std::optional<int> target = std::nullopt) const;
   void VerifyCoverage(const std::string& location);
@@ -1669,6 +1783,8 @@ class ChunkChapterScene final : public Scene {
   std::shared_ptr<int> lifetime_=std::make_shared<int>(0);
   TerrainBatches terrain_;
   std::function<bool(ChapterKind)> preload_;
+  std::function<void()> leave_to_title_;
+  float return_until_ = -1;
   SwitchChapter switch_chapter_;
   LayerColor* veil_=nullptr;
   LayerColor* title_band_=nullptr;
@@ -1705,6 +1821,9 @@ class ChunkChapterScene final : public Scene {
   std::unique_ptr<CanyonWorld> world_;
   std::unique_ptr<WarTable> desk_;
   std::unique_ptr<BattleStage> battle_;
+  std::unique_ptr<duel::Arena> arena_;
+  float battle_dt_ = 0;
+  int staging_node_ = 0;
   std::vector<std::pair<std::string, Rect>> choices_;
   std::deque<Leg> motion_;
   std::string down_;
@@ -1754,3 +1873,5 @@ class ChunkChapterScene final : public Scene {
 #include "canyon_stream_checks.h"
 #include "forge_native_checks.h"
 #include "unified_checks.h"
+#include "battle_ui_checks.h"
+#include "battle_staging_checks.h"

@@ -349,6 +349,7 @@ inline void ChunkChapterScene::CampaignCommand(act::Input action) {
     case I::Drink:
       if (action.target >= 0) command(BattleStage::kEnemy + action.target);
       command(BattleStage::kPotion + action.index);
+      command(BattleStage::kUsePotion);
       break;
     case I::Option:
       command(BattleStage::kChoice + action.index);

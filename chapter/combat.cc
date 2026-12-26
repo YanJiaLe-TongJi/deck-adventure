@@ -1,4 +1,5 @@
-#include "chapter/model.h"
+#include "chapter/combat_flow.h"
+#include "chapter/valley.h"
 
 namespace act {
 namespace {
@@ -17,9 +18,10 @@ bool Skill(Card c) {
          c == Card::Enlightenment || c == Card::Metamorphosis || c == Card::Finesse ||
          c == Card::Strategy || c == Card::Scrawl || c == Card::UltimateDefend;
 }
-Enemy CreateEnemy(Fight& f, const string& id) {
+Enemy CreateEnemy(Fight& f, const string& id, bool fixed_mountain = false) {
   Enemy e;
-  e.model = &Species(id, f.ascension);
+  e.model = fixed_mountain ? FixedMountainSpecies(id) : nullptr;
+  if (!e.model) e.model = &Species(id, f.ascension);
   e.hp = e.max_hp = e.model->hp_min + f.rng.Below(e.model->hp_max - e.model->hp_min + 1);
   e.slippery = Innate(e, "SLIPPERY");
   e.artifact = Innate(e, "ARTIFACT");
@@ -31,6 +33,39 @@ const Move& NamedMove(const Enemy& e, const char* id) {
   for (const auto& move : e.model->moves)
     if (move.id == id) return move;
   return e.model->moves.front();
+}
+constexpr int kBreathPerPlayer = 12;
+struct PartyCounter {
+  Move guard;
+  int breath;
+  string guard_hint, charge_hint, inhale_hint, breath_hint;
+};
+// These bosses have fixed base HP. Match the exact host rounding so the size
+// stays constant when a player is downed. Legacy fixed-map replays use their
+// own catalogs and preserve the original guard and interruption requirements.
+const PartyCounter* PartyCounterFor(const Enemy& e) {
+  if (e.max_hp <= e.model->hp_max || e.model != ValleySpecies(e.model->id)) return nullptr;
+  // Stable references for NextMove and BossCounterHint across simultaneous rooms.
+  static const auto counters = [] {
+    std::array<PartyCounter, 3> result;
+    const auto& guard = NamedMove(Enemy{ValleySpecies("ICE_WARDEN")}, "WARDEN_GUARD");
+    for (int n = 2; n <= 4; ++n) {
+      auto& c = result[n - 2];
+      c.guard = guard;
+      c.guard.block *= n;
+      c.breath = kBreathPerPlayer * n;
+      const auto shield = std::to_string(c.guard.block);
+      const auto damage = std::to_string(c.breath);
+      c.guard_hint = "将获得 " + shield + " 点冰盾，下回合冲锋";
+      c.charge_hint = "合力击破 " + shield + " 点冰盾可阻止冲锋";
+      c.inhale_hint = "下回合合力打掉 " + damage + " 生命可打断龙息";
+      c.breath_hint = "本回合合力打掉 " + damage + " 生命可打断龙息";
+    }
+    return result;
+  }();
+  for (int n = 2; n <= 4; ++n)
+    if (e.max_hp == PartyEnemyMaxHp(e.model->hp_max, n)) return &counters[n - 2];
+  return nullptr;
 }
 const Move& Intent(const Enemy& e) {
   static const Move stunned{"STUNNED", "晕眩", 0, 1, 0, 0, {}};
@@ -73,7 +108,20 @@ const Move& Intent(const Enemy& e) {
       index = 1 + (e.cursor - 1) % (static_cast<int>(cycle.size()) - 1);
     if (Is(e, "BYGONE_EFFIGY") && e.cursor > 1) index = 2 + (e.cursor - 2) % 3;
   }
-  return e.model->moves[cycle[index]];
+  const Move& planned = e.model->moves[cycle[index]];
+  // Resolve the telegraphed attack from the shared enemy state each time
+  // the UI or rules ask. Removing the last shield point cancels the ram.
+  // The breath check deliberately counts HP loss, not absorbed damage.
+  if (planned.id == "WARDEN_GUARD") {
+    if (const auto* party = PartyCounterFor(e)) return party->guard;
+  }
+  if (planned.id == "WARDEN_CHARGE" && e.block == 0) return NamedMove(e, "WARDEN_STUMBLE");
+  if (planned.id == "DRAGON_BREATH") {
+    const auto* party = PartyCounterFor(e);
+    if (e.lost_this_turn >= (party ? party->breath : kBreathPerPlayer))
+      return NamedMove(e, "DRAGON_CHOKE");
+  }
+  return planned;
 }
 void Draw(Fight& f, int count) {
   if (f.draw_locked) return;
@@ -316,6 +364,14 @@ void Flower(Fight& f) {
   if (!f.flower_turns) ++f.energy;
 }
 void EndTurn(Fight& f, vector<int>* totals) {
+  const auto previous = flow::CloseHand(f);
+  for (int i = 0, n = static_cast<int>(f.foes.size()); i < n && f.outcome == Outcome::Active; ++i)
+    flow::ResolveEnemy(f, i, totals);
+  flow::OpenHand(f, previous);
+}
+}  // namespace
+
+flow::HandEnd flow::CloseHand(Fight& f) {
   const int old_hp = f.hp;
   if (f.sand > 0 && --f.sand == 0) f.hp = 0;
   for (auto c : f.hand) {
@@ -342,18 +398,23 @@ void EndTurn(Fight& f, vector<int>* totals) {
   if (f.tangled) --f.tangled;
   if (f.smoggy) --f.smoggy;
   f.ringing = 0;
-  for (int i = 0, n = static_cast<int>(f.foes.size()); i < n && f.outcome == Outcome::Active; ++i) {
-    auto& e = f.foes[i];
-    if (!e.Alive()) {
-      if (Is(e, "EYE_WITH_TEETH") && f.foes.front().Alive()) e = CreateEnemy(f, e.model->id);
-      continue;
-    }
-    EnemyTurn(f, e, totals);
-    Result(f);
+  return {old_hp, had_vulnerable};
+}
+
+void flow::ResolveEnemy(Fight& f, int index, vector<int>* totals) {
+  auto& e = f.foes[index];
+  if (!e.Alive()) {
+    if (Is(e, "EYE_WITH_TEETH") && f.foes.front().Alive()) e = CreateEnemy(f, e.model->id);
+    return;
   }
-  if (had_vulnerable) --f.vulnerable;
+  EnemyTurn(f, e, totals);
   Result(f);
-  f.last = "敌方行动结束，损失 " + std::to_string(old_hp - f.hp) + " 生命";
+}
+
+void flow::OpenHand(Fight& f, HandEnd previous) {
+  if (previous.was_vulnerable) --f.vulnerable;
+  Result(f);
+  f.last = "敌方行动结束，损失 " + std::to_string(previous.hp_before - f.hp) + " 生命";
   if (f.outcome != Outcome::Active) return;
   ++f.turn;
   f.block = f.clay;
@@ -368,9 +429,9 @@ void EndTurn(Fight& f, vector<int>* totals) {
   f.draw_locked = false;
   Draw(f, 5);
 }
-}  // namespace
 
-Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
+Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed,
+                 bool fixed_mountain) {
   Fight f;
   f.rng.state = seed;
   f.ascension = p.ascension;
@@ -385,7 +446,7 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   f.rng.Shuffle(f.draw);
   for (const auto& slot : enc.formation) {
     const int choice = f.rng.Below(static_cast<int>(slot.size()));
-    Enemy e = CreateEnemy(f, slot[choice]);
+    Enemy e = CreateEnemy(f, slot[choice], fixed_mountain);
     if (!f.foes.empty() && e.model == f.foes.back().model)
       e.cursor = static_cast<int>(f.foes.size()) % static_cast<int>(e.model->cycle.size());
     if (p.Has(Relic::Marble)) Debuff(e, e.vulnerable, 1);
@@ -403,6 +464,24 @@ Fight BeginFight(const Player& p, const Encounter& enc, std::uint64_t seed) {
   f.last = "先选择目标，再出牌";
   return f;
 }
+const Move& NextMove(const Enemy& e) { return Intent(e); }
+const char* BossCounterHint(const Enemy& e) {
+  if (!e.model || !e.Alive() || (!Is(e, "ICE_WARDEN") && !Is(e, "FORGE_DRAGON"))) return "";
+  const auto& id = NextMove(e).id;
+  if (const auto* party = PartyCounterFor(e)) {
+    if (id == "WARDEN_GUARD") return party->guard_hint.c_str();
+    if (id == "WARDEN_CHARGE") return party->charge_hint.c_str();
+    if (id == "DRAGON_INHALE") return party->inhale_hint.c_str();
+    if (id == "DRAGON_BREATH") return party->breath_hint.c_str();
+  }
+  if (id == "WARDEN_GUARD") return "门兽蓄势，下回合将冲锋";
+  if (id == "WARDEN_CHARGE") return "本回合击破冰盾可阻止冲锋";
+  if (id == "WARDEN_STUMBLE") return "冰盾已破，冲锋落空";
+  if (id == "DRAGON_INHALE") return "火龙吸气，下回合将喷火";
+  if (id == "DRAGON_BREATH") return "本回合打掉 12 生命可打断龙息";
+  if (id == "DRAGON_CHOKE") return "龙息已打断";
+  return "";
+}
 int Threat(const Fight& f, const Enemy& e) {
   return e.Alive() ? HitSize(f, e) * Intent(e).hits : 0;
 }
@@ -415,6 +494,10 @@ string IntentText(const Fight& f, const Enemy& e) {
     if (m.hits > 1) text += "×" + std::to_string(m.hits);
   } else if (m.block)
     text += " 盾" + std::to_string(m.block);
+  if (m.id == "DRAGON_BREATH") {
+    if (const auto* party = PartyCounterFor(e))
+      text += " · 打断 " + std::to_string(e.lost_this_turn) + "/" + std::to_string(party->breath);
+  }
   return text;
 }
 string EnemyStatus(const Enemy& e) {
@@ -443,7 +526,7 @@ int Cost(const Fight& f, Copy c) {
   const auto& def = Def(c.kind);
   return def.cost >= 0 && f.tangled && def.aim != Aim::None ? def.cost + 1 : def.cost;
 }
-bool Legal(const Fight& f, Action a) {
+bool CanSelect(const Fight& f, Action a) {
   if (f.outcome != Outcome::Active) return false;
   if (a.kind == Action::End) return true;
   if (a.kind == Action::Drink) {
@@ -459,10 +542,13 @@ bool Legal(const Fight& f, Action a) {
       std::any_of(f.hand.begin(), f.hand.end(), [](Copy c) { return c.kind == Card::Normality; }))
     return false;
   if (f.hand[a.index].bound && f.bound_played) return false;
-  if (d.cost == 99 || Cost(f, f.hand[a.index]) > f.energy) return false;
+  if (d.cost == 99) return false;
   if (f.smoggy && f.skills_played > 0 && Skill(f.hand[a.index].kind)) return false;
   return d.aim != Aim::Enemy || (a.target >= 0 && a.target < static_cast<int>(f.foes.size()) &&
                                  f.foes[a.target].Alive() && !f.foes[a.target].bursting);
+}
+bool Legal(const Fight& f, Action a) {
+  return CanSelect(f, a) && (a.kind != Action::Play || Cost(f, f.hand[a.index]) <= f.energy);
 }
 bool Apply(Fight& f, Action a, vector<int>* totals) {
   if (totals) totals->clear();

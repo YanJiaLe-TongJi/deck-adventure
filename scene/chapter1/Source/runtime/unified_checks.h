@@ -271,6 +271,7 @@ inline void ChunkChapterScene::CheckJourney() {
     return;
   }
   if (run_.screen==S::Fight && run_.encounter->rank==act::Rank::Boss && !saw_boss_) {
+    if (!battle_->HandReady()) return;
     saw_boss_=true;
     const auto name="boss-"+std::to_string(int(profile_.kind))+".png";
     Capture(name.c_str());

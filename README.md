@@ -5,7 +5,19 @@
 
 本项目融合 **《八方旅人》风格 HD-2D 实景 3D 探索**、**3D 实体羊皮卷作战桌战略规划**、**《杀戮尖塔》式回合制卡组构筑战斗** 与 **离线确定性求解器验证**。
 
-> 三章实景试玩已接入河谷镇、雪岭冰关与矮人熔炉。参见[三章实景运行时与回归手册](docs/THREE_CHAPTER_RUNTIME.md)。新角色、卡牌、敌人、遗物、事件、界面和联机仍按下方扩展入口分工。
+## 下载与启动
+
+在 [GitHub Releases](https://github.com/YanJiaLe-TongJi/deck-adventure/releases/latest) 下载 Windows 便携包，完整解压后双击 `DeckAdventure.exe`。请保留 `Chapters`、`LAN` 和 `chapter-packages.txt` 的相对位置。
+
+- **新的冒险** 从河谷镇出发，依次经过雪岭冰关和矮人熔炉，牌组和遗物随角色过章。
+- **章节选择** 用初始牌组直接进入任一章。探索时连按两次 Esc 结束本局并返回标题，本局进度不会保留。
+- **局域网联机** 打开随包提供的 Windows 客户端，支持 2 到 4 名玩家。每台电脑运行同一个版本。
+- **操作说明** 可随时在标题页查看。菜单支持鼠标点选、方向键或 W/S 移动、Enter 确认和 Esc 返回。
+
+[三章实景运行时与回归手册](docs/THREE_CHAPTER_RUNTIME.md) 记录了直接启动参数、场景检查和发布打包方式。
+
+> **多台 Windows 电脑联机**　每人打开同一份 `DeckAdventureLAN.exe`。房主开房并统一结算，1–3 名队友在局域网直连。见[开房与加入](coop/lan/先读我.txt)和[原生战斗、构建与验证](coop/lan/README.md)。
+> 旧版网页联机保留在 [浏览器版说明](coop/server/README.md)，两版房间使用不同协议。
 
 ---
 
@@ -49,7 +61,7 @@
 | P1 | **新角色 + 武器系统 + 扩展卡池** | 小组成员 | 至少新增第 2 位可选角色、武器装备/切换机制、二/三章新流派卡牌 |
 | P2 | **遗物、药水与章节专属事件** | 小组成员 | 补全第二、三章地标事件、遗物池与风味叙事 |
 | P2 | **局内 UI 精修与音频系统** | 小组成员 | 统一战斗 HUD、卡牌手牌交互动效、地图提示、BGM 与音效 |
-| P3 | **双人局域网（LAN）联机协作** | 小组成员 | 基于现有确定性状态机与指令流扩展双人协作探索与回合制联机战斗 |
+| P3 | **2–4 人互联网联机协作** | 小组成员 | [房间服务与浏览器客户端](coop/server/README.md)支持共同探索、独立奖励、并发出牌与统一回合结算 |
 
 ---
 
@@ -90,10 +102,13 @@ ctest --test-dir build\win32 -C Release --output-on-failure
 
 ### 3. 启动三章试玩
 
-在 Win32 构建目录或 `out/runtime-review/bin/` 运行。程序通过同目录 `chapter-packages.txt` 查找三个外部验收包，详见[三章实景运行手册](docs/THREE_CHAPTER_RUNTIME.md)。
+在 Win32 构建目录运行。程序通过同目录 `chapter-packages.txt` 查找三个外部验收包，详见[三章实景运行手册](docs/THREE_CHAPTER_RUNTIME.md)。
 
 ```powershell
-# 河谷镇 V5 起步，默认无怪，沿北关雪林与封印石扉连续过章
+# 启动标题菜单
+.\DeckAdventure.exe
+
+# 直接进入无怪巡景
 .\DeckAdventure_三章完整试玩版.exe --seed 3
 
 # 三章连续战役

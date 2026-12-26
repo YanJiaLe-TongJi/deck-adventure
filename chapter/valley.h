@@ -10,11 +10,16 @@ void LoadValleyMapFile(const std::filesystem::path& file);
 std::shared_ptr<const exploration::ChapterMapConfig> PreviousStreetMap();
 const Encounter& ValleyEncounter(const string& key);
 const Event& ValleyEvent(const string& key);
+const Monster* FixedMountainSpecies(const string& id);
 const Monster* ValleySpecies(const string& id);
 const vector<Monster>& ValleyMonsters();
+// Empty for ordinary intents. Both the host and local renderer use the same
+// resolved action, including a charge/breath already interrupted this turn.
+const char* BossCounterHint(const Enemy& enemy);
 const vector<Encounter>& ValleyEncounters();
 const vector<Encounter>& TownEncounters();
 const std::map<string, Event>& TownEvents();
+const std::map<string, Event>& MountainEvents();
 const vector<Relic>& TownRelicPool(bool high_tier);
 struct FullIntel {
   string encounter_name;

@@ -31,7 +31,7 @@ std::vector<Vec3> ChapterMapConfig::Road(NodeId from, NodeId to) const {
 ExplorationEngine::ExplorationEngine(std::shared_ptr<const ChapterMapConfig> config,
                                      std::uint64_t seed, std::vector<NodeRuntimePlan> plans,
                                      TravelMode mode)
-    : config_(std::move(config)), plans_(std::move(plans)), mode_(mode), current_(-1),
+    : config_(std::move(config)), seed_(seed), plans_(std::move(plans)), mode_(mode), current_(-1),
       remaining_ap_(0) {
   if (!config_) throw std::invalid_argument("Missing chapter map");
   const auto& c = *config_;
@@ -81,6 +81,11 @@ ExplorationEngine::ExplorationEngine(std::shared_ptr<const ChapterMapConfig> con
     text(n.key);
     text(n.content);
     number(static_cast<int>(n.kind));
+    if (!n.event_pool.empty()) {
+      number(-2);
+      number(static_cast<int>(n.event_pool.size()));
+      for (const auto& id : n.event_pool) text(id);
+    }
   }
   for (const auto& edge : c.edges) {
     number(edge.from);
@@ -359,6 +364,15 @@ void ExplorationEngine::EnterBattle(NodeId encounter, bool chase) {
   phase_ = Phase::kBattle;
   events_.emplace_back(BattleRequestedEvent{ctx});
 }
+const std::string& ExplorationEngine::EventContent(NodeId node) const {
+  const auto& landmark = config_->nodes.at(node);
+  const auto& pool = landmark.event_pool;
+  if (pool.empty()) return landmark.content;
+  // A landmark owns one draw for the whole run. Route order, previews, combat
+  // RNG and each co-op player's private deck cannot change that draw.
+  act::Random local{seed_ ^ ((std::uint64_t(node) + 1) * 0x9e3779b97f4a7c15ULL)};
+  return pool[local.Below(static_cast<int>(pool.size()))];
+}
 bool ExplorationEngine::StepMove(NodeId destination) {
   const int edge = config_->FindEdge(current_, destination);
   if (phase_ != Phase::kExploring || edge < 0 || blocked_[edge] ||
@@ -392,7 +406,7 @@ bool ExplorationEngine::StepMove(NodeId destination) {
   const auto& node = config_->nodes[current_];
   if (node.kind == NodeKind::kEvent) {
     phase_ = Phase::kEvent;
-    events_.emplace_back(LandmarkEvent{current_, node.content});
+    events_.emplace_back(LandmarkEvent{current_, EventContent(current_)});
   } else {
     EnterBattle(current_, false);
   }
@@ -414,7 +428,8 @@ bool ExplorationEngine::StartFeature(int slot) {
   return true;
 }
 void ExplorationEngine::AddActionPoints(int amount) {
-  if (!plans_.empty() && phase_ == Phase::kEvent && amount > 0) remaining_ap_ += amount;
+  // Both town features and fixed chapter events can grant extra travel.
+  if (phase_ == Phase::kEvent && amount > 0) remaining_ap_ += amount;
 }
 void ExplorationEngine::ClearCurrent() {
   phase_ = Phase::kExploring;
