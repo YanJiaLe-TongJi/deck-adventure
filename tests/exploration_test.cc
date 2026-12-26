@@ -105,8 +105,12 @@ void DirectedMoves() {
 void CanyonSeeds() {
   using E = ex::EdgeTraversal;
   const auto cfg = ex::SecondChapterMap();
-  Check(ex::ExplorationEngine(cfg, 3).rules_key() == 14070020332663303126ULL,
-        "canyon rules key remains save-compatible");
+  Check(ex::ExplorationEngine(ex::PreviousCanyonChapterMap(), 3).rules_key() ==
+                14070020332663303126ULL &&
+            ex::ExplorationEngine(ex::FixedCanyonChapterMap(), 3).rules_key() ==
+                698976302620719461ULL &&
+            ex::ExplorationEngine(cfg, 3).rules_key() == 17564247931748523888ULL,
+        "old and new canyon rules remain independently identifiable");
   const std::map<std::string, std::string> tiers{
       {"demon_keep", "main_citadel"}, {"fortress_wall", "main_citadel"},
       {"summit_cavern", "main_citadel"}, {"start", "outpost"},

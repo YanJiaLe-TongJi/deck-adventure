@@ -71,6 +71,7 @@ struct MapNode {
   std::string fortification_tier;
   std::optional<Vec2> map_pin;  // Optional illustrated/war-table pin in the same canvas.
   std::string portal_group;
+  std::vector<std::string> event_pool;  // Empty for a fixed encounter or a town feature.
   Vec3 Anchor() const {
     return {position.x + offset.x, position.y + offset.y, position.z + offset.z};
   }
@@ -122,6 +123,12 @@ std::shared_ptr<const ChapterMapConfig> TownV5ChapterMap();
 std::shared_ptr<const ChapterMapConfig> SecondChapterMap();
 std::shared_ptr<const ChapterMapConfig> LegacyForgeChapterMap();
 std::shared_ptr<const ChapterMapConfig> ThirdChapterMap();
+// Snow and forge campaigns before landmark event rotation.
+std::shared_ptr<const ChapterMapConfig> FixedCanyonChapterMap();
+std::shared_ptr<const ChapterMapConfig> FixedForgeChapterMap();
+// Original encounter tables for replaying existing saves on the same roads.
+std::shared_ptr<const ChapterMapConfig> PreviousCanyonChapterMap();
+std::shared_ptr<const ChapterMapConfig> PreviousForgeChapterMap();
 
 struct BattleLaunchContext {
   NodeId encounter_node, intercept_node;
@@ -182,6 +189,7 @@ class ExplorationEngine {
   std::vector<MapEvent> TakeEvents();
   const ChapterMapConfig& config() const { return *config_; }
   std::shared_ptr<const ChapterMapConfig> shared_config() const { return config_; }
+  const std::string& EventContent(NodeId node) const;
   NodeId current() const { return current_; }
   int remaining_ap() const { return remaining_ap_; }
   int overtime_steps() const { return overtime_; }
@@ -209,6 +217,7 @@ class ExplorationEngine {
   void EnterBattle(NodeId encounter, bool chase);
   void ClearCurrent();
   std::shared_ptr<const ChapterMapConfig> config_;
+  std::uint64_t seed_;
   // Edge incidence for scouting and zone validation. Movement filters direction.
   std::vector<std::vector<std::pair<NodeId, int>>> adjacent_;
   bool has_directed_edges_ = false, has_transfers_ = false;

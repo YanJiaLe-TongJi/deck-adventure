@@ -226,7 +226,9 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
     for (const auto& candidate :
          {exploration::FirstChapterMap(), PreviousStreetMap(), exploration::LegacyFirstChapterMap(),
           exploration::TownChapterMap(), exploration::TownV5ChapterMap(), exploration::SecondChapterMap(),
-          exploration::LegacyForgeChapterMap(), exploration::ThirdChapterMap()}) {
+          exploration::ThirdChapterMap(), exploration::FixedCanyonChapterMap(),
+          exploration::FixedForgeChapterMap(), exploration::PreviousCanyonChapterMap(),
+          exploration::PreviousForgeChapterMap(), exploration::LegacyForgeChapterMap()}) {
       if (candidate->id != id) continue;
       map = candidate;
       // Art revisions share a stable campaign ID. The recorded key selects the graph.
@@ -256,7 +258,8 @@ static bool ReadLog(std::istream& in, Run& final, string& error, bool checkpoint
     if (version == 4 && key != Fingerprint(r)) {
       for (const auto& candidate :
            {PreviousStreetMap(), exploration::LegacyFirstChapterMap(),
-            exploration::FirstChapterMap(), exploration::SecondChapterMap()}) {
+            exploration::FirstChapterMap(), exploration::PreviousCanyonChapterMap(),
+            exploration::SecondChapterMap()}) {
         r = StartValley(seed, ascension, candidate);
         if (key == Fingerprint(r)) break;
       }

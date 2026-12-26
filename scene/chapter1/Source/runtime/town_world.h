@@ -4,6 +4,7 @@
 
 #include "blockade_obj.h"
 #include "backdrop_card_layer.h"
+#include "battle_positions.h"
 #include "chapter_nav.h"
 #include "canyon_walk_surface.h"
 #include "chunk_streamer.h"
@@ -833,14 +834,16 @@ class CanyonWorld {
   }
 
   Vec3 Hero(Vec3 p, float yaw, float lean, int row, int frame,
-            const std::optional<exploration::presentation::SlideFrame>& slide, float tilt = 0) {
+            const std::optional<exploration::presentation::SlideFrame>& slide, float tilt = 0,
+            float stage_scale = 1.f) {
     using namespace exploration::presentation;
     using_zipline_atlas_=slide && zipline_atlas_;
     bool mirror=false;
     hanger_->setVisible(bool(slide));
     grip_->setVisible(bool(slide));
     trails_->setVisible(slide && slide->speed_norm>.25f);
-    hero_->setScaleY(slide ? 1-.12f*slide->landing : 1.f);
+    hero_->setScaleX(stage_scale);
+    hero_->setScaleY(slide ? 1-.12f*slide->landing : stage_scale);
     Vec3 attached_grip;
     if (slide) {
       const Vec3 dir=wartable::Vec(slide->tangent).getNormalized();
@@ -900,28 +903,57 @@ class CanyonWorld {
     Pose(pursuer_, p, yaw, lean);
   }
   void HidePursuer() const { if (pursuer_) pursuer_->setVisible(false); }
+  wartable::Position StageFoot(wartable::Position p) const {
+    p.y += mechanisms_.BridgeOffset(p).value_or(0.f);
+    return p;
+  }
+  // Blockades are generated from the run seed, after the authored terrain.
+  // Hide only the foreground meshes crossing the camera-to-actor corridors.
+  // The gate, navigation and encounter rules remain in force.
+  void FrameBarriers(const BattlePlacement* stage, size_t count, Vec3 eye) {
+    for (const auto& barrier : barriers_) {
+      bool visible = true;
+      if (stage) {
+        const auto center = wartable::Vec(barrier.gate.foot) + Vec3(0, .6f, 0);
+        const float radius = barrier.gate.half_width + 1.35f * stage->scale;
+        for (size_t i = 0; i <= count; ++i) {
+          const auto ray = wartable::Vec(stage->feet[i]) + Vec3(0, stage->scale, 0) - eye;
+          const float t = std::clamp((center - eye).dot(ray) / ray.lengthSquared(), 0.f, 1.f);
+          if ((eye + ray * t).distanceSquared(center) < radius * radius) {
+            visible = false;
+            break;
+          }
+        }
+      }
+      barrier.model->setVisible(visible);
+    }
+  }
   const std::vector<wartable::Position>& Foes(const act::Fight& fight, int node, Vec3 hero,
-                                              const TownCameraPose& pose) {
-    if (foes_.size() != fight.foes.size()) {
+                                              const TownCameraPose& pose,
+                                              const BattlePlacement* stage) {
+    if (foes_.size() != fight.foes.size() || stage != foe_stage_) {
       HideFoes();
-      foe_feet_ = ground_.BattleLine(node, wartable::Pos(hero), wartable::Pos(pose.Right()),
-                                     fight.foes.size());
+      foe_stage_ = stage;
+      if (stage)
+        foe_feet_.resize(fight.foes.size());
+      else
+        foe_feet_ = ground_.BattleLine(node, wartable::Pos(hero), wartable::Pos(pose.Right()),
+                                       fight.foes.size());
       for (size_t i = 0; i < fight.foes.size(); ++i) {
         const auto& id = fight.foes[i].model->id;
         auto& model = foe_pool_[{id, i}];
         if (!model) {
           auto* image = OptionalPixelTexture("Assets/enemies/" + id + ".png");
           model = Actor(image ? image : foe_image_, {1, .94f, .89f, 1}).root;
-          if (id == "VALLEY_SPIDER")
-            model->setScale(.65f);
-          else if (id != "VALLEY_BARLOK")
-            model->setScale(.84f);
         }
+        const float size = id == "VALLEY_SPIDER" ? .65f : id == "VALLEY_BARLOK" ? 1.f : .84f;
+        model->setScale(size * (stage ? stage->scale : 1.f));
         foes_.push_back(model);
       }
     }
     std::array<Vec4, 3> shadows{};
     for (size_t i = 0; i < foes_.size(); ++i) {
+      if (stage) foe_feet_[i] = StageFoot(stage->feet[i + 1]);
       const auto p = wartable::Vec(foe_feet_[i]);
       auto* foe = foes_[i];
       foe->setVisible(fight.foes[i].Alive());
@@ -933,11 +965,13 @@ class CanyonWorld {
     renderer_->Contacts(shadows);
     return foe_feet_;
   }
+  float FoeScale(size_t index) const { return foes_.at(index)->getScaleY(); }
   void HideFoes() {
     if (!foes_.empty()) renderer_->Contacts({});
     for (auto* foe : foes_) foe->setVisible(false);
     foes_.clear();
     foe_feet_.clear();
+    foe_stage_ = nullptr;
   }
   MinecartRig& Carts() { return carts_; }
   ChapterPassage& Passage() { return passage_; }
@@ -1022,12 +1056,21 @@ class CanyonWorld {
     grip_->setVisible(false);
     trails_->setVisible(false);
   }
-  struct Barrier { int from; canyon_mesh::WalkSurface::Gate gate; std::string reason; };
+  struct Barrier {
+    int from;
+    canyon_mesh::WalkSurface::Gate gate;
+    std::string reason;
+    Node* model;
+  };
   void AddBlockade(const exploration::BlockedBoundaryPortal& portal, canyon_mesh::WalkSurface::Gate gate) {
     using namespace wartable;
     const Vec3 p=Vec(gate.foot), f=Vec(gate.direction);
     if (f.lengthSquared()<.001f) return;
-    barriers_.push_back({portal.open_node,gate,portal.reason});
+    auto& chunk = draws_[streamer_.ChunkFor(portal.open_node)];
+    auto* model = Node::create();
+    model->setCameraMask(kWorld);
+    chunk.root->addChild(model);
+    barriers_.push_back({portal.open_node,gate,portal.reason,model});
     const Vec3 side(f.z,0,-f.x);
     const float w=gate.half_width;
     Geometry wood, metal;
@@ -1043,8 +1086,7 @@ class CanyonWorld {
         v.p=Pos(p+side*v.p.x+Vec3(0,v.p.y,0)+f*v.p.z);
         v.n=Pos(side*v.n.x+Vec3(0,v.n.y,0)+f*v.n.z);
       }
-      auto& chunk=draws_[streamer_.ChunkFor(portal.open_node)];
-      renderer_->Make(chunk.root, g.tris, CanyonTexture(material, true), kind, tint, false, true,
+      renderer_->Make(model, g.tris, CanyonTexture(material, true), kind, tint, false, true,
                       &chunk);
     };
     fit(wood, CanyonRenderer::Ground, profile_.Forge() ? "rail_tie.png" : "cliff_timber.png",
@@ -1116,6 +1158,7 @@ class CanyonWorld {
   Node *hero_, *hanger_, *grip_, *trails_;
   Node* pursuer_ = nullptr;
   std::map<std::pair<std::string, size_t>, Node*> foe_pool_;
+  const BattlePlacement* foe_stage_ = nullptr;
   std::vector<wartable::Position> foe_feet_;
   std::vector<Node*> foes_;
 };

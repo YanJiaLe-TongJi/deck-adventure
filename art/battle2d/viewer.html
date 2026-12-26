@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战场与动作图鉴 · 卡组构筑冒险</title>
+<style>
+:root{color-scheme:dark;--bg:#121116;--paper:#f3e4c3;--gold:#fac476;--border:#453745;--soft:#bcadb1;--panel:#211d25;--ink:#1f1511;--muted:#94888d}
+*{box-sizing:border-box}body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 17% 0%,#33232a 0,transparent 51%),var(--bg);min-height:100vh;font:14px/1.55 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif}
+main{max-width:min(1440px,calc(160vh + 14px));margin:auto;padding:22px clamp(16px,3vw,44px) 18px}
+h1,h2,h3,p{margin:0}header,nav,.tools,.heading,.line,.navloc,.foot,.track,.title{display:flex;align-items:center}
+header,.line,.tools,.foot,.heading{justify-content:space-between}header{margin:0 0 21px;gap:12px}
+h1{font-size:clamp(21px,2.1vw,31px);font-weight:800;letter-spacing:.06em;font-family:'STZhongsong','SimSun',serif}
+.title{gap:14px}.title svg{color:var(--gold);width:38px;filter:drop-shadow(2px 3px #0d0b10)}
+.brand{font-size:12px;color:var(--gold);letter-spacing:.28em;font-weight:bold}.facts{font-size:13px;color:var(--soft);white-space:nowrap}.facts b{font: bold 18px Consolas,monospace;color:var(--gold);margin:0 3px 0 13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,344px);gap:22px}
+section,aside,.plate{min-width:0}.plate{position:relative;box-shadow:0 4px 0 #08080b,0 12px 34px #0004;isolation:isolate}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.plate:after{content:"";inset:0;position:absolute;box-shadow:inset 0 0 0 1px #f8d19775,inset 0 0 0 5px #1e162250;pointer-events:none}
+.plate:before{content:"";position:absolute;bottom:0;left:0;right:0;height:25%;background:linear-gradient(transparent,#100c12c9);pointer-events:none}
+.legend{position:absolute;text-align:center;transform:translateX(-50%);top:72%;white-space:nowrap;color:#ffefc9;text-shadow:1px 2px #130d14,0 0 5px #000;font-weight:700;font-size:clamp(12px,1.2vw,17px)}
+.legend i{font:12px/1.5 'Microsoft YaHei UI',sans-serif;font-style:normal;color:var(--gold);padding:2px 10px;background:#171019df;border:1px solid #d1a16965;display:table;margin:6px auto 0}
+#hero{left:26%}#enemy{left:74%}.loc{position:absolute;left:3%;top:5%;padding:6px 18px 9px 14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));background:#140f1ac9;border-left:3px solid var(--gold)}
+.loc small{color:var(--gold);font:bold 11px/1.5 Consolas,'Microsoft YaHei UI',sans-serif;letter-spacing:.16em}.loc strong{display:block;font:bold clamp(15px,1.54vw,23px)/1.5 'STZhongsong','SimSun',serif;letter-spacing:.05em}
+button,select{font:inherit;background:#2b2630;color:inherit;padding:8px 11px;border:1px solid #50414e;cursor:pointer;border-radius:3px;transition:background .12s,color .12s,border-color .12s}
+button:hover,select:hover{background:#3f3240;border-color:#ad8260}button:focus-visible,select:focus-visible{outline:2px solid #ffdd95;outline-offset:2px}
+button[aria-pressed=true],button.primary{background:var(--gold);border-color:#ffdb9d;color:var(--ink);font-weight:bold}
+aside{display:flex;flex-direction:column;gap:clamp(15px,1.45vw,23px)}
+.box{border-top:1px solid var(--border);padding-top:14px}.box:first-child{border-top:0;padding-top:0}
+h2,h3{font-size:15px;letter-spacing:.08em}.heading{margin-bottom:10px}.heading small,.line small,.foot{font-size:12px;color:var(--soft)}
+.heading h2:before,.tools h3:before{content:"";background:var(--gold);width:7px;height:7px;display:inline-block;transform:rotate(45deg);margin:0 10px 2px 2px}
+nav{gap:5px;margin-bottom:8px}nav button{flex:1;padding:7px 1px;font-size:13px;white-space:nowrap}
+.navloc{gap:6px}.navloc button{width:38px;height:38px;padding:0;font:20px Consolas,monospace}.navloc select{min-width:0;flex:1;padding:6px;min-height:38px}
+#cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#cast.mountain{grid-template-columns:repeat(3,minmax(0,1fr))}
+#cast.mountain canvas{max-width:92px;margin:auto}
+#cast button[hidden]{display:none}
+#cast button{padding:0 0 5px;background:linear-gradient(135deg,#302935,#211c24);font-size:12px;position:relative;color:#d8ccca;white-space:nowrap}
+#cast button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:linear-gradient(#69402e,#35232a);box-shadow:inset 0 0 0 2px #1c131a}
+#cast button:hover{border-color:var(--gold)}
+#cast canvas{margin-bottom:1px}
+#moves{display:flex;gap:6px}#moves button{flex:1;padding:7px 0}
+#both{width:100%;margin-top:7px}.line{gap:4px;margin-top:13px}#selection{font-weight:bold;color:var(--gold)}#action{font-size:13px;color:var(--soft)}
+.tools{margin:22px 0 11px;gap:9px;flex-wrap:wrap}.track{gap:6px}
+.track button,.track select{padding:5px 11px}.track button{min-width:37px}.track .primary{min-width:71px}
+#counter{font:14px Consolas,monospace;color:var(--soft);margin-left:9px}
+#strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#strip button{position:relative;margin:0;background:linear-gradient(#292430,#1f1b25);padding:1px;min-width:0;color:#968791;border-color:#3e3342;overflow:hidden}
+#strip button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(#443339,#2a2229);color:var(--gold);box-shadow:0 2px var(--gold)}
+#strip button:hover{border-color:#edb475}
+#strip span{position:absolute;top:3px;left:6px;font:bold 11px Consolas,monospace}
+.foot{margin-top:15px;gap:10px;flex-wrap:wrap;color:#a598a4}.foot b{color:#cdbbaa;font-weight:500}
+@media(min-width:1000px) and (max-height:820px){main{padding-top:13px;padding-bottom:10px}header{margin-bottom:13px}aside{gap:14px}.box{padding-top:12px}.tools{margin-top:14px}.foot{margin-top:11px}}
+@media(max-width:940px){main{max-width:780px}.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box:nth-child(2){grid-column:1;grid-row:1/3;border:none;padding-top:0}.box:first-child{grid-column:2}.box:last-child{grid-column:2}.facts{display:none}}
+@media(max-width:590px){main{padding:12px}header{margin-bottom:12px}.legend{font-size:11px}.legend i{margin-top:2px;font-size:10px;padding:0 5px}.loc{padding:1px 7px}.loc small{font-size:9px}.loc strong{font-size:13px}.track button,.track select{padding:5px 8px}.track .primary{min-width:54px}aside{display:flex}#strip{gap:2px}#strip span{font-size:9px;left:2px;top:0}#cast canvas{max-width:90px;margin:auto}.foot{font-size:11px}#counter{font-size:12px}}
+</style></head>
+<body><main>
+<header><div class="title">
+<svg viewBox="0 0 32 40" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 1h6v4h3v19h5v-3h4v7h-3v3h-9v4h2v4H11v-4h2v-4H4v-3H1v-7h4v3h5V5h3z" fill="#6b4024"/><path d="M14 1h4v3h3v21H11V4h3z" fill="#ffe6ae"/><path d="M16 5h3v19h-3z" fill="#bf7755"/><path d="M2 21h3v4h22v-4h3v6h-3v2H5v-2H2zM14 29h4v9h-4zM12 36h8v3h-8z"/><path d="M14 24h4v5h-4z" fill="#8a2523"/></svg>
+<div><div class="brand">卡组构筑冒险</div><h1>战场与动作图鉴</h1></div></div>
+<div class="facts"><b id="nPlaces"></b> 处战场 <b id="nFoes"></b> 种敌人 <b id="nFrames"></b> 帧动作</div></header>
+<div class="layout">
+<section>
+<div class="plate">
+<canvas id="screen" width="960" height="540" aria-label="战斗动画预览"></canvas>
+<div class="loc"><small id="area"></small><strong id="place"></strong></div>
+<div class="legend" id="hero">旅行剑士<i id="heroPose">待机</i></div>
+<div class="legend" id="enemy"><span id="foeName"></span><i id="foePose">待机</i></div>
+</div>
+<div class="tools"><div><h3 style="display:inline" id="clipName">动作拆帧</h3><span id="counter"></span></div>
+<div class="track"><button id="back" aria-label="上一帧" title="上一帧">◀</button><button id="play" class="primary">暂停</button><button id="next" aria-label="下一帧" title="下一帧">▶</button>
+<select id="rate" aria-label="播放速度"><option value="0.25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>原速</option></select></div></div>
+<div id="strip" aria-label="点击查看单帧"></div>
+<div class="foot"><span><b>空格</b> 播放或暂停　 <b>← →</b> 逐帧查看</span><span>原始像素图集　192 × 192 像素 / 帧</span></div>
+</section>
+<aside>
+<div class="box"><div class="heading"><h2>战场</h2><small id="position"></small></div>
+<nav id="chapters" aria-label="选择章节"><button>河谷镇</button><button>雪岭冰关</button><button>熔炉地窟</button></nav>
+<div class="navloc"><button id="prevPlace" aria-label="上一处战场">‹</button><select id="location" aria-label="地点"></select><button id="nextPlace" aria-label="下一处战场">›</button></div></div>
+<div class="box"><div class="heading"><h2>本章角色</h2><small>选择角色查看动作</small></div>
+<div id="cast"></div><div class="line"><span id="selection"></span><span id="action"></span></div></div>
+<div class="box"><div class="heading"><h2>动作</h2><small id="clock"></small></div>
+<div id="moves"><button>待机</button><button>攻击</button><button>受击</button></div>
+<button id="both">双方交手</button></div>
+</aside></div>
+</main>
+<script>
+const art=/*@ART*/null;
+const $=id=>document.getElementById(id), names=['河谷镇','雪岭冰关','矮人熔炉地窟'];
+const shorts=art.actors.map((a,i)=>a.short||['剑士','劫掠者','巡逻兵','铁卫','毒蛛','投掷手','号角手'][i]||a.name);
+const titles=['待机','攻击','受击'], times=[1200,400,320], board=$('screen').getContext('2d');
+const imgs=new Map(), num=n=>String(n).padStart(2,'0');
+function picture(item){if(!imgs.has(item)){const im=new Image();im.src=item.src;imgs.set(item,im)}return imgs.get(item)}
+const ready=im=>im.complete&&im.naturalWidth!==0;
+function select(el,yes){const key='aria-pressed';if(el.getAttribute(key)!==String(yes))el.setAttribute(key,yes)}
+function label(id,text){if($(id).textContent!==text)$(id).textContent=text}
+function button(parent,w,h,text,click){
+ const b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('span');
+ c.width=w;c.height=h;c.setAttribute('aria-hidden','true');s.textContent=text;b.append(c,s);b.onclick=click;$(parent).append(b);
+ return b
+}
+let chapter=0,locationId=5,foe=7,subject=7,mode=3,running=true,playhead=0,last=0,lastStrip='',row=0,current=0;
+function destination(ch,id){
+ chapter=ch;locationId=id;const choices=art.chapters[ch],node=choices[id];picture(node);
+ [...$('chapters').children].forEach((b,i)=>select(b,i===ch));
+ $('location').replaceChildren(...choices.map((place,i)=>new Option(place.name,String(i),false,i===id)));
+ label('place',node.name);label('area','第'+'一二三'[ch]+'章  /  '+names[ch]);label('position',num(id+1)+' / '+choices.length);
+}
+function switchChapter(i,actor=art.bosses[i].actor){
+ destination(i,art.bosses[i].location);
+ $('cast').classList.toggle('mountain',i!==0);
+ [...$('cast').children].forEach((b,j)=>b.hidden=j!==0&&art.actors[j].chapter!==i);
+ foe=art.bosses[i].actor;
+ cast(actor)
+}
+[...$('chapters').children].forEach((b,i)=>b.onclick=()=>switchChapter(i));
+$('location').onchange=e=>destination(chapter,+e.target.value);
+function jump(delta){const n=art.chapters[chapter].length;destination(chapter,(locationId+delta+n)%n)}
+$('prevPlace').onclick=()=>jump(-1);$('nextPlace').onclick=()=>jump(1);
+function cast(i){
+ subject=i;if(i)foe=i;
+ label('foeName',art.actors[foe].name);label('selection',art.actors[i].name);label('action',art.actors[i].skill);
+ [...$('cast').children].forEach((b,j)=>select(b,j===subject));
+ start(mode);
+}
+function playing(on){running=on;label('play',on?'暂停':'播放');last=performance.now()}
+function start(what){
+ mode=what;playhead=0;playing(true);
+ [...$('moves').children,$('both')].forEach((b,i)=>select(b,i===mode));
+ label('clock',mode===3?'轮流演示':(times[mode]/1000).toFixed(2)+' 秒 / 轮');
+}
+function still(r,f){start(r);playing(false);playhead=(f+.5)*times[r]/8;paint()}
+function step(by){still(row,(current+by+8)%8)}
+function toggle(){playing(!running)}
+$('play').onclick=toggle;$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+[...$('moves').children,$('both')].forEach((b,i)=>b.onclick=()=>start(i));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+ if(e.code==='Space')toggle();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else return;e.preventDefault()
+});
+function cell(ctx,id,r,f,x,y,scale){
+ const im=picture(art.actors[id]);if(!ready(im))return;
+ ctx.imageSmoothingEnabled=false;const size=Math.round(192*scale);
+ ctx.drawImage(im,192*f,192*r,192,192,Math.round(x-96*scale),Math.round(y-160*scale),size,size)
+}
+function drawStrip(){
+ const key=subject+':'+row;
+ if(key!==lastStrip){
+   lastStrip=key;label('clipName',shorts[subject]+' · '+titles[row]);
+   [...$('strip').children].forEach((b,i)=>{
+     const ctx=b.firstChild.getContext('2d');ctx.clearRect(0,0,192,170);cell(ctx,subject,row,i,96,158,1)
+   });
+ }
+ [...$('strip').children].forEach((b,i)=>select(b,i===current));label('counter',num(current+1)+' / 08')
+}
+function pose(id,t){
+ if(mode<3&&subject===id)return [mode,Math.floor(t*8/times[mode])];
+ if(mode===3){
+  const first=subject===id,attack=t-(first?600:1760),hurt=t-(first?1895:735);
+  if(attack>=0&&attack<400)return[1,Math.floor(attack/50)];
+  if(hurt>=0&&hurt<320)return[2,Math.floor(hurt/40)];
+ }
+ return [0,Math.floor(((t+(id?300:0))%1200)/150)]
+}
+function paint(){
+ const bg=picture(art.chapters[chapter][locationId]);if(!ready(bg))return;
+ board.imageSmoothingEnabled=false;board.drawImage(bg,0,0,960,540);
+ const dragon=art.actors[foe].id==='FORGE_DRAGON';
+ const warden=art.actors[foe].id==='ICE_WARDEN';
+ if(warden){
+   board.fillStyle='#0611362a';board.fillRect(0,0,960,540);
+   const haze=board.createRadialGradient(710,248,30,710,248,241);
+   haze.addColorStop(0,'#7ce7ffb9');haze.addColorStop(1,'#0b61ad00');
+   board.fillStyle=haze;board.fillRect(465,0,495,490);
+   for(let i=0;i<53;i++){
+     const t=(playhead/1000*(.27+i%6*.037)+i*.647)%1;
+     const x=Math.round((485+i*.414%1*415+17*Math.sin(6*t+i))/2)*2;
+     const y=Math.round((350-t*(53+i*91%221))/2)*2;
+     board.globalAlpha=.86*Math.sin(t*Math.PI);board.fillStyle='#a5edff';
+     board.fillRect(x,y,2,4);
+     if(i%5===0)board.fillRect(x-2,y+1,6,2);
+   }
+   board.globalAlpha=1;
+ }
+ if(dragon){
+   board.fillStyle='#09030f30';board.fillRect(0,0,960,540);
+   const back=board.createRadialGradient(719,231,16,719,231,243);
+   back.addColorStop(0,'#ff8112c9');back.addColorStop(.7,'#fa451344');back.addColorStop(1,'#ff270000');
+   board.fillStyle=back;board.fillRect(470,0,490,490);
+   for(let i=1;i<=60;i++){
+     const t=(playhead/800*(.2+i%7*.052)+i*.619)%1;
+     const x=710+((i*.371)%1-.5)*450-t*53+9*Math.sin(i+t*9);
+     const y=355-t*(38+i*31%290);
+     board.globalAlpha=Math.sin(t*Math.PI);
+     board.fillStyle=i%3?'#ff9729':'#ffe270';board.fillRect(2*Math.round(x/2),2*Math.round(y/2),i%2?2:4,4)
+   }
+   board.globalAlpha=1;
+ }
+ for(const id of [0,foe]){
+   const [r,f]=pose(id,playhead),actor=art.actors[id];
+   const boss=id===art.bosses[chapter].actor, width=boss?280:210,height=boss?242:205;
+   const x=id?710:250,y=350,scale=dragon&&id?2.02:warden&&id?1.77:id?(id===4?1.48:Math.min(2.08,width/actor.w,height/actor.h)):1.86;
+   for(const a of [1,.76,.51]){
+    board.beginPath();board.ellipse(x,y-1,a*actor.w*scale*.45,11*a,0,0,2*Math.PI);
+    board.fillStyle='#190c144f';board.fill()
+   }
+   cell(board,id,r,f,x,y,scale);label(id?'foePose':'heroPose',r===1?actor.skill:titles[r]);
+   if(subject===id){row=r;current=f}
+ }
+ drawStrip()
+}
+function tick(now){
+ if(running)playhead=(playhead+Math.max(0,Math.min(100,now-last))*Number($('rate').value))%(mode===3?2640:times[mode]);
+ last=now;paint();requestAnimationFrame(tick)
+}
+async function init(){
+ label('nPlaces',art.chapters.flat().length);label('nFoes',art.actors.length-1);label('nFrames',art.actors.length*24);
+ await Promise.all(art.actors.map(actor=>picture(actor).decode()));
+ art.actors.forEach((actor,i)=>{
+   const b=button('cast',120,101,shorts[i],()=>cast(i));b.title=actor.name;
+   cell(b.firstChild.getContext('2d'),i,0,0,60,99,Math.min(94/actor.h,111/actor.w));
+ });
+ for(let i=0;i<8;i++)button('strip',192,170,num(i+1),()=>still(row,i));
+ const direct=()=>{const i=art.actors.findIndex(a=>a.id===location.hash.slice(1));if(i>0)switchChapter(art.actors[i].chapter,i);else switchChapter(1)};
+ addEventListener('hashchange',direct);direct();await picture(art.chapters[chapter][locationId]).decode();paint();requestAnimationFrame(tick)
+}
+init();
+</script></body></html>

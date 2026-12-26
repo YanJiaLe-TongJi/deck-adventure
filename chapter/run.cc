@@ -1,6 +1,6 @@
 #include <stdexcept>
 
-#include "chapter/model.h"
+#include "chapter/combat_flow.h"
 #include "chapter/valley.h"
 
 namespace act {
@@ -374,7 +374,7 @@ bool Travel(Run& r, int column) {
     } else if (engine.phase() == exploration::Phase::kEvent) {
       r.actual = Room::Unknown;
       r.encounter = nullptr;
-      r.event = &ValleyEvent(engine.config().nodes[column].content);
+      r.event = &ValleyEvent(engine.EventContent(column));
       r.used_events.push_back(r.event->name);
       r.screen = S::Event;
       r.event_page = 0;
@@ -429,6 +429,10 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   }
   if (r.fight.outcome != Outcome::Won) return true;
   if (InValley(r)) r.exploration->ResolveBattle(true);
+  flow::GrantVictory(r);
+  return true;
+}
+void flow::GrantVictory(Run& r) {
   ++r.battles;
   const int healed = std::min(6, r.player.max_hp - r.player.hp);
   r.loot = {};
@@ -439,23 +443,28 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
     if (InValley(r) && r.exploration->chase_victory_bonus())
       r.loot.gold += r.exploration->config().chase_bonus_gold;
     r.player.gold += r.loot.gold;
-    r.last = "首领已击败，获得 " + std::to_string(r.loot.gold) + " 金。选牌后前往下一章。";
+    if (InValley(r) && r.encounter->id == "forge_dragon")
+      r.last = "烬冠火龙已被击败，获得 " + std::to_string(r.loot.gold) + " 金。选牌后完成冒险。";
+    else if (InValley(r) && r.encounter->id == "ice_warden")
+      r.last = "霜牙门兽倒下，熔炉大门开启。获得 " + std::to_string(r.loot.gold) + " 金。";
+    else
+      r.last = "首领已击败，获得 " + std::to_string(r.loot.gold) + " 金。选牌后前往下一章。";
     if (InValley(r) && r.exploration->chase_victory_bonus()) r.last += " 已发放破城追击赏金。";
     if (InTown(r)) GiveTownRelic(r, true);
     Draft(r, Source::Boss);
     r.screen = S::Reward;
-    return true;
+    return;
   }
   if (r.encounter->rank == Rank::Boss) {
     if (r.second_boss && r.boss != r.second_boss) {
       r.boss = r.second_boss;
       r.screen = S::Map;
       r.last = "第一位首领已击败，前往最后的首领。";
-      return true;
+      return;
     }
     r.screen = S::Won;
     r.last = "击败了" + r.boss->name;
-    return true;
+    return;
   }
   const bool elite = r.encounter->rank == Rank::Elite;
   int minimum = LootGold(r, elite ? 35 : 10), maximum = LootGold(r, elite ? 45 : 20);
@@ -488,7 +497,6 @@ bool CombatAction(Run& r, Action action, vector<int>* enemy_damage) {
   }
   Draft(r, elite ? Source::Elite : Source::Normal);
   r.screen = S::Reward;
-  return true;
 }
 vector<Choice> Choices(const Run& r) {
   const auto leave = Choice{"离开", "返回地图", {}};
@@ -772,7 +780,7 @@ bool Choose(Run& r, int i) {
         if (InTown(r)) r.exploration->ScoutRadius(r.exploration->current(), c.n);
         break;
       case E::ActionPoints:
-        if (InTown(r)) r.exploration->AddActionPoints(c.n);
+        if (InValley(r)) r.exploration->AddActionPoints(c.n);
         break;
     }
   }

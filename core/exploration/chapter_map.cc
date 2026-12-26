@@ -3,6 +3,7 @@
 #include <iterator>
 #include <limits>
 #include <map>
+#include <set>
 #include <stdexcept>
 
 #include "core/exploration/exploration.h"
@@ -85,6 +86,7 @@ ChapterMapConfig ParseChapterMap(std::string_view json) {
                                               {"EVENT", NodeKind::kEvent},
                                               {"BOSS", NodeKind::kBoss}};
   std::map<std::string, NodeId> ids;
+  std::set<std::string> pooled_events;
   for (const auto& n : nodes.GetArray()) {
     auto kind = kinds.find(Text(n, "kind"));
     if (kind == kinds.end()) throw std::invalid_argument("Unknown landmark kind");
@@ -96,6 +98,20 @@ ChapterMapConfig ParseChapterMap(std::string_view json) {
                  Position(Field(n, "offset"))};
     node.fortification_tier = OptionalText(n, "fortification_tier");
     node.portal_group = OptionalText(n, "portal_group");
+    if (n.HasMember("event_pool")) {
+      const auto& pool = n["event_pool"];
+      if (node.kind != NodeKind::kEvent || !pool.IsArray() || pool.Size() < 2)
+        throw std::invalid_argument("Invalid event pool: " + node.key);
+      for (const auto& id : pool.GetArray()) {
+        if (!id.IsString() || !id.GetStringLength() ||
+            !pooled_events.emplace(id.GetString(), id.GetStringLength()).second)
+          throw std::invalid_argument("Invalid or repeated landmark event: " + node.key);
+        node.event_pool.emplace_back(id.GetString(), id.GetStringLength());
+      }
+      if (std::find(node.event_pool.begin(), node.event_pool.end(), node.content) ==
+          node.event_pool.end())
+        throw std::invalid_argument("Missing default event: " + node.key);
+    }
     if (n.HasMember("map_pin")) {
       const auto pin = Point(n["map_pin"]);
       if (pin.x < 0 || pin.x > 1536 || pin.y < 0 || pin.y > 1024)
@@ -239,6 +255,53 @@ std::shared_ptr<const ChapterMapConfig> ThirdChapterMap() {
   static const auto map = std::make_shared<const ChapterMapConfig>(ParseChapterMap(
 #include "chapter3_forge.inc"
       ));
+  return map;
+}
+namespace {
+std::shared_ptr<const ChapterMapConfig> WithoutEventPools(const ChapterMapConfig& base) {
+  auto copy = std::make_shared<ChapterMapConfig>(base);
+  for (auto& node : copy->nodes) node.event_pool.clear();
+  return copy;
+}
+}  // namespace
+std::shared_ptr<const ChapterMapConfig> FixedCanyonChapterMap() {
+  static const auto map = WithoutEventPools(*SecondChapterMap());
+  return map;
+}
+std::shared_ptr<const ChapterMapConfig> FixedForgeChapterMap() {
+  static const auto map = WithoutEventPools(*ThirdChapterMap());
+  return map;
+}
+std::shared_ptr<const ChapterMapConfig> PreviousCanyonChapterMap() {
+  static const auto map = [] {
+    // The old map predates the snow bestiary. Indexing follows its stable node IDs.
+    static constexpr const char* content[] = {
+        "entrance",     "field_patrol", "ash_raider",     "lost_crate",     "dusty_shrine",
+        "field_patrol", "vanguard",     "bridge_raiders", "vanguard",       "bog_spider",
+        "vanguard",     "lost_crate",   "lost_crate",     "bridge_raiders", "bridge_raiders",
+        "dusty_shrine", "gate_guard",   "gate_guard",     "gate_guard",     "gate_guard",
+        "vanguard",     "dusty_shrine", "gate_guard",     "gate_guard",     "barlok"};
+    auto cfg = std::make_shared<ChapterMapConfig>(*FixedCanyonChapterMap());
+    cfg->boss_visual = "VALLEY_BARLOK";
+    if (cfg->nodes.size() != std::size(content)) throw std::logic_error("Legacy glacier layout");
+    for (size_t i = 0; i < cfg->nodes.size(); ++i) cfg->nodes[i].content = content[i];
+    return cfg;
+  }();
+  return map;
+}
+std::shared_ptr<const ChapterMapConfig> PreviousForgeChapterMap() {
+  static const auto map = [] {
+    // Keep the fixed portal directions and minecart edges of the most recent
+    // traversal graph, but use its original content for pre-dragon saves.
+    const auto& old = *LegacyForgeChapterMap();
+    auto cfg = std::make_shared<ChapterMapConfig>(*FixedForgeChapterMap());
+    cfg->boss_visual = old.boss_visual;
+    for (size_t i = 0; i < cfg->nodes.size(); ++i) {
+      if (old.nodes.at(i).key != cfg->nodes[i].key) throw std::logic_error("Legacy forge layout");
+      cfg->nodes[i].content = old.nodes[i].content;
+    }
+    return cfg;
+  }();
   return map;
 }
 }  // namespace exploration

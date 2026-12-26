@@ -115,6 +115,11 @@ string Powers(const vector<Power>& powers) {
   }
   return Join(list, "、");
 }
+const char* CampaignArea(const string& id) {
+  if (id.rfind("ice_", 0) == 0) return "雪岭冰关";
+  if (id.rfind("forge_", 0) == 0) return "矮人熔炉";
+  return "河谷镇";
+}
 void Enemies() {
   auto monsters = Bestiary();
   monsters.insert(monsters.end(), ValleyMonsters().begin(), ValleyMonsters().end());
@@ -129,7 +134,7 @@ void Enemies() {
       const auto& e = encounters[i];
       for (auto& slot : e.formation)
         if (std::find(slot.begin(), slot.end(), m.id) != slot.end()) {
-          regions.insert(i < legacy_count ? Name(e.region) : "河谷镇");
+          regions.insert(i < legacy_count ? Name(e.region) : CampaignArea(e.id));
           boss |= e.rank == Rank::Boss;
           elite |= e.rank == Rank::Elite;
         }
@@ -173,7 +178,7 @@ void Enemies() {
     const auto& e = encounters[j];
     const char* ranks[]{"初期普通战", "普通战", "精英战", "首领战"};
     Entry("encounters", "enc-" + e.id, e.name, ranks[int(e.rank)],
-          string(j < legacy_count ? Name(e.region) : "河谷镇") + " · " +
+          string(j < legacy_count ? Name(e.region) : CampaignArea(e.id)) + " · " +
               to_string(e.formation.size()) + " 个出场位置");
     int i = 0;
     for (auto& slot : e.formation) {
@@ -265,6 +270,10 @@ void World() {
   }
   for (const auto& [key, event] : TownEvents()) {
     Entry("events", "river-event-" + key, event.name, "河谷镇", event.story);
+    EventPages(event);
+  }
+  for (const auto& [key, event] : MountainEvents()) {
+    Entry("events", "mountain-event-" + key, event.name, CampaignArea(key), event.story);
     EventPages(event);
   }
 }

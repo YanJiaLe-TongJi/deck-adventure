@@ -97,7 +97,11 @@ class MarketScene final : public Scene {
       }
       if (mode_ != Mode::kFight) return false;
       pressed_ = battle_->Hit(t->getLocation());
+      battle_->BeginPointer(pressed_, t->getLocation());
       return pressed_ != 0;
+    };
+    touch->onTouchMoved = [this](Touch* t, Event*) {
+      if (mode_ == Mode::kFight && pressed_) battle_->Hover(t->getLocation());
     };
     touch->onTouchEnded = [this](Touch* t, Event*) {
       if (map_transition_.Active()) return;
@@ -121,11 +125,11 @@ class MarketScene final : public Scene {
         return;
       }
       if (mode_ != Mode::kFight) return;
-      auto hit = battle_->Hit(t->getLocation());
-      if (hit && hit == pressed_) Command(hit);
+      if (const auto hit = battle_->ReleasePointer(run_, t->getLocation(), pressed_)) Command(hit);
       pressed_ = 0;
     };
     touch->onTouchCancelled = [this](Touch*, Event*) {
+      if (mode_ == Mode::kFight) battle_->CancelTarget();
       pressed_ = 0;
       pressed_marker_ = -1;
       map_press_.clear();
@@ -135,7 +139,17 @@ class MarketScene final : public Scene {
     mouse->onMouseMove = [this](EventMouse* e) {
       if (map_transition_.Active()) return;
       const auto point = wartable::MousePoint(*e);
-      overview_->Hover({point.x, point.y});
+      if (mode_ == Mode::kFight) battle_->Hover({point.x, point.y});
+      else overview_->Hover({point.x, point.y});
+    };
+    mouse->onMouseScroll = [this](EventMouse* e) {
+      if (mode_ == Mode::kFight) battle_->Scroll(e->getScrollY());
+    };
+    mouse->onMouseDown = [this](EventMouse* e) {
+      if (mode_ == Mode::kFight && e->getMouseButton() == EventMouse::MouseButton::BUTTON_RIGHT) {
+        pressed_ = 0;
+        battle_->CancelTarget();
+      }
     };
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
     scheduleUpdate();
@@ -526,7 +540,10 @@ class MarketScene final : public Scene {
       if (k == Key::KEY_LEFT_ARROW) Command(BattleStage::kPrev);
       if (k == Key::KEY_RIGHT_ARROW) Command(BattleStage::kNext);
       if (k == Key::KEY_ESCAPE) {
-        if (ScenicCheck()) {
+        if (battle_->Inspecting()) {
+          pressed_ = 0;
+          battle_->CancelTarget();
+        } else if (ScenicCheck()) {
           run_.screen = act::Screen::Map;
           BeginReturn();
         } else if (run_.screen == act::Screen::Lost || run_.stage > 1) {
@@ -805,7 +822,7 @@ class MarketScene final : public Scene {
     battle_->Show(mode_==Mode::kFight);
     if (mode_ == Mode::kFight) {
       const Vec3 foot(feet_.x, tracked_height_, -feet_.y);
-      battle_->Draw(run_, ProjectFoes(), camera_->projectGL(foot).y,
+      battle_->Draw(run_, ProjectFoes(), camera_->projectGL(foot),
                     camera_->projectGL(foot + Vec3(0, kActorHeight, 0)).y);
     }
   }
@@ -824,6 +841,7 @@ class MarketScene final : public Scene {
     keys_.clear();
   }
   void Tick(float dt) {
+    if (mode_ == Mode::kFight) battle_->Advance(dt);
     using Phase = MapTransition::Phase;
     using Cut = MapTransition::Cut;
     while (dt > 0) {
@@ -1058,6 +1076,7 @@ class MarketScene final : public Scene {
           case act::Input::Drink:
             if (action.target>=0) Command(BattleStage::kEnemy+action.target);
             Command(BattleStage::kPotion+action.index);
+            Command(BattleStage::kUsePotion);
             break;
           case act::Input::Option: Command(BattleStage::kChoice+action.index); break;
           default: Need(false,"Unexpected combat action");
@@ -1865,6 +1884,7 @@ class App final : public Application {
                                             (work.bottom - work.top - 64) * 16.f / 9.f}));
     if (!checks_.empty()) width = reel_ ? 960.f : 1920.f;
     if (check_ == ChunkCheck::kForgeReel) width = 1280.f;
+    if (check_ == ChunkCheck::kBattleStaging) width = 1280.f;
     auto context = GLView::getGLContextAttrs();
     context.multisamplingCount = 4;
     GLView::setGLContextAttrs(context);
@@ -1992,10 +2012,18 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
   fs::path assets;
   using market::ChunkCheck;
   auto check = ChunkCheck::kNone;
-  bool reel = false, combat = false, legacy=false;
+  bool reel = false, combat = false, legacy=false, seeded = false;
   int zipline_launch = 0;
   auto seed =
       static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+  // Like the chapter launchers, the double-click preview needs no shell script.
+  if (argc == 1 && (module.stem() == L"BattlePreview" || module.stem() == L"RewardPreview" ||
+                    module.stem() == L"PotionPreview")) {
+    check = module.stem() == L"PotionPreview" ? ChunkCheck::kPotionPreview :
+            module.stem() == L"RewardPreview" ? ChunkCheck::kRewardPreview : ChunkCheck::kBattlePreview;
+    combat = true;
+    seed = 3;
+  }
   try {
     for (int i = 1; i < argc; ++i) {
       const std::wstring option = argv[i];
@@ -2004,7 +2032,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         legacy=option==L"--legacy-town";
         continue;
       }
-      if (option == L"--combat") {
+      if (option == L"--combat" || option == L"--battle-preview" || option == L"--boss-preview") {
+        if (option == L"--battle-preview") check = ChunkCheck::kBattlePreview;
+        if (option == L"--boss-preview") check = ChunkCheck::kBossPreview;
         combat = true;
         continue;
       }
@@ -2015,6 +2045,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       } else if (option == L"--chapter") {
         kind = market::ChapterArgument(value);
         legacy=false;
+      } else if (option == L"--battle-ui-checks" || option == L"--battle-staging-checks") {
+        combat = true;
+        check = option == L"--battle-ui-checks" ? ChunkCheck::kBattleUI : ChunkCheck::kBattleStaging;
+        checks = fs::absolute(value);
       } else if (option==L"--shortcut-checks") {
         check=ChunkCheck::kShortcuts;
         checks=fs::absolute(value);
@@ -2040,6 +2074,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       } else if (option == L"--seed") {
         size_t end = 0;
         seed = std::stoull(value, &end);
+        seeded = true;
         if (value.empty() || value.front() == L'-' || end != value.size())
           throw std::invalid_argument("Expected an unsigned seed");
       } else if (option == L"--smoke" || option == L"--road-checks" || option == L"--seam-checks" ||
@@ -2057,6 +2092,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     // The original TownWalk QA commands explicitly exercise MarketScene.
     if (kind==market::ChapterKind::kRiverTown && !checks.empty() && check==ChunkCheck::kNone)
       legacy=true;
+    if (check == ChunkCheck::kBossPreview && !seeded) seed = 3;
     const auto profile = legacy ? market::LegacyTownProfile() : market::Profile(kind);
     if (check==ChunkCheck::kJourney && !combat)
       throw std::invalid_argument("--journey-checks requires --combat");

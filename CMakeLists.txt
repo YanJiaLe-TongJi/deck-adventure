@@ -74,6 +74,13 @@ endif()
 add_executable(deck_act1 chapter/main.cc)
 target_link_libraries(deck_act1 PRIVATE chapter)
 
+# The cooperative room uses the same campaign library on Windows and on a
+# headless Internet host. No Cocos2d-x or Python headers are needed here.
+add_library(coop_rules STATIC coop/rules/session.cc)
+target_link_libraries(coop_rules PUBLIC chapter)
+add_executable(deck_coop_engine coop/engine/main.cc)
+target_link_libraries(deck_coop_engine PRIVATE coop_rules)
+
 add_library(course_solver STATIC solver/solver.cc)
 target_link_libraries(course_solver PUBLIC battle_core)
 add_executable(deck_solver solver/main.cc)
@@ -144,15 +151,17 @@ if(DECK_BUILD_GAME)
     list(APPEND town_ao_files "${CMAKE_CURRENT_BINARY_DIR}/generated/${asset}")
     configure_file("scene/chapter1/Assets/town/${asset}" "generated/${asset}" COPYONLY)
   endforeach()
+  configure_file(assets/adventure/cards.png generated/cards.png COPYONLY)
+  list(APPEND town_ao_files "${CMAKE_CURRENT_BINARY_DIR}/generated/cards.png")
   set_source_files_properties(scene/chapter1/Source/runtime/town_receiver.rc PROPERTIES
     OBJECT_DEPENDS "${town_ao_files}")
-  add_executable(town_walk WIN32 scene/chapter1/Source/runtime/demo.cc
+  include(scene/battle2d/resources.cmake)
+  add_executable(town_walk WIN32 "${duel_rc}" scene/chapter1/Source/runtime/demo.cc
     scene/chapter1/Source/runtime/town_receiver.rc)
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/chapter-packages.txt"
     "${town_package}\n${canyon_package}\n${forge_package}\n")
-  # The four launchers are identical binaries. Only the executable stem
-  # supplies a default chapter, always overridable by --chapter.
-  foreach(launcher GlacierWalk ForgeWalk DeckAdventure_三章完整试玩版)
+  # The identical launchers use the executable stem for their defaults.
+  foreach(launcher GlacierWalk ForgeWalk DeckAdventure_三章完整试玩版 BattlePreview RewardPreview PotionPreview)
     add_custom_command(TARGET town_walk POST_BUILD
       COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:town_walk>"
         "$<TARGET_FILE_DIR:town_walk>/${launcher}${CMAKE_EXECUTABLE_SUFFIX}" VERBATIM)
@@ -168,6 +177,30 @@ if(DECK_BUILD_GAME)
 endif()
 
 find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_executable(deck_lan_engine EXCLUDE_FROM_ALL coop/engine/main.cc)
+  target_compile_definitions(deck_lan_engine PRIVATE DECK_LAN_NATIVE)
+  target_link_libraries(deck_lan_engine PRIVATE coop_rules)
+  if(DECK_BUILD_GAME)
+    set(lan_src "${PROJECT_SOURCE_DIR}/coop/lan/native")
+    set(town_runtime "${PROJECT_SOURCE_DIR}/scene/chapter1/Source/runtime")
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/lan_encounter.h"
+      COMMAND "${Python3_EXECUTABLE}" "${lan_src}/adapt.py" "${CMAKE_CURRENT_BINARY_DIR}"
+      DEPENDS "${lan_src}/adapt.py" "${town_runtime}/encounter.h"
+        "${town_runtime}/battle_rewards.h" "${town_runtime}/battle_vitals.h" "${town_runtime}/battle_inspector.h"
+        "${town_runtime}/battle_hand.h"
+      VERBATIM)
+    add_executable(deck_lan_battle WIN32 EXCLUDE_FROM_ALL "${duel_rc}"
+      "${lan_src}/main.cc" "${CMAKE_CURRENT_BINARY_DIR}/lan_encounter.h"
+      "${town_runtime}/town_receiver.rc")
+    target_include_directories(deck_lan_battle PRIVATE "${CMAKE_CURRENT_BINARY_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/generated" "${town_runtime}" "${PROJECT_SOURCE_DIR}")
+    target_compile_definitions(deck_lan_battle PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(deck_lan_battle PRIVATE chapter cocos2d winmm shell32)
+    target_link_options(deck_lan_battle PRIVATE /NODEFAULTLIB:LIBCMT)
+    cocos_copy_target_dll(deck_lan_battle)
+  endif()
+endif()
 if(Python3_Interpreter_FOUND)
   add_executable(wiki_catalog tools/wiki_catalog.cc)
   target_link_libraries(wiki_catalog PRIVATE chapter battle_core)
@@ -185,6 +218,22 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(coop_rules_tests coop/rules/session_test.cc)
+  target_link_libraries(coop_rules_tests PRIVATE coop_rules)
+  add_test(NAME coop_rules COMMAND coop_rules_tests)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME coop_protocol COMMAND "${Python3_EXECUTABLE}"
+      "${PROJECT_SOURCE_DIR}/coop/engine/test_protocol.py" "$<TARGET_FILE:deck_coop_engine>")
+    add_test(NAME coop_gateway COMMAND "${Python3_EXECUTABLE}"
+      "${PROJECT_SOURCE_DIR}/coop/server/test_gateway.py" "$<TARGET_FILE:deck_coop_engine>")
+    add_test(NAME coop_lan_transport COMMAND "${CMAKE_COMMAND}" -E env
+      "DECK_COOP_ENGINE=$<TARGET_FILE:deck_coop_engine>"
+      "${Python3_EXECUTABLE}" -B -m unittest coop.lan.net.test_transport)
+    set_tests_properties(coop_lan_transport PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME coop_lan_desktops COMMAND "${Python3_EXECUTABLE}" -B
+      "${PROJECT_SOURCE_DIR}/coop/lan/acceptance/smoke.py" "$<TARGET_FILE:deck_coop_engine>")
+    set_tests_properties(coop_protocol coop_gateway coop_lan_transport coop_lan_desktops PROPERTIES TIMEOUT 120)
+  endif()
   add_executable(surface_speed_tests tests/surface_speed_test.cc)
   target_link_libraries(surface_speed_tests PRIVATE exploration_core)
   add_test(NAME surface_speed_3d COMMAND surface_speed_tests)
@@ -208,6 +257,12 @@ if(BUILD_TESTING)
   add_test(NAME town_survey_validation COMMAND runtime_refinement_tests manifest)
   add_test(NAME town_surface_preflight COMMAND runtime_refinement_tests terrain)
   add_test(NAME battle_intent_layout COMMAND runtime_refinement_tests intents)
+  add_executable(battle_hand_tests tests/battle_hand_test.cc)
+  target_link_libraries(battle_hand_tests PRIVATE chapter)
+  add_test(NAME battle_hand_motion COMMAND battle_hand_tests)
+  add_executable(battle_positions_tests tests/battle_positions_test.cc)
+  target_link_libraries(battle_positions_tests PRIVATE exploration_core)
+  add_test(NAME battle_positions COMMAND battle_positions_tests)
   if(EXISTS "${TOWN_SURVEY_ASSETS}/chapter.json" AND EXISTS "${TOWN_SURVEY_ASSETS}/nodes/town/walk.bin")
     add_test(NAME town_survey_navigation COMMAND runtime_refinement_tests town)
     set_tests_properties(town_survey_navigation PROPERTIES WORKING_DIRECTORY "${TOWN_SURVEY_ASSETS}")
@@ -295,6 +350,9 @@ if(BUILD_TESTING)
         --seed 3 --unified-checks "${PROJECT_SOURCE_DIR}/out/runtime-review/screens/unified-demo")
       add_test(NAME unified_native_shortcuts COMMAND town_walk --seed 3
         --shortcut-checks "${CMAKE_CURRENT_BINARY_DIR}/unified-shortcuts")
+      add_test(NAME battle_ui_native COMMAND town_walk --seed 3
+        --battle-ui-checks "${CMAKE_CURRENT_BINARY_DIR}/battle-ui-checks")
+      set_tests_properties(battle_ui_native PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
       add_test(NAME unified_native_campaign COMMAND town_walk --demo --combat --seed 3
         --journey-checks "${CMAKE_CURRENT_BINARY_DIR}/unified-campaign")
       add_test(NAME town_v5_native_streaming COMMAND town_walk --chapter 1 --seed 3
@@ -385,6 +443,9 @@ if(BUILD_TESTING)
     add_dependencies(landmark_stage_test menu_art)
     add_test(NAME landmark_stage COMMAND landmark_stage_test)
   endif()
+  add_executable(duel_animation_tests coop/lan/scene/formation_test.cc)
+  target_include_directories(duel_animation_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME duel_formation_and_motion COMMAND duel_animation_tests)
   add_executable(chapter_tests tests/chapter_test.cc)
   target_link_libraries(chapter_tests PRIVATE chapter)
   add_test(NAME first_act COMMAND chapter_tests)

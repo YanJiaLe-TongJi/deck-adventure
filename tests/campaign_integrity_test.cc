@@ -160,7 +160,16 @@ void Rules() {
             ex::ExplorationEngine(ex::LegacyFirstChapterMap(), 3).rules_key() ==
                 0xb580beb387e7443cULL &&
             ex::ExplorationEngine(ex::TownChapterMap(), 3).rules_key() == 0xaa085bf9a221d903ULL &&
-            ex::ExplorationEngine(glacier, 3).rules_key() == 0xc342c0f246eb6bd6ULL &&
+            ex::ExplorationEngine(ex::PreviousCanyonChapterMap(), 3).rules_key() ==
+                0xc342c0f246eb6bd6ULL &&
+            ex::ExplorationEngine(ex::PreviousForgeChapterMap(), 3).rules_key() ==
+                7341069232379763149ULL &&
+            ex::ExplorationEngine(ex::FixedCanyonChapterMap(), 3).rules_key() ==
+                698976302620719461ULL &&
+            ex::ExplorationEngine(ex::FixedForgeChapterMap(), 3).rules_key() ==
+                3620323841531508467ULL &&
+            ex::ExplorationEngine(glacier, 3).rules_key() == 17564247931748523888ULL &&
+            ex::ExplorationEngine(forge, 3).rules_key() == 8127673237560043254ULL &&
             ex::ExplorationEngine(PreviousStreetMap(), 3).rules_key() == 0x329f7d5d2840f203ULL,
         "legacy rules key changed");
   auto no_chase = std::make_shared<ex::ChapterMapConfig>();
@@ -226,7 +235,17 @@ void Legacy() {
                               "4 42 0 0 2198465615832043621\n0 8 -1 11895037597307117027",
                               "5 42 0 0 6284885141151349256\n0 5 -1 12990989950537374201",
                               "4 42 0 0 5026473028741201509\n0 1 -1 826684722338244816",
-                              "4 42 0 0 3296320594493883253\n0 1 -1 13901476758657664096"}) {
+                              "4 42 0 0 3296320594493883253\n0 1 -1 13901476758657664096",
+                              // Actual v6 saves from before regional encounters were installed.
+                              "6 15 0 3 glacier_canyon_citadel campaign ironclad 1 14070020332663303126 "
+                              "631472810700822645\n0 7 -1 16577841199003548803",
+                              "6 15 0 3 dwarven_forge_depths campaign ironclad 1 7341069232379763149 "
+                              "9435236941096877799\n0 3 -1 17667239480707408942",
+                              // Fixed events predate the landmark pools and combat rebalance.
+                              "6 15 0 3 glacier_canyon_citadel campaign ironclad 1 698976302620719461 "
+                              "4149308141986112328\n0 7 -1 17507898417934589406",
+                              "6 15 0 3 dwarven_forge_depths campaign ironclad 1 3620323841531508467 "
+                              "9451092967864515902\n0 3 -1 8876872199223107553"}) {
     std::istringstream in(std::string("CAMPAIGN ") + fixture + "\nSAVE 1\n");
     Run r;
     std::string error;
